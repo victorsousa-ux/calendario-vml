@@ -1,10 +1,11 @@
-<html data-type="html" data-identifier="f86aabe8-72ef-45f9-9fd5-a93e5acdb238" data-title="Edição — Calendário Martech" data-version="1" width="1200" height="900" lang="pt-BR">
+<html data-type="html" data-identifier="f86aabe8-72ef-45f9-9fd5-a93e5acdb238" data-title="Edição — Calendário Martech" data-version="2" width="1200" height="900" lang="pt-BR">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Edição | Calendário Martech</title>
   <style>
     *{box-sizing:border-box}
+    [hidden]{display:none!important}
     body{margin:0;padding:24px;background:#0a0a0c;color:#fff;font-family:"Segoe UI",Arial,sans-serif}
     main{max-width:1100px;margin:auto}
     header,.toolbar{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
@@ -26,6 +27,7 @@
     .form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
     label{display:block;color:#e4e4ea;font-size:13px}
     input,textarea,select{display:block;width:100%;margin-top:6px;padding:10px;border:1px solid #3a3a43;border-radius:6px;background:#0c0c0e;color:#fff;font:inherit}
+    select option{background:#0c0c0e;color:#fff}
     textarea{min-height:80px;resize:vertical}
     input:focus,textarea:focus,select:focus{outline:2px solid #ff8a1f;outline-offset:1px}
     .wide{grid-column:1/-1}
@@ -36,8 +38,12 @@
     article p{margin:4px 0;font-size:13px;overflow-wrap:anywhere}
     .record-actions{display:flex;gap:8px;margin-top:12px}
     .hint{font-size:12px;color:#aaa}
-    [hidden]{display:none!important}
-    @media(max-width:650px){body{padding:14px}.form-grid{grid-template-columns:1fr}.wide{grid-column:auto}section{padding:14px}}
+    @media(max-width:650px){
+      body{padding:14px}
+      .form-grid{grid-template-columns:1fr}
+      .wide{grid-column:auto}
+      section{padding:14px}
+    }
   </style>
 </head>
 <body>
@@ -91,11 +97,15 @@
 (() => {
   "use strict";
 
-const SUPABASE_URL = "https://iwkgjtbhazwhtsagdwnr.supabase.co";
-const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_tuW0m6RCz6p4NJfyhr_kGw_iBzG8hpE";
+  const SUPABASE_URL = "https://iwkgjtbhazwhtsagdwnr.supabase.co";
+  const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_tuW0m6RCz6p4NJfyhr_kGw_iBzG8hpE";
   const LOGIN_PATH = "./";
 
-  const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+  const supabase = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_PUBLISHABLE_KEY
+  );
+
   const accessMessage = document.getElementById("access-message");
   const app = document.getElementById("editor-app");
   const fieldsContainer = document.getElementById("fields");
@@ -104,54 +114,108 @@ const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_tuW0m6RCz6p4NJfyhr_kGw_iBzG8hpE
   const recordsMessage = document.getElementById("records-message");
   const recordsContainer = document.getElementById("records");
 
+  /*
+    Para campos select, as opções ficam no quarto item:
+    [coluna, rótulo, "select", [opções], obrigatório?]
+    Para outros tipos, o quarto item continua sendo o indicador obrigatório.
+  */
   const schemas = {
     crm_disparos: {
       title: "Disparos CRM",
       fields: [
         ["jornada", "Jornada", "text"],
         ["apelido", "Apelido", "text"],
-        ["vertical", "Vertical", "text"],
+        ["vertical", "Vertical", "select", ["CARS", "FCSD", "FORD PRO"]],
         ["nome_da_jornada", "Nome da jornada", "text"],
-        ["canal", "Canal", "text"],
+        ["canal", "Canal", "select", ["E-mail", "Push", "Inapp", "WhatsApp"]],
         ["taxonomia", "Taxonomia", "textarea"],
         ["assunto", "Assunto", "text"],
         ["data_disparo", "Data do disparo", "date"],
-        ["status", "Status", "text"],
+        ["status", "Status", "select", [
+          "MANTEVE",
+          "REMARCADO",
+          "CANCELADO",
+          "EM APROVAÇÃO"
+        ]],
         ["nova_data", "Nova data", "date"],
-        ["jornada_ativa", "Jornada ativa?", "boolean"],
+        ["jornada_ativa", "Jornada ativa?", "select", ["Sim", "Não"]],
         ["segmentacao", "Segmentação", "textarea"]
       ],
       heading: ["nome_da_jornada", "apelido", "jornada"]
     },
+
     crm_eventos: {
       title: "Eventos CRM",
       fields: [
         ["evento", "Evento", "text", true],
-        ["vertical", "Vertical", "text"],
+        ["vertical", "Vertical", "select", ["CARS", "FCSD", "FORD PRO"]],
         ["taxonomia", "Taxonomia", "textarea"],
         ["data_inicio", "Data de início", "date"],
         ["data_termino", "Data de término", "date"],
-        ["categoria", "Categoria", "text"],
-        ["status_do_evento", "Status do evento", "text"],
+        ["categoria", "Categoria", "select", [
+          "Ford Racing",
+          "Agro",
+          "Ford PRO",
+          "Lançamento"
+        ]],
+        ["status_do_evento", "Status do evento", "select", [
+          "Confirmado",
+          "Cancelado",
+          "Aguardando Liberação"
+        ]],
         ["experiencias", "Experiências", "textarea"]
       ],
       heading: ["evento"]
     },
+
     site_demandas: {
       title: "Demandas Site",
       fields: [
-        ["site", "Site", "text"],
+        ["site", "Site", "select", [
+          "Site Institucional",
+          "Reparador Ford",
+          "Ofertas Ford",
+          "FordGO",
+          "Caminhões"
+        ]],
         ["demanda", "Demanda", "text"],
         ["descricao", "Descrição", "textarea"],
-        ["categoria", "Categoria", "text"],
+        ["categoria", "Categoria", "select", [
+          "Lançamento",
+          "Migração de stack",
+          "Recall",
+          "New Feature",
+          "Integração",
+          "Alteração de Imagens",
+          "Implementação",
+          "Correção",
+          "Ofertas",
+          "Alteração de textos",
+          "Textos + Imagens",
+          "Ficha Técnica/Ebook",
+          "Upload",
+          "Campanha",
+          "Nova página",
+          "Desativação"
+        ]],
         ["data_recebimento_demanda", "Data de recebimento da demanda", "date"],
         ["data_recebimento_material", "Data de recebimento do material", "date"],
         ["adaptacao_de_assets", "Adaptação de assets", "date"],
         ["inicio_da_implementacao", "Início da implementação", "date"],
         ["data_qa", "Data de QA", "date"],
         ["data_publicacao", "Data de publicação", "date"],
-        ["status", "Status", "text"],
-        ["prioridade", "Prioridade", "text"],
+        ["status", "Status", "select", [
+          "Em analise",
+          "Ajuste",
+          "Desenvolvimento",
+          "Validação",
+          "Em deploy",
+          "Aguardando Materias",
+          "Fila Pubhub",
+          "Publicado",
+          "Assets em adaptação"
+        ]],
+        ["prioridade", "Prioridade", "select", ["Baixa", "Média", "Alta"]],
         ["obs", "Observações", "textarea"],
         ["solicitante", "Solicitante", "text"]
       ],
@@ -167,27 +231,64 @@ const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_tuW0m6RCz6p4NJfyhr_kGw_iBzG8hpE
     element.className = "status" + (kind ? " " + kind : "");
   }
 
+  function getFieldProperties(field) {
+    const [name, labelText, type, fourth, fifth] = field;
+
+    if (type === "select") {
+      return {
+        name,
+        labelText,
+        type,
+        options: fourth || [],
+        required: Boolean(fifth)
+      };
+    }
+
+    return {
+      name,
+      labelText,
+      type,
+      options: null,
+      required: Boolean(fourth)
+    };
+  }
+
   function renderForm() {
     const schema = schemas[currentTable];
+
     document.getElementById("form-title").textContent =
-      (editingId === null ? "Novo registro — " : "Editar registro — ") + schema.title;
+      (editingId === null ? "Novo registro — " : "Editar registro — ") +
+      schema.title;
+
     document.getElementById("records-title").textContent = schema.title;
     fieldsContainer.replaceChildren();
 
-    schema.fields.forEach(([name, labelText, type, required]) => {
+    schema.fields.forEach(field => {
+      const { name, labelText, type, options, required } =
+        getFieldProperties(field);
+
       const label = document.createElement("label");
       label.htmlFor = "field-" + name;
-      label.append(document.createTextNode(labelText + (required ? " *" : "")));
+      label.append(
+        document.createTextNode(labelText + (required ? " *" : ""))
+      );
 
       let control;
+
       if (type === "textarea") {
         control = document.createElement("textarea");
-      } else if (type === "boolean") {
+      } else if (type === "select") {
         control = document.createElement("select");
-        [["", "— Selecione —"], ["true", "Sim"], ["false", "Não"]].forEach(([value, text]) => {
+
+        const placeholder = document.createElement("option");
+        placeholder.value = "";
+        placeholder.textContent = "— Selecione —";
+        control.appendChild(placeholder);
+
+        options.forEach(value => {
           const option = document.createElement("option");
           option.value = value;
-          option.textContent = text;
+          option.textContent = value;
           control.appendChild(option);
         });
       } else {
@@ -197,35 +298,51 @@ const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_tuW0m6RCz6p4NJfyhr_kGw_iBzG8hpE
 
       control.id = "field-" + name;
       control.name = name;
-      control.required = Boolean(required);
+      control.required = required;
+
       label.appendChild(control);
       fieldsContainer.appendChild(label);
     });
 
     document.getElementById("save-button").textContent =
       editingId === null ? "Salvar registro" : "Salvar alterações";
+
     document.getElementById("cancel-edit").hidden = editingId === null;
   }
 
   function readForm() {
     const output = {};
-    schemas[currentTable].fields.forEach(([name, , type]) => {
+
+    schemas[currentTable].fields.forEach(field => {
+      const { name } = getFieldProperties(field);
       const control = form.elements.namedItem(name);
-      if (type === "boolean") {
-        output[name] = control.value === "" ? null : control.value === "true";
+
+      if (name === "jornada_ativa") {
+        output[name] =
+          control.value === ""
+            ? null
+            : control.value === "Sim";
       } else {
         output[name] = control.value.trim() || null;
       }
     });
+
     return output;
   }
 
   function fillForm(row) {
-    schemas[currentTable].fields.forEach(([name, , type]) => {
+    schemas[currentTable].fields.forEach(field => {
+      const { name } = getFieldProperties(field);
       const control = form.elements.namedItem(name);
       const value = row[name];
-      if (type === "boolean") {
-        control.value = value === null || value === undefined ? "" : String(value);
+
+      if (name === "jornada_ativa") {
+        control.value =
+          value === null || value === undefined
+            ? ""
+            : value
+              ? "Sim"
+              : "Não";
       } else {
         control.value = value ?? "";
       }
@@ -246,7 +363,7 @@ const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_tuW0m6RCz6p4NJfyhr_kGw_iBzG8hpE
   }
 
   async function loadRecords() {
-  recordsContainer.replaceChildren();
+    recordsContainer.replaceChildren();
     setStatus(recordsMessage, "Carregando registros…");
 
     const { data, error } = await supabase
@@ -256,7 +373,11 @@ const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_tuW0m6RCz6p4NJfyhr_kGw_iBzG8hpE
       .limit(100);
 
     if (error) {
-      setStatus(recordsMessage, "Erro ao carregar registros: " + error.message, "error");
+      setStatus(
+        recordsMessage,
+        "Erro ao carregar registros: " + error.message,
+        "error"
+      );
       return;
     }
 
@@ -272,14 +393,23 @@ const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_tuW0m6RCz6p4NJfyhr_kGw_iBzG8hpE
       const card = document.createElement("article");
       const heading = document.createElement("h3");
       const titleKey = schema.heading.find(key => row[key]);
-      heading.textContent = titleKey ? displayValue(row[titleKey]) : "Registro #" + row.id;
+
+      heading.textContent = titleKey
+        ? displayValue(row[titleKey])
+        : "Registro #" + row.id;
+
       card.appendChild(heading);
 
-      schema.fields.forEach(([key, label]) => {
+      schema.fields.forEach(field => {
+        const { name: key, label } = getFieldProperties(field);
         const p = document.createElement("p");
         const strong = document.createElement("strong");
+
         strong.textContent = label + ": ";
-        p.append(strong, document.createTextNode(displayValue(row[key])));
+        p.append(
+          strong,
+          document.createTextNode(displayValue(row[key]))
+        );
         card.appendChild(p);
       });
 
@@ -290,6 +420,7 @@ const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_tuW0m6RCz6p4NJfyhr_kGw_iBzG8hpE
       editButton.type = "button";
       editButton.className = "secondary";
       editButton.textContent = "Editar";
+
       editButton.addEventListener("click", () => {
         editingId = row.id;
         renderForm();
@@ -302,18 +433,29 @@ const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_tuW0m6RCz6p4NJfyhr_kGw_iBzG8hpE
       deleteButton.type = "button";
       deleteButton.className = "danger";
       deleteButton.textContent = "Excluir";
+
       deleteButton.addEventListener("click", async () => {
-        if (!window.confirm("Excluir este registro? Esta ação não pode ser desfeita.")) return;
+        if (!window.confirm("Excluir este registro? Esta ação não pode ser desfeita.")) {
+          return;
+        }
+
         deleteButton.disabled = true;
+
         const { error: deleteError } = await supabase
           .from(currentTable)
           .delete()
           .eq("id", row.id);
+
         if (deleteError) {
-          setStatus(recordsMessage, "Não foi possível excluir: " + deleteError.message, "error");
+          setStatus(
+            recordsMessage,
+            "Não foi possível excluir: " + deleteError.message,
+            "error"
+          );
           deleteButton.disabled = false;
           return;
         }
+
         if (editingId === row.id) clearForm();
         await loadRecords();
       });
@@ -324,79 +466,90 @@ const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_tuW0m6RCz6p4NJfyhr_kGw_iBzG8hpE
     });
 
     recordsContainer.replaceChildren(fragment);
-    setStatus(recordsMessage, `${data.length} registro(s) carregado(s). Exibindo até 100.`);
+    setStatus(
+      recordsMessage,
+      `${data.length} registro(s) carregado(s). Exibindo até 100.`
+    );
   }
 
   async function start() {
-  const { data: { session }, error: sessionError } =
-    await supabase.auth.getSession();
+    const {
+      data: { session },
+      error: sessionError
+    } = await supabase.auth.getSession();
 
-  if (sessionError || !session) {
-    window.location.replace(LOGIN_PATH);
-    return;
-  }
+    if (sessionError || !session) {
+      window.location.replace(LOGIN_PATH);
+      return;
+    }
 
-  const tables = Object.keys(schemas);
-  const permissions = {};
+    const tables = Object.keys(schemas);
+    const permissions = {};
 
-  for (const table of tables) {
-    const area = table === "crm_disparos"
-      ? "crm"
-      : table === "crm_eventos"
-        ? "eventos"
-        : "site_demandas";
+    for (const table of tables) {
+      const area = table === "crm_disparos"
+        ? "crm"
+        : table === "crm_eventos"
+          ? "eventos"
+          : "site_demandas";
 
-    const { data, error } = await supabase.rpc("tem_acesso", {
-      area,
-      exigir_editor: true
+      const { data, error } = await supabase.rpc("tem_acesso", {
+        area,
+        exigir_editor: true
+      });
+
+      if (error) {
+        console.error(`Falha ao verificar acesso a ${area}:`, error);
+        permissions[table] = false;
+      } else {
+        permissions[table] = data === true;
+      }
+    }
+
+    document.querySelectorAll("nav button[data-table]").forEach(button => {
+      button.hidden = !permissions[button.dataset.table];
     });
 
-    if (error) {
-      console.error(`Falha ao verificar acesso a ${area}:`, error);
-      permissions[table] = false;
-    } else {
-      permissions[table] = data === true;
+    const firstAllowed = tables.find(table => permissions[table]);
+
+    if (!firstAllowed) {
+      setStatus(
+        accessMessage,
+        "Sua conta não tem permissão de edição em nenhuma área.",
+        "error"
+      );
+      return;
     }
+
+    currentTable = firstAllowed;
+
+    document.querySelectorAll("nav button[data-table]").forEach(button => {
+      button.setAttribute(
+        "aria-pressed",
+        String(button.dataset.table === currentTable)
+      );
+    });
+
+    accessMessage.hidden = true;
+    app.hidden = false;
+
+    renderForm();
+    await loadRecords();
   }
-
-  document.querySelectorAll("nav button[data-table]").forEach(button => {
-    const permitido = permissions[button.dataset.table];
-    button.hidden = !permitido;
-  });
-
-  const primeiraPermitida = tables.find(table => permissions[table]);
-
-  if (!primeiraPermitida) {
-    setStatus(
-      accessMessage,
-      "Sua conta não tem permissão de edição em nenhuma área.",
-      "error"
-    );
-    return;
-  }
-
-  currentTable = primeiraPermitida;
-  document.querySelectorAll("nav button[data-table]").forEach(button => {
-    button.setAttribute(
-      "aria-pressed",
-      String(button.dataset.table === currentTable)
-    );
-  });
-
-  accessMessage.hidden = true;
-  app.hidden = false;
-  renderForm();
-  await loadRecords();
-}
 
   document.querySelectorAll("nav button[data-table]").forEach(button => {
     button.addEventListener("click", async () => {
       currentTable = button.dataset.table;
       editingId = null;
       form.reset();
+
       document.querySelectorAll("nav button[data-table]").forEach(item => {
-        item.setAttribute("aria-pressed", String(item === button));
+        item.setAttribute(
+          "aria-pressed",
+          String(item === button)
+        );
       });
+
       setStatus(formMessage, "");
       renderForm();
       await loadRecords();
@@ -405,6 +558,7 @@ const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_tuW0m6RCz6p4NJfyhr_kGw_iBzG8hpE
 
   form.addEventListener("submit", async event => {
     event.preventDefault();
+
     const saveButton = document.getElementById("save-button");
     saveButton.disabled = true;
     setStatus(formMessage, "Salvando…");
@@ -413,16 +567,27 @@ const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_tuW0m6RCz6p4NJfyhr_kGw_iBzG8hpE
     let query;
 
     if (editingId === null) {
-      values.criado_por = (await supabase.auth.getUser()).data.user?.id ?? null;
-      query = await supabase.from(currentTable).insert(values);
+      values.criado_por =
+        (await supabase.auth.getUser()).data.user?.id ?? null;
+
+      query = await supabase
+        .from(currentTable)
+        .insert(values);
     } else {
-      query = await supabase.from(currentTable).update(values).eq("id", editingId);
+      query = await supabase
+        .from(currentTable)
+        .update(values)
+        .eq("id", editingId);
     }
 
     saveButton.disabled = false;
 
     if (query.error) {
-      setStatus(formMessage, "Não foi possível salvar: " + query.error.message, "error");
+      setStatus(
+        formMessage,
+        "Não foi possível salvar: " + query.error.message,
+        "error"
+      );
       return;
     }
 
@@ -431,13 +596,17 @@ const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_tuW0m6RCz6p4NJfyhr_kGw_iBzG8hpE
     await loadRecords();
   });
 
-  document.getElementById("cancel-edit").addEventListener("click", clearForm);
-  document.getElementById("refresh").addEventListener("click", loadRecords);
+  document.getElementById("cancel-edit")
+    .addEventListener("click", clearForm);
 
-  document.getElementById("sign-out").addEventListener("click", async () => {
-    await supabase.auth.signOut();
-    window.location.replace(LOGIN_PATH);
-  });
+  document.getElementById("refresh")
+    .addEventListener("click", loadRecords);
+
+  document.getElementById("sign-out")
+    .addEventListener("click", async () => {
+      await supabase.auth.signOut();
+      window.location.replace(LOGIN_PATH);
+    });
 
   start();
 })();
