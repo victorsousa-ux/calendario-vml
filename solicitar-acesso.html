@@ -1,4 +1,4 @@
-<html data-type="html" data-identifier="16e68ade-f88d-4709-8567-de53be978bba" data-title="Cadastro — Calendário Martech" data-version="2" width="1200" height="800" lang="pt-BR">
+<html data-type="html" data-identifier="16e68ade-f88d-4709-8567-de53be978bba" data-title="Cadastro — Calendário Martech" data-version="3" width="1200" height="800" lang="pt-BR">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -26,8 +26,15 @@ button:disabled{cursor:wait;opacity:.65}
 a{color:var(--link)}
 a:hover{color:var(--text)}
 .theme-button{position:absolute;top:16px;right:16px;width:auto;margin:0;padding:7px 10px;border:1px solid var(--line2);background:transparent;color:var(--text);font-size:12px}
-.hint{font-size:12px;margin:8px 0}
+.password-rules{margin:8px 0 0;padding:0;list-style:none;font-size:12px}
+.password-rules li{margin:5px 0}
+.password-rules li::before{content:"○";display:inline-block;width:20px}
+.password-rules li.valid{color:var(--success)}
+.password-rules li.valid::before{content:"✓"}
+.password-rules li.invalid{color:var(--muted)}
+.password-rules li.invalid::before{content:"○"}
 [hidden]{display:none!important}
+@media(max-width:520px){main{padding:28px 22px}}
 </style>
 </head>
 <body>
@@ -45,7 +52,11 @@ a:hover{color:var(--text)}
 
     <label for="password">Senha</label>
     <input id="password" name="password" type="password" autocomplete="new-password" minlength="8" required>
-    <p class="hint">Use pelo menos 8 caracteres.</p>
+
+    <ul class="password-rules" aria-label="Requisitos da senha">
+      <li id="rule-length" class="invalid">Pelo menos 8 caracteres</li>
+      <li id="rule-match" class="invalid">As senhas coincidem</li>
+    </ul>
 
     <label for="confirm-password">Confirmação da senha</label>
     <input id="confirm-password" name="confirm-password" type="password" autocomplete="new-password" minlength="8" required>
@@ -78,6 +89,24 @@ a:hover{color:var(--text)}
   const submitButton = document.getElementById("submit-button");
   const message = document.getElementById("message");
   const themeButton = document.getElementById("theme-button");
+  const passwordInput = document.getElementById("password");
+  const confirmInput = document.getElementById("confirm-password");
+  const lengthRule = document.getElementById("rule-length");
+  const matchRule = document.getElementById("rule-match");
+
+  function updatePasswordChecks() {
+    const meetsLength = passwordInput.value.length >= 8;
+    const matches = passwordInput.value.length > 0 &&
+      passwordInput.value === confirmInput.value;
+
+    lengthRule.classList.toggle("valid", meetsLength);
+    lengthRule.classList.toggle("invalid", !meetsLength);
+    matchRule.classList.toggle("valid", matches);
+    matchRule.classList.toggle("invalid", !matches);
+  }
+
+  passwordInput.addEventListener("input", updatePasswordChecks);
+  confirmInput.addEventListener("input", updatePasswordChecks);
 
   function setTheme(theme) {
     document.documentElement.dataset.theme = theme;
@@ -103,8 +132,8 @@ a:hover{color:var(--text)}
 
     const name = document.getElementById("name").value.trim();
     const email = document.getElementById("email").value.trim().toLowerCase();
-    const password = document.getElementById("password").value;
-    const confirmation = document.getElementById("confirm-password").value;
+    const password = passwordInput.value;
+    const confirmation = confirmInput.value;
     const reason = document.getElementById("reason").value.trim();
 
     if (password.length < 8) {
@@ -126,9 +155,7 @@ a:hover{color:var(--text)}
       const { data, error: signupError } = await supabase.auth.signUp({
         email,
         password,
-        options: {
-          data: { full_name: name }
-        }
+        options: { data: { full_name: name } }
       });
 
       if (signupError) throw signupError;
@@ -142,9 +169,9 @@ a:hover{color:var(--text)}
         });
 
       if (requestError) {
-        console.error("Conta criada, mas o pedido não foi registrado:", requestError);
+        console.error("Conta criada, mas pedido não registrado:", requestError);
         message.textContent =
-          "A conta foi criada, mas não foi possível registrar o pedido de acesso. Contate o administrador antes de tentar criar outra conta.";
+          "A conta foi criada, mas o pedido de acesso não foi registrado. Contate o administrador.";
         message.className = "error";
         return;
       }
@@ -154,6 +181,7 @@ a:hover{color:var(--text)}
       }
 
       form.reset();
+      updatePasswordChecks();
       message.textContent =
         "Pedido enviado. A conta só terá acesso ao calendário depois da aprovação do administrador.";
       message.className = "success";
