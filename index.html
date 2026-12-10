@@ -1,0 +1,132 @@
+<html data-type="html" data-identifier="f4275ccc-1db6-4035-8dff-56fd3740645a" data-title="Acesso ao Calendário Martech" data-version="1" width="1200" height="700" lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Acesso | Calendário Martech</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      background: #0a0a0c;
+      color: #fff;
+      font-family: "Segoe UI", Arial, sans-serif;
+    }
+    main {
+      width: min(100%, 420px);
+      padding: 32px;
+      border: 1px solid #2a2a31;
+      border-radius: 16px;
+      background: #15151a;
+      box-shadow: 0 18px 55px #0008;
+    }
+    h1 { margin: 0 0 8px; color: #ff8a1f; font-size: 25px; }
+    p { margin: 0 0 24px; color: #c4c4cc; line-height: 1.5; }
+    label { display: block; margin: 16px 0 7px; color: #e4e4ea; font-size: 14px; }
+    input {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #3a3a43;
+      border-radius: 7px;
+      background: #0c0c0e;
+      color: #fff;
+      font: inherit;
+    }
+    input:focus { outline: 2px solid #ff8a1f; outline-offset: 2px; }
+    button {
+      width: 100%;
+      margin-top: 22px;
+      padding: 12px;
+      border: 0;
+      border-radius: 7px;
+      background: #ff8a1f;
+      color: #111;
+      font: 700 15px "Segoe UI", Arial, sans-serif;
+      cursor: pointer;
+    }
+    button:hover { filter: brightness(1.08); }
+    button:disabled { cursor: wait; opacity: .65; }
+    #mensagem { min-height: 22px; margin: 14px 0 0; font-size: 14px; }
+    #mensagem.erro { color: #ff9a9a; }
+    #mensagem.sucesso { color: #86efac; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1 id="titulo">Calendário Martech</h1>
+    <p id="descricao">Entre com as credenciais fornecidas pela empresa para consultar o calendário.</p>
+
+    <form id="form-login">
+      <label for="email">E-mail</label>
+      <input id="email" name="email" type="email" autocomplete="username" required>
+
+      <label for="senha">Senha</label>
+      <input id="senha" name="senha" type="password" autocomplete="current-password" required>
+
+      <button id="entrar" type="submit">Entrar</button>
+      <p id="mensagem" role="status" aria-live="polite"></p>
+    </form>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    (() => {
+      "use strict";
+
+      const SUPABASE_URL = "COLE_A_PROJECT_URL_AQUI";
+      const SUPABASE_PUBLISHABLE_KEY = "COLE_A_PUBLISHABLE_KEY_AQUI";
+      const CALENDAR_PATH = "calendario.html";
+
+      const mensagem = document.getElementById("mensagem");
+      const botao = document.getElementById("entrar");
+      const form = document.getElementById("form-login");
+
+      if (
+        SUPABASE_URL.startsWith("COLE_") ||
+        SUPABASE_PUBLISHABLE_KEY.startsWith("COLE_")
+      ) {
+        mensagem.textContent = "A conexão com o Supabase ainda precisa ser configurada.";
+        mensagem.className = "erro";
+        botao.disabled = true;
+        return;
+      }
+
+      const supabase = window.supabase.createClient(
+        SUPABASE_URL,
+        SUPABASE_PUBLISHABLE_KEY
+      );
+
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        mensagem.textContent = "";
+        mensagem.className = "";
+        botao.disabled = true;
+        botao.textContent = "Verificando…";
+
+        const email = document.getElementById("email").value.trim();
+        const password = document.getElementById("senha").value;
+
+        const { error } = await supabase.auth.signInWithPassword({
+          email,
+          password
+        });
+
+        if (error) {
+          mensagem.textContent = "Não foi possível entrar. Confira o e-mail e a senha.";
+          mensagem.className = "erro";
+          botao.disabled = false;
+          botao.textContent = "Entrar";
+          return;
+        }
+
+        mensagem.textContent = "Login confirmado. Abrindo o calendário…";
+        mensagem.className = "sucesso";
+        window.location.href = CALENDAR_PATH;
+      });
+    })();
+  </script>
+</body>
+</html>
