@@ -1,0 +1,408 @@
+<html data-type="html" data-identifier="f86aabe8-72ef-45f9-9fd5-a93e5acdb238" data-title="Edição — Calendário Martech" data-version="1" width="1200" height="900" lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Edição | Calendário Martech</title>
+  <style>
+    *{box-sizing:border-box}
+    body{margin:0;padding:24px;background:#0a0a0c;color:#fff;font-family:"Segoe UI",Arial,sans-serif}
+    main{max-width:1100px;margin:auto}
+    header,.toolbar{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
+    h1,h2{color:#ff8a1f;margin:0 0 12px}
+    h1{font-size:24px}
+    p{color:#c4c4cc;line-height:1.5}
+    section{margin:18px 0;padding:18px;background:#15151a;border:1px solid #2a2a31;border-radius:10px}
+    nav{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}
+    button{border:0;border-radius:6px;padding:9px 14px;background:#ff8a1f;color:#111;font-weight:700;cursor:pointer}
+    button:hover{filter:brightness(1.08)}
+    button:disabled{opacity:.6;cursor:wait}
+    nav button{background:#26262c;color:#fff}
+    nav button[aria-pressed="true"]{background:#ff8a1f;color:#111}
+    .secondary{background:#33333b;color:#fff}
+    .danger{background:#b4232c;color:#fff}
+    .status{min-height:24px;margin:10px 0;color:#c4c4cc}
+    .error{color:#ff9a9a}
+    .success{color:#86efac}
+    .form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+    label{display:block;color:#e4e4ea;font-size:13px}
+    input,textarea,select{display:block;width:100%;margin-top:6px;padding:10px;border:1px solid #3a3a43;border-radius:6px;background:#0c0c0e;color:#fff;font:inherit}
+    textarea{min-height:80px;resize:vertical}
+    input:focus,textarea:focus,select:focus{outline:2px solid #ff8a1f;outline-offset:1px}
+    .wide{grid-column:1/-1}
+    .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+    .records{display:grid;gap:10px;margin-top:14px}
+    article{padding:14px;background:#101014;border:1px solid #2a2a31;border-radius:8px}
+    article h3{margin:0 0 8px;font-size:16px}
+    article p{margin:4px 0;font-size:13px;overflow-wrap:anywhere}
+    .record-actions{display:flex;gap:8px;margin-top:12px}
+    .hint{font-size:12px;color:#aaa}
+    [hidden]{display:none!important}
+    @media(max-width:650px){body{padding:14px}.form-grid{grid-template-columns:1fr}.wide{grid-column:auto}section{padding:14px}}
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <div>
+      <h1 id="page-title">Administração do Calendário Martech</h1>
+      <p id="page-intro">Cadastre e mantenha os registros das bases.</p>
+    </div>
+    <div class="actions">
+      <a href="calendario.html"><button class="secondary" type="button">Ver calendário</button></a>
+      <button id="sign-out" class="secondary" type="button">Sair</button>
+    </div>
+  </header>
+
+  <p id="access-message" class="status" role="status" aria-live="polite">Verificando acesso…</p>
+
+  <div id="editor-app" hidden>
+    <nav aria-label="Selecionar base">
+      <button type="button" data-table="crm_disparos" aria-pressed="true">Disparos CRM</button>
+      <button type="button" data-table="crm_eventos" aria-pressed="false">Eventos CRM</button>
+      <button type="button" data-table="site_demandas" aria-pressed="false">Demandas Site</button>
+    </nav>
+
+    <section>
+      <h2 id="form-title">Novo disparo CRM</h2>
+      <p id="form-help" class="hint">Campos sem asterisco são opcionais.</p>
+      <form id="record-form">
+        <div id="fields" class="form-grid"></div>
+        <div class="actions">
+          <button id="save-button" type="submit">Salvar registro</button>
+          <button id="cancel-edit" class="secondary" type="button" hidden>Cancelar edição</button>
+        </div>
+      </form>
+      <p id="form-message" class="status" role="status" aria-live="polite"></p>
+    </section>
+
+    <section>
+      <div class="toolbar">
+        <h2 id="records-title">Registros</h2>
+        <button id="refresh" class="secondary" type="button">Atualizar lista</button>
+      </div>
+      <div id="records-message" class="status"></div>
+      <div id="records" class="records"></div>
+    </section>
+  </div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(() => {
+  "use strict";
+
+const SUPABASE_URL = "https://iwkgjtbhazwhtsagdwnr.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_tuW0m6RCz6p4NJfyhr_kGw_iBzG8hpE";
+  const LOGIN_PATH = "./";
+
+  const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+  const accessMessage = document.getElementById("access-message");
+  const app = document.getElementById("editor-app");
+  const fieldsContainer = document.getElementById("fields");
+  const form = document.getElementById("record-form");
+  const formMessage = document.getElementById("form-message");
+  const recordsMessage = document.getElementById("records-message");
+  const recordsContainer = document.getElementById("records");
+
+  const schemas = {
+    crm_disparos: {
+      title: "Disparos CRM",
+      fields: [
+        ["jornada", "Jornada", "text"],
+        ["apelido", "Apelido", "text"],
+        ["vertical", "Vertical", "text"],
+        ["nome_da_jornada", "Nome da jornada", "text"],
+        ["canal", "Canal", "text"],
+        ["taxonomia", "Taxonomia", "textarea"],
+        ["assunto", "Assunto", "text"],
+        ["data_disparo", "Data do disparo", "date"],
+        ["status", "Status", "text"],
+        ["nova_data", "Nova data", "date"],
+        ["jornada_ativa", "Jornada ativa?", "boolean"],
+        ["segmentacao", "Segmentação", "textarea"]
+      ],
+      heading: ["nome_da_jornada", "apelido", "jornada"]
+    },
+    crm_eventos: {
+      title: "Eventos CRM",
+      fields: [
+        ["evento", "Evento", "text", true],
+        ["vertical", "Vertical", "text"],
+        ["taxonomia", "Taxonomia", "textarea"],
+        ["data_inicio", "Data de início", "date"],
+        ["data_termino", "Data de término", "date"],
+        ["categoria", "Categoria", "text"],
+        ["status_do_evento", "Status do evento", "text"],
+        ["experiencias", "Experiências", "textarea"]
+      ],
+      heading: ["evento"]
+    },
+    site_demandas: {
+      title: "Demandas Site",
+      fields: [
+        ["site", "Site", "text"],
+        ["demanda", "Demanda", "text"],
+        ["descricao", "Descrição", "textarea"],
+        ["categoria", "Categoria", "text"],
+        ["data_recebimento_demanda", "Data de recebimento da demanda", "date"],
+        ["data_recebimento_material", "Data de recebimento do material", "date"],
+        ["adaptacao_de_assets", "Adaptação de assets", "date"],
+        ["inicio_da_implementacao", "Início da implementação", "date"],
+        ["data_qa", "Data de QA", "date"],
+        ["data_publicacao", "Data de publicação", "date"],
+        ["status", "Status", "text"],
+        ["prioridade", "Prioridade", "text"],
+        ["obs", "Observações", "textarea"],
+        ["solicitante", "Solicitante", "text"]
+      ],
+      heading: ["demanda", "site"]
+    }
+  };
+
+  let currentTable = "crm_disparos";
+  let editingId = null;
+
+  function setStatus(element, text, kind = "") {
+    element.textContent = text;
+    element.className = "status" + (kind ? " " + kind : "");
+  }
+
+  function renderForm() {
+    const schema = schemas[currentTable];
+    document.getElementById("form-title").textContent =
+      (editingId === null ? "Novo registro — " : "Editar registro — ") + schema.title;
+    document.getElementById("records-title").textContent = schema.title;
+    fieldsContainer.replaceChildren();
+
+    schema.fields.forEach(([name, labelText, type, required]) => {
+      const label = document.createElement("label");
+      label.htmlFor = "field-" + name;
+      label.append(document.createTextNode(labelText + (required ? " *" : "")));
+
+      let control;
+      if (type === "textarea") {
+        control = document.createElement("textarea");
+      } else if (type === "boolean") {
+        control = document.createElement("select");
+        [["", "— Selecione —"], ["true", "Sim"], ["false", "Não"]].forEach(([value, text]) => {
+          const option = document.createElement("option");
+          option.value = value;
+          option.textContent = text;
+          control.appendChild(option);
+        });
+      } else {
+        control = document.createElement("input");
+        control.type = type;
+      }
+
+      control.id = "field-" + name;
+      control.name = name;
+      control.required = Boolean(required);
+      label.appendChild(control);
+      fieldsContainer.appendChild(label);
+    });
+
+    document.getElementById("save-button").textContent =
+      editingId === null ? "Salvar registro" : "Salvar alterações";
+    document.getElementById("cancel-edit").hidden = editingId === null;
+  }
+
+  function readForm() {
+    const output = {};
+    schemas[currentTable].fields.forEach(([name, , type]) => {
+      const control = form.elements.namedItem(name);
+      if (type === "boolean") {
+        output[name] = control.value === "" ? null : control.value === "true";
+      } else {
+        output[name] = control.value.trim() || null;
+      }
+    });
+    return output;
+  }
+
+  function fillForm(row) {
+    schemas[currentTable].fields.forEach(([name, , type]) => {
+      const control = form.elements.namedItem(name);
+      const value = row[name];
+      if (type === "boolean") {
+        control.value = value === null || value === undefined ? "" : String(value);
+      } else {
+        control.value = value ?? "";
+      }
+    });
+  }
+
+  function clearForm() {
+    editingId = null;
+    form.reset();
+    renderForm();
+    setStatus(formMessage, "");
+  }
+
+  function displayValue(value) {
+    if (value === null || value === undefined || value === "") return "—";
+    if (typeof value === "boolean") return value ? "Sim" : "Não";
+    return String(value);
+  }
+
+  async function loadRecords() {
+    recordsContainer.replaceChildren();
+    setStatus(recordsMessage, "Carregando registros…");
+
+    const { data, error } = await supabase
+      .from(currentTable)
+      .select("*")
+      .order("id", { ascending: false })
+      .limit(100);
+
+    if (error) {
+      setStatus(recordsMessage, "Erro ao carregar registros: " + error.message, "error");
+      return;
+    }
+
+    if (!data || data.length === 0) {
+      setStatus(recordsMessage, "Ainda não há registros nesta base.");
+      return;
+    }
+
+    const schema = schemas[currentTable];
+    const fragment = document.createDocumentFragment();
+
+    data.forEach(row => {
+      const card = document.createElement("article");
+      const heading = document.createElement("h3");
+      const titleKey = schema.heading.find(key => row[key]);
+      heading.textContent = titleKey ? displayValue(row[titleKey]) : "Registro #" + row.id;
+      card.appendChild(heading);
+
+      schema.fields.forEach(([key, label]) => {
+        const p = document.createElement("p");
+        const strong = document.createElement("strong");
+        strong.textContent = label + ": ";
+        p.append(strong, document.createTextNode(displayValue(row[key])));
+        card.appendChild(p);
+      });
+
+      const actions = document.createElement("div");
+      actions.className = "record-actions";
+
+      const editButton = document.createElement("button");
+      editButton.type = "button";
+      editButton.className = "secondary";
+      editButton.textContent = "Editar";
+      editButton.addEventListener("click", () => {
+        editingId = row.id;
+        renderForm();
+        fillForm(row);
+        setStatus(formMessage, "Editando registro #" + row.id);
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+
+      const deleteButton = document.createElement("button");
+      deleteButton.type = "button";
+      deleteButton.className = "danger";
+      deleteButton.textContent = "Excluir";
+      deleteButton.addEventListener("click", async () => {
+        if (!window.confirm("Excluir este registro? Esta ação não pode ser desfeita.")) return;
+        deleteButton.disabled = true;
+        const { error: deleteError } = await supabase
+          .from(currentTable)
+          .delete()
+          .eq("id", row.id);
+        if (deleteError) {
+          setStatus(recordsMessage, "Não foi possível excluir: " + deleteError.message, "error");
+          deleteButton.disabled = false;
+          return;
+        }
+        if (editingId === row.id) clearForm();
+        await loadRecords();
+      });
+
+      actions.append(editButton, deleteButton);
+      card.appendChild(actions);
+      fragment.appendChild(card);
+    });
+
+    recordsContainer.replaceChildren(fragment);
+    setStatus(recordsMessage, `${data.length} registro(s) carregado(s). Exibindo até 100.`);
+  }
+
+  async function start() {
+    if (SUPABASE_URL.startsWith("COLE_") || SUPABASE_PUBLISHABLE_KEY.startsWith("COLE_")) {
+      setStatus(accessMessage, "Configure a Project URL e a Publishable key nesta página.", "error");
+      return;
+    }
+
+    const { data: { session }, error: sessionError } = await supabase.auth.getSession();
+    if (sessionError || !session) {
+      window.location.replace(LOGIN_PATH);
+      return;
+    }
+
+    const { data: editor, error: editorError } = await supabase.rpc("usuario_e_editor");
+    if (editorError || editor !== true) {
+      setStatus(accessMessage, "Sua conta não está autorizada como editora.", "error");
+      return;
+    }
+
+    accessMessage.hidden = true;
+    app.hidden = false;
+    renderForm();
+    await loadRecords();
+  }
+
+  document.querySelectorAll("nav button[data-table]").forEach(button => {
+    button.addEventListener("click", async () => {
+      currentTable = button.dataset.table;
+      editingId = null;
+      form.reset();
+      document.querySelectorAll("nav button[data-table]").forEach(item => {
+        item.setAttribute("aria-pressed", String(item === button));
+      });
+      setStatus(formMessage, "");
+      renderForm();
+      await loadRecords();
+    });
+  });
+
+  form.addEventListener("submit", async event => {
+    event.preventDefault();
+    const saveButton = document.getElementById("save-button");
+    saveButton.disabled = true;
+    setStatus(formMessage, "Salvando…");
+
+    const values = readForm();
+    let query;
+
+    if (editingId === null) {
+      values.criado_por = (await supabase.auth.getUser()).data.user?.id ?? null;
+      query = await supabase.from(currentTable).insert(values);
+    } else {
+      query = await supabase.from(currentTable).update(values).eq("id", editingId);
+    }
+
+    saveButton.disabled = false;
+
+    if (query.error) {
+      setStatus(formMessage, "Não foi possível salvar: " + query.error.message, "error");
+      return;
+    }
+
+    clearForm();
+    setStatus(formMessage, "Registro salvo com sucesso.", "success");
+    await loadRecords();
+  });
+
+  document.getElementById("cancel-edit").addEventListener("click", clearForm);
+  document.getElementById("refresh").addEventListener("click", loadRecords);
+
+  document.getElementById("sign-out").addEventListener("click", async () => {
+    await supabase.auth.signOut();
+    window.location.replace(LOGIN_PATH);
+  });
+
+  start();
+})();
+</script>
+</body>
+</html>
