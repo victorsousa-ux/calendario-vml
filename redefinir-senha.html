@@ -1,0 +1,209 @@
+<html data-type="html" data-identifier="e9f075cb-4b65-48eb-96e6-55cb14b0fc11" data-title="Redefinir senha — Calendário Martech" data-version="1" width="1200" height="700" lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>Redefinir senha | Calendário Martech</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--bg:#0a0a0c;--card:#15151a;--line:#2a2a31;--line2:#3a3a43;--text:#fff;--muted:#c4c4cc;--label:#e4e4ea;--input:#0c0c0e;--accent:#ff8a1f;--accent-text:#111;--link:#ffb070;--error:#ff9a9a;--success:#86efac;--shadow:0 18px 55px #0008}
+html[data-theme="light"]{color-scheme:light;--bg:#eef0f3;--card:#fff;--line:#d9dce3;--line2:#c7ccd6;--text:#15151a;--muted:#5a5a66;--label:#2b2b33;--input:#fff;--accent:#c2570a;--accent-text:#fff;--link:#a64704;--error:#b00020;--success:#157a38;--shadow:0 18px 55px #17203320}
+body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:var(--bg);color:var(--text);font-family:"Segoe UI",Arial,sans-serif}
+main{position:relative;width:min(100%,440px);padding:32px;border:1px solid var(--line);border-radius:16px;background:var(--card);box-shadow:var(--shadow)}
+h1{margin:0 0 8px;color:var(--accent);font-size:25px}
+p{color:var(--muted);line-height:1.5}
+label{display:block;margin:16px 0 7px;color:var(--label);font-size:14px}
+input{width:100%;padding:12px;border:1px solid var(--line2);border-radius:7px;background:var(--input);color:var(--text);font:inherit}
+input:focus{outline:2px solid var(--accent);outline-offset:2px}
+button{width:100%;margin-top:20px;padding:12px;border:0;border-radius:7px;background:var(--accent);color:var(--accent-text);font:700 15px "Segoe UI",Arial,sans-serif;cursor:pointer}
+button:hover{filter:brightness(1.08)}
+button:disabled{cursor:wait;opacity:.65}
+#message{min-height:22px;margin:14px 0 0;font-size:14px}
+.error{color:var(--error)}
+.success{color:var(--success)}
+a{color:var(--link)}
+.theme-button{position:absolute;top:16px;right:16px;width:auto;margin:0;padding:7px 10px;border:1px solid var(--line2);background:transparent;color:var(--text);font-size:12px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+  <button id="theme-button" class="theme-button" type="button" aria-pressed="false">☀️ Claro</button>
+  <h1 id="page-title">Criar nova senha</h1>
+  <p id="page-description">Defina uma nova senha para sua conta do Calendário Martech.</p>
+
+  <form id="reset-form" hidden>
+    <label for="password">Nova senha</label>
+    <input id="password" type="password" autocomplete="new-password" minlength="8" required>
+
+    <label for="confirm-password">Confirmar nova senha</label>
+    <input id="confirm-password" type="password" autocomplete="new-password" minlength="8" required>
+
+    <button id="save-button" type="submit">Salvar nova senha</button>
+  </form>
+
+  <p id="message" role="status" aria-live="polite">Validando o link de recuperação…</p>
+  <p><a id="login-link" href="./">Voltar ao login</a></p>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(() => {
+  "use strict";
+
+  const SUPABASE_URL = "https://iwkgjtbhazwhtsagdwnr.supabase.co";
+  const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_tuW0m6RCz6p4NJfyhr_kGw_iBzG8hpE";
+  const THEME_KEY = "martech-tema";
+
+  const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+  const form = document.getElementById("reset-form");
+  const message = document.getElementById("message");
+  const saveButton = document.getElementById("save-button");
+  const themeButton = document.getElementById("theme-button");
+  let recoverySessionReady = false;
+
+  function setTheme(theme) {
+    document.documentElement.dataset.theme = theme;
+    themeButton.textContent = theme === "light" ? "🌙 Escuro" : "☀️ Claro";
+    themeButton.setAttribute("aria-pressed", String(theme === "light"));
+    try { localStorage.setItem(THEME_KEY, theme); } catch (_) {}
+  }
+
+  let savedTheme = "dark";
+  try {
+    savedTheme = localStorage.getItem(THEME_KEY) === "light" ? "light" : "dark";
+  } catch (_) {}
+  setTheme(savedTheme);
+
+  themeButton.addEventListener("click", () => {
+    setTheme(document.documentElement.dataset.theme === "light" ? "dark" : "light");
+  });
+
+  function showError(text) {
+    message.textContent = text;
+    message.className = "error";
+    form.hidden = true;
+  }
+
+  async function validateRecoveryLink() {
+    const url = new URL(window.location.href);
+    const hash = new URLSearchParams(url.hash.slice(1));
+    const query = url.searchParams;
+
+    const errorDescription =
+      hash.get("error_description") ||
+      query.get("error_description");
+
+    if (errorDescription) {
+      showError("O link é inválido ou expirou. Volte ao login e solicite outro.");
+      return;
+    }
+
+    // Fluxo PKCE: o Supabase pode devolver ?code=... na URL.
+    const code = query.get("code");
+    if (code) {
+      const { error } = await supabase.auth.exchangeCodeForSession(code);
+      if (error) {
+        showError("Não foi possível validar o link. Solicite uma nova recuperação de senha.");
+        return;
+      }
+    }
+
+    // Fluxo legado: o token pode vir no fragmento da URL.
+    const accessToken = hash.get("access_token");
+    const refreshToken = hash.get("refresh_token");
+    const type = hash.get("type");
+
+    if (!supabase.auth.getSession) {
+      showError("Não foi possível validar a sessão de recuperação.");
+      return;
+    }
+
+    const { data: { session }, error: sessionError } = await supabase.auth.getSession();
+
+    if (sessionError) {
+      showError("Não foi possível validar a sessão de recuperação.");
+      return;
+    }
+
+    if (accessToken && refreshToken && type === "recovery") {
+      const { error } = await supabase.auth.setSession({
+        access_token: accessToken,
+        refresh_token: refreshToken
+      });
+      if (error) {
+        showError("O link é inválido ou expirou. Solicite outro no login.");
+        return;
+      }
+      recoverySessionReady = true;
+    } else if (session) {
+      recoverySessionReady = true;
+    }
+
+    if (!recoverySessionReady) {
+      showError("Link de recuperação inválido ou expirado. Volte ao login e solicite outro.");
+      return;
+    }
+
+    message.textContent = "Link validado. Digite e confirme sua nova senha.";
+    message.className = "success";
+    form.hidden = false;
+  }
+
+  form.addEventListener("submit", async event => {
+    event.preventDefault();
+    if (!recoverySessionReady) {
+      showError("A sessão de recuperação não está ativa. Solicite um novo link.");
+      return;
+    }
+
+    const password = document.getElementById("password").value;
+    const confirmPassword = document.getElementById("confirm-password").value;
+
+    if (password.length < 8) {
+      message.textContent = "A senha deve ter pelo menos 8 caracteres.";
+      message.className = "error";
+      return;
+    }
+
+    if (password !== confirmPassword) {
+      message.textContent = "As senhas não coincidem.";
+      message.className = "error";
+      return;
+    }
+
+    saveButton.disabled = true;
+    saveButton.textContent = "Salvando…";
+
+    try {
+      const { error } = await supabase.auth.updateUser({ password });
+      if (error) throw error;
+
+      message.textContent = "Senha atualizada. Você já pode voltar ao login.";
+      message.className = "success";
+      form.hidden = true;
+      await supabase.auth.signOut();
+    } catch (_) {
+      message.textContent = "Não foi possível atualizar a senha. Solicite um novo link e tente novamente.";
+      message.className = "error";
+      saveButton.disabled = false;
+      saveButton.textContent = "Salvar nova senha";
+    }
+  });
+
+  supabase.auth.onAuthStateChange((event, session) => {
+    if (event === "PASSWORD_RECOVERY" && session) {
+      recoverySessionReady = true;
+      message.textContent = "Link validado. Digite e confirme sua nova senha.";
+      message.className = "success";
+      form.hidden = false;
+    }
+  });
+
+  validateRecoveryLink().catch(() => {
+    showError("Não foi possível validar o link. Solicite uma nova recuperação de senha.");
+  });
+})();
+</script>
+</body>
+</html>
