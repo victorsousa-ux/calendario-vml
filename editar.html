@@ -246,7 +246,7 @@ const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_tuW0m6RCz6p4NJfyhr_kGw_iBzG8hpE
   }
 
   async function loadRecords() {
-    recordsContainer.replaceChildren();
+  recordsContainer.replaceChildren();
     setStatus(recordsMessage, "Carregando registros…");
 
     const { data, error } = await supabase
@@ -328,28 +328,66 @@ const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_tuW0m6RCz6p4NJfyhr_kGw_iBzG8hpE
   }
 
   async function start() {
-    if (SUPABASE_URL.startsWith("COLE_") || SUPABASE_PUBLISHABLE_KEY.startsWith("COLE_")) {
-      setStatus(accessMessage, "Configure a Project URL e a Publishable key nesta página.", "error");
-      return;
-    }
+  const { data: { session }, error: sessionError } =
+    await supabase.auth.getSession();
 
-    const { data: { session }, error: sessionError } = await supabase.auth.getSession();
-    if (sessionError || !session) {
-      window.location.replace(LOGIN_PATH);
-      return;
-    }
-
-    const { data: editor, error: editorError } = await supabase.rpc("usuario_e_editor");
-    if (editorError || editor !== true) {
-      setStatus(accessMessage, "Sua conta não está autorizada como editora.", "error");
-      return;
-    }
-
-    accessMessage.hidden = true;
-    app.hidden = false;
-    renderForm();
-    await loadRecords();
+  if (sessionError || !session) {
+    window.location.replace(LOGIN_PATH);
+    return;
   }
+
+  const tables = Object.keys(schemas);
+  const permissions = {};
+
+  for (const table of tables) {
+    const area = table === "crm_disparos"
+      ? "crm"
+      : table === "crm_eventos"
+        ? "eventos"
+        : "site_demandas";
+
+    const { data, error } = await supabase.rpc("tem_acesso", {
+      area,
+      exigir_editor: true
+    });
+
+    if (error) {
+      console.error(`Falha ao verificar acesso a ${area}:`, error);
+      permissions[table] = false;
+    } else {
+      permissions[table] = data === true;
+    }
+  }
+
+  document.querySelectorAll("nav button[data-table]").forEach(button => {
+    const permitido = permissions[button.dataset.table];
+    button.hidden = !permitido;
+  });
+
+  const primeiraPermitida = tables.find(table => permissions[table]);
+
+  if (!primeiraPermitida) {
+    setStatus(
+      accessMessage,
+      "Sua conta não tem permissão de edição em nenhuma área.",
+      "error"
+    );
+    return;
+  }
+
+  currentTable = primeiraPermitida;
+  document.querySelectorAll("nav button[data-table]").forEach(button => {
+    button.setAttribute(
+      "aria-pressed",
+      String(button.dataset.table === currentTable)
+    );
+  });
+
+  accessMessage.hidden = true;
+  app.hidden = false;
+  renderForm();
+  await loadRecords();
+}
 
   document.querySelectorAll("nav button[data-table]").forEach(button => {
     button.addEventListener("click", async () => {
