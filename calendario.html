@@ -11,8 +11,17 @@
 :root{--bg:#0a0a0c;--panel:#111115;--card:#15151a;--cal:#0c0c0e;--line:#2a2a31;--line2:#3a3a43;--txt:#ffffff;--txt2:#e4e4ea;--muted:#c4c4cc;--laranja:#ff8a1f;--laranja2:#ffb070;--day:#16161a;--day-out:#0e0e11;--day-out-txt:#6b6b75;--day-has:#22180d;--day-has-line:#6b3f12;--day-canc:#1c1c21;--hover:#1f1f26;--th:#1f1f26;--zebra:#121216;--item:#101014;--ctl:#17171b;--ctl2:#26262c;--tab:#1a1a20;--nav:#050506;--chart:#000000;--chart-txt:#c4c4cc;--chart-grid:#2a2a31;--dom:#ff6b6b;--ok:#4ade80;--roxo:#c084fc;--sec:#9a9aa3;--font:"Segoe UI",Arial,sans-serif}
 html[data-theme="light"]{--bg:#eef0f3;--panel:#ffffff;--card:#ffffff;--cal:#f7f8fa;--line:#d9dce3;--line2:#c7ccd6;--txt:#15151a;--txt2:#2b2b33;--muted:#5a5a66;--laranja:#c2570a;--laranja2:#a64704;--day:#ffffff;--day-out:#f3f4f7;--day-out-txt:#9a9aa6;--day-has:#fff1e4;--day-has-line:#f0c79f;--day-canc:#efeff2;--hover:#f1f3f7;--th:#eceff4;--zebra:#f7f8fa;--item:#f7f8fa;--ctl:#ffffff;--ctl2:#eceff4;--tab:#cdd3dd;--nav:#dfe3ea;--chart:#ffffff;--chart-txt:#000000;--chart-grid:#d9dce3;--dom:#c62828;--ok:#15803d;--roxo:#7e22ce;--sec:#555555}
 html,body{background:var(--bg)}
-body{margin:0;font-family:var(--font);color:var(--txt);padding:20px}
-.app{max-width:1300px;margin:0 auto}
+body{
+  margin:0;
+  padding:0;
+  font-family:var(--font);
+  color:var(--txt);
+}
+
+.app{
+  max-width:none;
+  margin:0;
+}
 h1{font-size:22px;margin:0 0 4px;color:var(--laranja)}
 .sub{margin:0 0 14px;color:var(--txt2);font-size:13px}
 .flabel{font-size:12px;color:var(--muted)}
@@ -202,8 +211,11 @@ tr.cancelada td.riscar{text-decoration:line-through}
 .dev-sem{color:var(--sec)}
 .pizza-vazio{color:var(--txt2)}
 @media (max-width:1180px){.layout{flex-wrap:wrap}.layout>div:first-child,.side{flex:1 1 100%;max-width:100%}.dev-trilha{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:22px}.dev-base{display:none}}
-@media (max-width:760px){body{padding:12px}.cal{padding:10px}.grid{gap:2px}.day{min-height:64px;padding:3px 2px}.day .num{font-size:11px}.wd{font-size:10px}.evn,.spill{font-size:8px}.campos{grid-template-columns:1fr}.dev-trilha{grid-template-columns:minmax(0,1fr)}}
-</style>
+@media (max-width:760px){
+  body{padding:0 8px}
+  .app{max-width:none}
+  /* mantenha aqui as outras regras móveis que já existem */
+}</style>
 </head>
 <body>
 <div class="app">
