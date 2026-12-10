@@ -1,4 +1,4 @@
-<html data-type="html" data-identifier="f86aabe8-72ef-45f9-9fd5-a93e5acdb238" data-title="Edição — Calendário Martech" data-version="4" width="1200" height="900" lang="pt-BR">
+<html data-type="html" data-identifier="f86aabe8-72ef-45f9-9fd5-a93e5acdb238" data-title="Edição — Calendário Martech" data-version="5" width="1200" height="900" lang="pt-BR">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -115,10 +115,14 @@
     }
 
     .btn-sm{
-      padding:6px 10px;
+      padding:6px 12px;
       font-size:12px;
-      border-radius:4px;
+      border-radius:6px;
       white-space:nowrap;
+      height:36px;
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
     }
 
     .status{
@@ -136,32 +140,43 @@
       gap:14px;
     }
 
-    /* Barra de Filtros */
-    .filters-grid{
-      display:grid;
-      grid-template-columns:repeat(auto-fit,minmax(180px,1fr)) auto;
-      gap:12px;
-      align-items:end;
+    /* Barra de Filtros compacta e horizontal */
+    .filter-bar{
+      display:flex;
+      align-items:center;
+      gap:8px;
+      flex-wrap:wrap;
+      margin:14px 0 16px;
+      padding:10px 14px;
       background:var(--card-bg);
-      padding:14px;
       border:1px solid var(--border-color);
       border-radius:8px;
-      margin-top:12px;
-      margin-bottom:14px;
     }
 
-    .filter-item label{
-      display:block;
-      font-size:12px;
+    .filter-label{
+      font-size:13px;
       font-weight:600;
       color:var(--muted-color);
-      margin-bottom:4px;
+      white-space:nowrap;
+      margin-right:4px;
     }
 
-    .filter-item input, .filter-item select{
+    .filter-bar select, .filter-bar input[type="date"]{
+      width:auto;
+      min-width:130px;
       margin-top:0;
-      padding:8px 10px;
+      padding:6px 10px;
       font-size:13px;
+      height:36px;
+      border-radius:6px;
+      border:1px solid var(--input-border);
+      background:var(--input-bg);
+      color:var(--text-color);
+    }
+
+    .filter-bar select:focus, .filter-bar input:focus{
+      outline:2px solid var(--accent);
+      outline-offset:1px;
     }
 
     label{
@@ -335,7 +350,8 @@
     @media(max-width:768px){
       body{padding:14px}
       .form-grid{grid-template-columns:1fr}
-      .filters-grid{grid-template-columns:1fr}
+      .filter-bar{flex-direction:column;align-items:stretch}
+      .filter-bar select, .filter-bar input[type="date"], .filter-bar button{width:100%}
       .record-summary{flex-direction:column;align-items:flex-start}
       .summary-actions{width:100%;justify-content:flex-end;margin-top:8px}
       section{padding:14px}
@@ -394,39 +410,27 @@
         <button id="refresh" class="secondary" type="button">Atualizar lista</button>
       </div>
 
-      <!-- Barra de Filtros -->
-      <div id="filters-container" class="filters-grid">
-        <div class="filter-item">
-          <label for="filter-vertical">Vertical</label>
-          <select id="filter-vertical">
-            <option value="">Todas</option>
-          </select>
-        </div>
+      <!-- Barra de Filtros no estilo compacto da barra de ferramentas -->
+      <div id="filters-container" class="filter-bar">
+        <span id="filter-label" class="filter-label">Filtrar disparos:</span>
 
-        <div class="filter-item">
-          <label for="filter-canal">Canal</label>
-          <select id="filter-canal">
-            <option value="">Todos</option>
-          </select>
-        </div>
+        <select id="filter-vertical">
+          <option value="">Todas as verticais</option>
+        </select>
 
-        <div class="filter-item">
-          <label for="filter-status">Status</label>
-          <select id="filter-status">
-            <option value="">Todos</option>
-          </select>
-        </div>
+        <select id="filter-canal">
+          <option value="">Canal: todos</option>
+        </select>
 
-        <div class="filter-item">
-          <label for="filter-data">Data</label>
-          <input type="date" id="filter-data">
-        </div>
+        <select id="filter-status">
+          <option value="">Status: todos</option>
+        </select>
 
-        <div class="filter-item">
-          <button id="clear-filters" class="secondary btn-sm" type="button" style="margin-top:20px;height:38px;">
-            Limpar filtros
-          </button>
-        </div>
+        <input type="date" id="filter-data" title="Filtrar por data" aria-label="Filtrar por data">
+
+        <button id="clear-filters" class="secondary btn-sm" type="button">
+          Limpar filtros
+        </button>
       </div>
 
       <div id="records-message" class="status" role="status" aria-live="polite"></div>
@@ -465,6 +469,7 @@
   const recordsMessage = document.getElementById("records-message");
   const recordsContainer = document.getElementById("records");
 
+  const filterLabel = document.getElementById("filter-label");
   const filterVertical = document.getElementById("filter-vertical");
   const filterCanal = document.getElementById("filter-canal");
   const filterStatus = document.getElementById("filter-status");
@@ -478,13 +483,14 @@
   const schemas = {
     crm_disparos: {
       title: "Disparos CRM",
+      filterText: "Filtrar disparos:",
       fields: [
         ["jornada", "Jornada", "text"],
         ["apelido", "Apelido", "text"],
         ["vertical", "Vertical", "select", ["CARS", "FCSD", "FORD PRO"]],
         ["nome_da_jornada", "Nome da jornada", "text"],
         ["canal", "Canal", "select", ["E-mail", "Push", "Inapp", "WhatsApp"]],
-        ["taxonomia", "Taxonomia", "textarea"],
+        ["taxonomia", "Taxonomia", "text"], // Taxonomia agora em tamanho padrão
         ["assunto", "Assunto", "text"],
         ["data_disparo", "Data do disparo", "date"],
         ["status", "Status", "select", [
@@ -506,10 +512,11 @@
 
     crm_eventos: {
       title: "Eventos CRM",
+      filterText: "Filtrar eventos:",
       fields: [
         ["evento", "Evento", "text", true],
         ["vertical", "Vertical", "select", ["CARS", "FCSD", "FORD PRO"]],
-        ["taxonomia", "Taxonomia", "textarea"],
+        ["taxonomia", "Taxonomia", "text"], // Taxonomia agora em tamanho padrão
         ["data_inicio", "Data de início", "date"],
         ["data_termino", "Data de término", "date"],
         ["categoria", "Categoria", "select", [
@@ -534,6 +541,7 @@
 
     site_demandas: {
       title: "Demandas Site",
+      filterText: "Filtrar demandas:",
       fields: [
         ["site", "Site", "select", [
           "Site Institucional",
@@ -746,9 +754,10 @@
     return line;
   }
 
-  /* Popula as opções dos filtros dinamicamente com base no schema da tabela atual */
+  /* Popula filtros dinamicamente com base no schema da tabela selecionada */
   function populateFilters() {
     const schema = schemas[currentTable];
+    filterLabel.textContent = schema.filterText || "Filtrar:";
 
     function populateSelect(selectEl, fieldName, defaultLabel) {
       selectEl.replaceChildren();
@@ -758,11 +767,11 @@
       selectEl.appendChild(defaultOpt);
 
       if (!fieldName) {
-        selectEl.disabled = true;
+        selectEl.hidden = true;
         return;
       }
 
-      selectEl.disabled = false;
+      selectEl.hidden = false;
       const field = schema.fields.find(f => f[0] === fieldName);
       if (field && field[2] === "select" && Array.isArray(field[3])) {
         field[3].forEach(opt => {
@@ -774,13 +783,13 @@
       }
     }
 
-    populateSelect(filterVertical, schema.verticalField, "Todas as Verticais");
-    populateSelect(filterCanal, schema.canalField, "Todos os Canais");
-    populateSelect(filterStatus, schema.statusField, "Todos os Status");
+    populateSelect(filterVertical, schema.verticalField, "Todas as verticais");
+    populateSelect(filterCanal, schema.canalField, "Canal: todos");
+    populateSelect(filterStatus, schema.statusField, "Status: todos");
     filterData.value = "";
   }
 
-  /* Aplica os filtros aos registros */
+  /* Aplica os filtros ativos aos registros */
   function getFilteredRecords() {
     const schema = schemas[currentTable];
     const selVertical = filterVertical.value;
@@ -828,7 +837,7 @@
     });
   }
 
-  /* Gerador de botão de Editar */
+  /* Cria o botão Editar */
   function createEditButton(row, isMini = false) {
     const btn = document.createElement("button");
     btn.type = "button";
@@ -849,7 +858,7 @@
     return btn;
   }
 
-  /* Gerador de botão de Excluir */
+  /* Cria o botão Excluir */
   function createDeleteButton(row, isMini = false) {
     const btn = document.createElement("button");
     btn.type = "button";
@@ -888,7 +897,7 @@
     return btn;
   }
 
-  /* Renderiza os cards e a paginação */
+  /* Renderiza os cards e paginação */
   function renderRecordList() {
     recordsContainer.replaceChildren();
     const filtered = getFilteredRecords();
@@ -973,7 +982,7 @@
       summary.appendChild(summaryActions);
       details.appendChild(summary);
 
-      /* Conteúdo detalhado ao expandir */
+      /* Conteúdo detalhado */
       const detailBody = document.createElement("div");
       detailBody.className = "record-details";
 
@@ -1009,7 +1018,6 @@
       `${totalCount} registro(s) encontrado(s).`
     );
 
-    /* Renderiza controles de paginação se houver mais de 50 itens */
     renderPagination(totalCount, totalPages);
   }
 
@@ -1026,7 +1034,7 @@
 
     paginationControls.replaceChildren();
 
-    // Botão Anterior
+    // Anterior
     const prevBtn = document.createElement("button");
     prevBtn.type = "button";
     prevBtn.className = "secondary";
@@ -1041,7 +1049,7 @@
     });
     paginationControls.appendChild(prevBtn);
 
-    // Botões de Páginas
+    // Páginas numéricas
     const maxButtons = 5;
     let startPage = Math.max(1, currentPage - 2);
     let endPage = Math.min(totalPages, startPage + maxButtons - 1);
@@ -1065,7 +1073,7 @@
       paginationControls.appendChild(pageBtn);
     }
 
-    // Botão Próxima
+    // Próxima
     const nextBtn = document.createElement("button");
     nextBtn.type = "button";
     nextBtn.className = "secondary";
