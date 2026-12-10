@@ -1,202 +1,266 @@
-<html data-type="html" data-identifier="470eafa5-4ece-4f55-a23c-f5c04303db6a" data-title="Calendário Martech — básico" data-version="1" width="1200" height="800" lang="pt-BR">
+<html data-type="html" data-identifier="2c966620-a04e-4064-a934-1a68679c22fc" data-title="Calendário Martech" data-version="1" width="1200" height="900" lang="pt-BR">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Calendário Martech</title>
-  <style>
-    *{box-sizing:border-box}
-    body{margin:0;padding:24px;background:#0a0a0c;color:#fff;font-family:"Segoe UI",Arial,sans-serif}
-    main{max-width:1200px;margin:auto}
-    header{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:20px}
-    h1,h2{color:#ff8a1f;margin:0 0 12px}
-    h1{font-size:25px}
-    p{color:#c4c4cc}
-    button{border:0;border-radius:6px;padding:9px 14px;background:#ff8a1f;color:#111;font-weight:700;cursor:pointer}
-    nav{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}
-    nav button{background:#26262c;color:#fff}
-    nav button[aria-pressed="true"]{background:#ff8a1f;color:#111}
-    section{margin:18px 0;padding:18px;background:#15151a;border:1px solid #2a2a31;border-radius:10px}
-    .toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-    .status{min-height:24px;color:#c4c4cc}
-    .error{color:#ff9a9a}
-    .list{display:grid;gap:10px}
-    article{padding:14px;background:#101014;border:1px solid #2a2a31;border-left:4px solid #ff8a1f;border-radius:8px}
-    article h3{margin:0 0 8px;font-size:16px}
-    article p{margin:5px 0;font-size:13px;line-height:1.45}
-    .muted{color:#aaa}
-    [hidden]{display:none!important}
-    @media(max-width:600px){body{padding:14px}section{padding:14px}}
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calendário Martech</title>
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}
+:root{--bg:#0a0a0c;--panel:#111115;--card:#15151a;--cell:#101014;--line:#2a2a31;--text:#fff;--muted:#c4c4cc;--orange:#ff8a1f;--hover:#222229;--out:#85858e;--today:#ff8a1f;--shadow:0 6px 22px #0005}
+html[data-theme="light"]{--bg:#eef0f3;--panel:#fff;--card:#fff;--cell:#f8f9fb;--line:#d9dce3;--text:#15151a;--muted:#5a5a66;--orange:#c2570a;--hover:#eceff4;--out:#92929d;--today:#c2570a;--shadow:0 6px 22px #17203316}
+body{margin:0;background:var(--bg);color:var(--text);font-family:"Segoe UI",Arial,sans-serif;padding:20px}
+.app{max-width:1400px;margin:auto}
+header{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:16px}
+h1{font-size:24px;color:var(--orange);margin:0 0 4px}
+p{color:var(--muted);line-height:1.45}
+.sub{margin:0;font-size:13px}
+.actions,.tabs,.month-nav{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+button,select{font:inherit}
+button{cursor:pointer;border:1px solid var(--line);border-radius:6px;padding:8px 12px;background:var(--card);color:var(--text)}
+button:hover{background:var(--hover)}
+button.primary,.tabs button.active{background:var(--orange);border-color:var(--orange);color:#111;font-weight:700}
+.status{min-height:22px;margin:8px 0;color:var(--muted);font-size:13px}
+.status.error{color:#d83b47}
+.tabs{margin:14px 0}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;box-shadow:var(--shadow)}
+.cal-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+h2{font-size:18px;margin:0;color:var(--orange)}
+.month-nav strong{min-width:180px;text-align:center}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.weekday{text-align:center;color:var(--muted);font-weight:700;font-size:12px;padding:7px 0}
+.day{min-height:118px;padding:6px 5px;background:var(--cell);border:1px solid var(--line);border-radius:7px;overflow:hidden}
+.day.out{opacity:.48}
+.day.today{outline:2px solid var(--orange);outline-offset:-2px}
+.day-num{text-align:right;font-size:12px;font-weight:700;margin-bottom:5px;color:var(--muted)}
+.event{display:block;width:100%;padding:3px 5px;margin:3px 0;border:0;border-radius:4px;text-align:left;background:#315d9b;color:#fff;font-size:10px;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.event.crm{background:#315d9b}.event.campaign{background:#137b58}.event.site{background:#8a4b9e}
+.event.cancelled{text-decoration:line-through;opacity:.65}
+.more{font-size:10px;color:var(--muted);padding:2px 4px}
+.details{margin-top:16px}
+.details h2{margin-bottom:10px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
+.card{padding:12px;background:var(--cell);border:1px solid var(--line);border-left:4px solid var(--orange);border-radius:8px}
+.card h3{font-size:14px;margin:0 0 8px}
+.card p{font-size:12px;margin:4px 0;overflow-wrap:anywhere}
+.empty{font-size:13px;color:var(--muted)}
+.footer-note{font-size:11px;color:var(--muted);margin-top:12px}
+a{color:inherit;text-decoration:none}
+@media(max-width:800px){body{padding:12px}.day{min-height:82px;padding:4px 3px}.event{font-size:9px;padding:2px}.panel{padding:10px}}
+@media(max-width:520px){.day{min-height:64px}.weekday{font-size:10px}.day-num{font-size:11px}.event{font-size:8px}.month-nav strong{min-width:130px}}
+</style>
 </head>
 <body>
-<main>
-  <header>
-    <div>
-      <h1 id="titulo">Calendário Martech</h1>
-      <p id="subtitulo">Consulta de disparos, eventos CRM e demandas do Site.</p>
+<main class="app">
+<header>
+  <div>
+    <h1 id="page-title">Calendário Martech</h1>
+    <p id="page-subtitle" class="sub">Disparos, eventos CRM e demandas do Site</p>
+  </div>
+  <div class="actions">
+    <a id="edit-link" href="editar.html" hidden><button class="primary" type="button">Adicionar / editar dados</button></a>
+    <button id="theme-button" type="button" aria-pressed="false">☀️ Claro</button>
+    <button id="signout-button" type="button">Sair</button>
+  </div>
+</header>
+
+<p id="status-message" class="status" role="status" aria-live="polite">Verificando acesso…</p>
+
+<nav class="tabs" aria-label="Bases do calendário">
+  <button type="button" data-view="crm_disparos" class="active" aria-pressed="true">Disparos CRM</button>
+  <button type="button" data-view="crm_eventos" aria-pressed="false">Eventos CRM</button>
+  <button type="button" data-view="site_demandas" aria-pressed="false">Site Martech</button>
+</nav>
+
+<section class="panel" aria-label="Calendário mensal">
+  <div class="cal-head">
+    <h2 id="month-title">Mês</h2>
+    <div class="month-nav">
+      <button id="today-button" type="button">Hoje</button>
+      <button id="prev-button" type="button" aria-label="Mês anterior">◀</button>
+      <strong id="month-label">Mês</strong>
+      <button id="next-button" type="button" aria-label="Próximo mês">▶</button>
+      <button id="refresh-button" type="button">Atualizar</button>
     </div>
-    <button id="sair" type="button">Sair</button>
-  </header>
+  </div>
+  <div id="calendar-grid" class="grid"></div>
+  <p id="calendar-note" class="footer-note"></p>
+</section>
 
-  <p id="mensagem" class="status" role="status" aria-live="polite">Verificando acesso…</p>
-
-  <nav aria-label="Áreas do calendário">
-    <button type="button" data-view="crm_disparos" aria-pressed="true">Disparos CRM</button>
-    <button type="button" data-view="crm_eventos" aria-pressed="false">Eventos CRM</button>
-    <button type="button" data-view="site_demandas" aria-pressed="false">Demandas Site</button>
-  </nav>
-
-  <section>
-    <div class="toolbar">
-      <h2 id="titulo-lista">Disparos CRM</h2>
-      <button id="atualizar" type="button">Atualizar</button>
-    </div>
-    <div id="lista" class="list"></div>
-  </section>
+<section class="panel details">
+  <h2 id="day-title">Registros do mês</h2>
+  <div id="day-records" class="cards"></div>
+</section>
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 (() => {
   "use strict";
-
   const SUPABASE_URL = "https://iwkgjtbhazwhtsagdwnr.supabase.co";
   const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_tuW0m6RCz6p4NJfyhr_kGw_iBzG8hpE";
   const LOGIN_PATH = "./";
 
-  const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
-  const msg = document.getElementById("mensagem");
-  const lista = document.getElementById("lista");
-  const titulo = document.getElementById("titulo-lista");
-
-  const views = {
+  const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+  const $ = id => document.getElementById(id);
+  const weekdays = ["Dom","Seg","Ter","Qua","Qui","Sex","Sáb"];
+  const monthNames = ["Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"];
+  const schemas = {
     crm_disparos: {
-      title: "Disparos CRM",
-      columns: [
-        ["Nome da jornada", "nome_da_jornada"], ["Apelido", "apelido"],
-        ["Vertical", "vertical"], ["Canal", "canal"], ["Assunto", "assunto"],
-        ["Data", "data_disparo"], ["Nova data", "nova_data"],
-        ["Status", "status"], ["Taxonomia", "taxonomia"],
-        ["Jornada ativa?", "jornada_ativa"], ["Segmentação", "segmentacao"]
-      ],
-      order: "data_disparo"
+      label:"Disparos CRM", order:"data_disparo", dateStart:r=>r.nova_data||r.data_disparo, dateEnd:r=>r.nova_data||r.data_disparo, type:"crm",
+      title:r=>r.nome_da_jornada||r.apelido||r.jornada||r.assunto||"Disparo",
+      fields:[["Vertical","vertical"],["Jornada","nome_da_jornada"],["Apelido","apelido"],["Canal","canal"],["Assunto","assunto"],["Taxonomia","taxonomia"],["Data original","data_disparo"],["Nova data","nova_data"],["Status","status"],["Jornada ativa?","jornada_ativa"],["Segmentação","segmentacao"]]
     },
     crm_eventos: {
-      title: "Eventos CRM",
-      columns: [
-        ["Evento", "evento"], ["Vertical", "vertical"], ["Taxonomia", "taxonomia"],
-        ["Início", "data_inicio"], ["Término", "data_termino"],
-        ["Categoria", "categoria"], ["Status", "status_do_evento"],
-        ["Experiências", "experiencias"]
-      ],
-      order: "data_inicio"
+      label:"Eventos CRM", order:"data_inicio", dateStart:r=>r.data_inicio, dateEnd:r=>r.data_termino||r.data_inicio, type:"campaign",
+      title:r=>r.evento||"Evento",
+      fields:[["Vertical","vertical"],["Taxonomia","taxonomia"],["Início","data_inicio"],["Término","data_termino"],["Categoria","categoria"],["Status","status_do_evento"],["Experiências","experiencias"]]
     },
     site_demandas: {
-      title: "Demandas Site",
-      columns: [
-        ["Site", "site"], ["Demanda", "demanda"], ["Descrição", "descricao"],
-        ["Categoria", "categoria"], ["Recebimento da demanda", "data_recebimento_demanda"],
-        ["Recebimento do material", "data_recebimento_material"],
-        ["Adaptação de assets", "adaptacao_de_assets"],
-        ["Início da implementação", "inicio_da_implementacao"],
-        ["QA", "data_qa"], ["Publicação", "data_publicacao"],
-        ["Status", "status"], ["Prioridade", "prioridade"],
-        ["Observações", "obs"], ["Solicitante", "solicitante"]
-      ],
-      order: "data_recebimento_demanda"
+      label:"Site Martech", order:"inicio_da_implementacao", dateStart:r=>r.inicio_da_implementacao||r.data_recebimento_demanda||r.data_publicacao||r.data_recebimento_material, dateEnd:r=>r.data_publicacao||r.inicio_da_implementacao||r.data_recebimento_demanda||r.data_recebimento_material, type:"site",
+      title:r=>r.demanda||r.site||"Demanda",
+      fields:[["Site","site"],["Descrição","descricao"],["Categoria","categoria"],["Recebimento da demanda","data_recebimento_demanda"],["Recebimento do material","data_recebimento_material"],["Adaptação de assets","adaptacao_de_assets"],["Início da implementação","inicio_da_implementacao"],["QA","data_qa"],["Publicação","data_publicacao"],["Status","status"],["Prioridade","prioridade"],["Observações","obs"],["Solicitante","solicitante"]]
     }
   };
 
-  let currentView = "crm_disparos";
+  let currentView="crm_disparos";
+  let month=new Date(new Date().getFullYear(),new Date().getMonth(),1);
+  let rowsByView={crm_disparos:[],crm_eventos:[],site_demandas:[]};
+  let selectedDate=null;
 
-  function setMessage(text, isError = false) {
-    msg.textContent = text;
-    msg.className = isError ? "status error" : "status";
+  function status(text,error=false){$("status-message").textContent=text;$("status-message").classList.toggle("error",error)}
+  function parseDate(value){
+    if(!value)return null;
+    if(value instanceof Date&&!isNaN(value))return new Date(value.getFullYear(),value.getMonth(),value.getDate());
+    const s=String(value);
+    const m=s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+    if(!m)return null;
+    const d=new Date(Number(m[1]),Number(m[2])-1,Number(m[3]));
+    return isNaN(d)?null:d;
   }
-
-  function formatValue(value) {
-    if (value === null || value === undefined || value === "") return "—";
-    if (typeof value === "boolean") return value ? "Sim" : "Não";
-    return String(value);
+  function keyDate(d){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`}
+  function dateLabel(v){
+    const d=parseDate(v);
+    return d?d.toLocaleDateString("pt-BR"):"—";
   }
-
-  function addField(card, label, value) {
-    const p = document.createElement("p");
-    const strong = document.createElement("strong");
-    strong.textContent = label + ": ";
-    p.append(strong, document.createTextNode(formatValue(value)));
-    card.appendChild(p);
+  function today(){const d=new Date();return new Date(d.getFullYear(),d.getMonth(),d.getDate())}
+  function showValue(v){
+    if(v===null||v===undefined||v==="")return "—";
+    if(typeof v==="boolean")return v?"Sim":"Não";
+    return String(v);
   }
-
-  async function loadRecords() {
-    lista.replaceChildren();
-    setMessage("Carregando…");
-
-    const config = views[currentView];
-    titulo.textContent = config.title;
-
-    const { data, error } = await supabase
-      .from(currentView)
-      .select("*")
-      .order(config.order, { ascending: true, nullsFirst: false })
-      .limit(500);
-
-    if (error) {
-      setMessage("Não foi possível carregar os dados. Verifique as políticas RLS e as permissões da tabela.", true);
-      return;
-    }
-
-    if (!data || data.length === 0) {
-      setMessage("Acesso confirmado. Ainda não há registros nesta base.");
-      return;
-    }
-
-    const fragment = document.createDocumentFragment();
-    data.forEach(row => {
-      const card = document.createElement("article");
-      const heading = document.createElement("h3");
-      const titleField = config.columns.find(([, key]) =>
-        ["nome_da_jornada", "evento", "demanda", "apelido"].includes(key)
-      );
-      heading.textContent = formatValue(titleField ? row[titleField[1]] : row.id);
-      card.appendChild(heading);
-
-      config.columns.forEach(([label, key]) => {
-        if (titleField && key === titleField[1]) return;
-        addField(card, label, row[key]);
-      });
-      fragment.appendChild(card);
+  function setTheme(theme){
+    document.documentElement.dataset.theme=theme;
+    $("theme-button").textContent=theme==="light"?"🌙 Escuro":"☀️ Claro";
+    $("theme-button").setAttribute("aria-pressed",String(theme==="light"));
+    try{localStorage.setItem("martech-theme",theme)}catch(_){}
+  }
+  function dateForRecord(row,which){
+    const cfg=schemas[currentView];
+    return parseDate(which==="start"?cfg.dateStart(row):cfg.dateEnd(row));
+  }
+  function recordTouchesDate(row,d){
+    const start=dateForRecord(row,"start");
+    const end=dateForRecord(row,"end")||start;
+    if(!start)return false;
+    const effectiveEnd=(currentView==="site_demandas"&&!row.data_publicacao&&end<today())?today():end;
+    return start<=d&&effectiveEnd>=d;
+  }
+  function render(){
+    const grid=$("calendar-grid");
+    grid.replaceChildren();
+    $("month-label").textContent=`${monthNames[month.getMonth()]} de ${month.getFullYear()}`;
+    $("month-title").textContent=schemas[currentView].label;
+    const frag=document.createDocumentFragment();
+    weekdays.forEach((name,i)=>{
+      const el=document.createElement("div");el.className="weekday";el.textContent=name;frag.appendChild(el);
     });
-    lista.replaceChildren(fragment);
-    setMessage(`${data.length} registro(s) carregado(s).`);
-  }
-
-  async function start() {
-    const { data: { session } } = await supabase.auth.getSession();
-    if (!session) {
-      window.location.replace(LOGIN_PATH);
-      return;
-    }
-    await loadRecords();
-  }
-
-  document.querySelectorAll("nav button[data-view]").forEach(button => {
-    button.addEventListener("click", async () => {
-      currentView = button.dataset.view;
-      document.querySelectorAll("nav button[data-view]").forEach(item => {
-        item.setAttribute("aria-pressed", String(item === button));
+    const first=new Date(month.getFullYear(),month.getMonth(),1);
+    const start=new Date(first.getFullYear(),first.getMonth(),1-first.getDay());
+    const todayKey=keyDate(today());
+    for(let i=0;i<42;i++){
+      const d=new Date(start.getFullYear(),start.getMonth(),start.getDate()+i);
+      const cell=document.createElement("div");
+      cell.className="day"+(d.getMonth()!==month.getMonth()?" out":"")+(keyDate(d)===todayKey?" today":"");
+      const number=document.createElement("div");number.className="day-num";number.textContent=d.getDate();cell.appendChild(number);
+      const matches=rowsByView[currentView].filter(r=>recordTouchesDate(r,d));
+      matches.slice(0,3).forEach(row=>{
+        const button=document.createElement("button");
+        button.type="button";button.className="event "+schemas[currentView].type;
+        if(currentView==="crm_disparos"&&/cancel/i.test(row.status||""))button.classList.add("cancelled");
+        button.textContent=schemas[currentView].title(row);
+        button.title=schemas[currentView].title(row);
+        button.addEventListener("click",()=>showDetails(d,[row]));
+        cell.appendChild(button);
       });
-      await loadRecords();
+      if(matches.length>3){const more=document.createElement("div");more.className="more";more.textContent=`+${matches.length-3} mais`;cell.appendChild(more)}
+      cell.addEventListener("click",ev=>{
+        if(ev.target.closest("button"))return;
+        selectedDate=d;
+        showDetails(d,matches);
+      });
+      frag.appendChild(cell);
+    }
+    grid.appendChild(frag);
+    $("calendar-note").textContent=currentView==="site_demandas"
+      ?"Demandas sem data de publicação são consideradas em andamento até hoje."
+      :currentView==="crm_disparos"
+        ?"Disparos remarcados aparecem na nova data; a data original continua nos detalhes."
+        :"Eventos são mostrados em todos os dias entre o início e o término.";
+    if(!selectedDate)showDetails(null,rowsByView[currentView].filter(r=>{
+      const a=dateForRecord(r,"start"),b=dateForRecord(r,"end")||a;
+      return a&&b&&a.getMonth()===month.getMonth()&&a.getFullYear()===month.getFullYear();
+    }));
+  }
+  function showDetails(day,rows){
+    $("day-title").textContent=day?`Registros em ${day.toLocaleDateString("pt-BR")}`:`Registros de ${monthNames[month.getMonth()]}`;
+    const box=$("day-records");box.replaceChildren();
+    if(!rows.length){const p=document.createElement("p");p.className="empty";p.textContent="Nenhum registro para mostrar.";box.appendChild(p);return}
+    const cfg=schemas[currentView];
+    rows.forEach(row=>{
+      const article=document.createElement("article");article.className="card";
+      const h=document.createElement("h3");h.textContent=cfg.title(row);article.appendChild(h);
+      cfg.fields.forEach(([label,key])=>{
+        const p=document.createElement("p");
+        const strong=document.createElement("strong");strong.textContent=label+": ";
+        let value=row[key];
+        if(key.startsWith("data_")||key==="nova_data"||key==="inicio_da_implementacao"||key==="adaptacao_de_assets")value=dateLabel(value);
+        p.append(strong,document.createTextNode(showValue(value)));article.appendChild(p);
+      });
+      box.appendChild(article);
     });
-  });
+  }
+  async function loadCurrent(){
+    status("Carregando "+schemas[currentView].label+"…");
+    const cfg=schemas[currentView];
+    const {data,error}=await db.from(currentView).select("*").order(cfg.order,{ascending:true,nullsFirst:false}).limit(2000);
+    if(error){status("Falha ao consultar a base. Verifique a conexão e as políticas RLS.",true);return}
+    rowsByView[currentView]=data||[];
+    status(`${rowsByView[currentView].length} registro(s) carregado(s).`);
+    selectedDate=null;render();
+  }
+  async function start(){
+    if(SUPABASE_URL.startsWith("COLE_")||SUPABASE_PUBLISHABLE_KEY.startsWith("COLE_")){
+      status("Configure a Project URL e a Publishable key neste arquivo.",true);return;
+    }
+    const {data:{session}}=await db.auth.getSession();
+    if(!session){window.location.replace(LOGIN_PATH);return}
+    const {data:isEditor,error}=await db.rpc("usuario_e_editor");
+    if(!error&&isEditor===true)$("edit-link").hidden=false;
+    await loadCurrent();
+  }
 
-  document.getElementById("atualizar").addEventListener("click", loadRecords);
-
-  document.getElementById("sair").addEventListener("click", async () => {
-    await supabase.auth.signOut();
-    window.location.replace(LOGIN_PATH);
-  });
-
+  document.querySelectorAll("[data-view]").forEach(button=>button.addEventListener("click",async()=>{
+    currentView=button.dataset.view;
+    document.querySelectorAll("[data-view]").forEach(b=>{b.classList.toggle("active",b===button);b.setAttribute("aria-pressed",String(b===button))});
+    selectedDate=null;
+    await loadCurrent();
+  }));
+  $("prev-button").addEventListener("click",()=>{month=new Date(month.getFullYear(),month.getMonth()-1,1);selectedDate=null;render()});
+  $("next-button").addEventListener("click",()=>{month=new Date(month.getFullYear(),month.getMonth()+1,1);selectedDate=null;render()});
+  $("today-button").addEventListener("click",()=>{const d=today();month=new Date(d.getFullYear(),d.getMonth(),1);selectedDate=d;render()});
+  $("refresh-button").addEventListener("click",loadCurrent);
+  $("theme-button").addEventListener("click",()=>setTheme(document.documentElement.dataset.theme==="light"?"dark":"light"));
+  $("signout-button").addEventListener("click",async()=>{await db.auth.signOut();window.location.replace(LOGIN_PATH)});
+  try{setTheme(localStorage.getItem("martech-theme")==="light"?"light":"dark")}catch(_){setTheme("dark")}
   start();
 })();
 </script>
