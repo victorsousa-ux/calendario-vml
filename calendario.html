@@ -1,268 +1,2094 @@
-<html data-type="html" data-identifier="2c966620-a04e-4064-a934-1a68679c22fc" data-title="Calendário Martech" data-version="1" width="1200" height="900" lang="pt-BR">
+<html data-type="html" data-identifier="7e2b5a91-3c4d-4f60-9a18-b5d2c8e14f73" data-title="Calendário Martech" data-version="77" width="1250" height="1300" lang="pt-BR">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
 <title>Calendário Martech</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-*{box-sizing:border-box}[hidden]{display:none!important}
-:root{--bg:#0a0a0c;--panel:#111115;--card:#15151a;--cell:#101014;--line:#2a2a31;--text:#fff;--muted:#c4c4cc;--orange:#ff8a1f;--hover:#222229;--out:#85858e;--today:#ff8a1f;--shadow:0 6px 22px #0005}
-html[data-theme="light"]{--bg:#eef0f3;--panel:#fff;--card:#fff;--cell:#f8f9fb;--line:#d9dce3;--text:#15151a;--muted:#5a5a66;--orange:#c2570a;--hover:#eceff4;--out:#92929d;--today:#c2570a;--shadow:0 6px 22px #17203316}
-body{margin:0;background:var(--bg);color:var(--text);font-family:"Segoe UI",Arial,sans-serif;padding:20px}
-.app{max-width:1400px;margin:auto}
-header{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:16px}
-h1{font-size:24px;color:var(--orange);margin:0 0 4px}
-p{color:var(--muted);line-height:1.45}
-.sub{margin:0;font-size:13px}
-.actions,.tabs,.month-nav{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-button,select{font:inherit}
-button{cursor:pointer;border:1px solid var(--line);border-radius:6px;padding:8px 12px;background:var(--card);color:var(--text)}
-button:hover{background:var(--hover)}
-button.primary,.tabs button.active{background:var(--orange);border-color:var(--orange);color:#111;font-weight:700}
-.status{min-height:22px;margin:8px 0;color:var(--muted);font-size:13px}
-.status.error{color:#d83b47}
-.tabs{margin:14px 0}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;box-shadow:var(--shadow)}
-.cal-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
-h2{font-size:18px;margin:0;color:var(--orange)}
-.month-nav strong{min-width:180px;text-align:center}
-.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
-.weekday{text-align:center;color:var(--muted);font-weight:700;font-size:12px;padding:7px 0}
-.day{min-height:118px;padding:6px 5px;background:var(--cell);border:1px solid var(--line);border-radius:7px;overflow:hidden}
-.day.out{opacity:.48}
-.day.today{outline:2px solid var(--orange);outline-offset:-2px}
-.day-num{text-align:right;font-size:12px;font-weight:700;margin-bottom:5px;color:var(--muted)}
-.event{display:block;width:100%;padding:3px 5px;margin:3px 0;border:0;border-radius:4px;text-align:left;background:#315d9b;color:#fff;font-size:10px;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.event.crm{background:#315d9b}.event.campaign{background:#137b58}.event.site{background:#8a4b9e}
-.event.cancelled{text-decoration:line-through;opacity:.65}
-.more{font-size:10px;color:var(--muted);padding:2px 4px}
-.details{margin-top:16px}
-.details h2{margin-bottom:10px}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
-.card{padding:12px;background:var(--cell);border:1px solid var(--line);border-left:4px solid var(--orange);border-radius:8px}
-.card h3{font-size:14px;margin:0 0 8px}
-.card p{font-size:12px;margin:4px 0;overflow-wrap:anywhere}
-.empty{font-size:13px;color:var(--muted)}
-.footer-note{font-size:11px;color:var(--muted);margin-top:12px}
-a{color:inherit;text-decoration:none}
-@media(max-width:800px){body{padding:12px}.day{min-height:82px;padding:4px 3px}.event{font-size:9px;padding:2px}.panel{padding:10px}}
-@media(max-width:520px){.day{min-height:64px}.weekday{font-size:10px}.day-num{font-size:11px}.event{font-size:8px}.month-nav strong{min-width:130px}}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+:root{--bg:#0a0a0c;--panel:#111115;--card:#15151a;--cal:#0c0c0e;--line:#2a2a31;--line2:#3a3a43;--txt:#ffffff;--txt2:#e4e4ea;--muted:#c4c4cc;--laranja:#ff8a1f;--laranja2:#ffb070;--day:#16161a;--day-out:#0e0e11;--day-out-txt:#6b6b75;--day-has:#22180d;--day-has-line:#6b3f12;--day-canc:#1c1c21;--hover:#1f1f26;--th:#1f1f26;--zebra:#121216;--item:#101014;--ctl:#17171b;--ctl2:#26262c;--tab:#1a1a20;--nav:#050506;--chart:#000000;--chart-txt:#c4c4cc;--chart-grid:#2a2a31;--dom:#ff6b6b;--ok:#4ade80;--roxo:#c084fc;--sec:#9a9aa3;--font:"Segoe UI",Arial,sans-serif}
+html[data-theme="light"]{--bg:#eef0f3;--panel:#ffffff;--card:#ffffff;--cal:#f7f8fa;--line:#d9dce3;--line2:#c7ccd6;--txt:#15151a;--txt2:#2b2b33;--muted:#5a5a66;--laranja:#c2570a;--laranja2:#a64704;--day:#ffffff;--day-out:#f3f4f7;--day-out-txt:#9a9aa6;--day-has:#fff1e4;--day-has-line:#f0c79f;--day-canc:#efeff2;--hover:#f1f3f7;--th:#eceff4;--zebra:#f7f8fa;--item:#f7f8fa;--ctl:#ffffff;--ctl2:#eceff4;--tab:#cdd3dd;--nav:#dfe3ea;--chart:#ffffff;--chart-txt:#000000;--chart-grid:#d9dce3;--dom:#c62828;--ok:#15803d;--roxo:#7e22ce;--sec:#555555}
+html,body{background:var(--bg)}
+body{margin:0;font-family:var(--font);color:var(--txt);padding:20px}
+.app{max-width:1300px;margin:0 auto}
+h1{font-size:22px;margin:0 0 4px;color:var(--laranja)}
+.sub{margin:0 0 14px;color:var(--txt2);font-size:13px}
+.flabel{font-size:12px;color:var(--muted)}
+.navegador{display:flex;align-items:flex-end;gap:4px;background:var(--nav);border:1px solid var(--line);border-bottom:0;border-radius:10px 10px 0 0;padding:8px 8px 0;margin-bottom:12px}
+.tab{min-width:200px;padding:9px 14px;border:0;border-radius:10px 10px 0 0;background:var(--tab);color:var(--txt2);font:13px var(--font);cursor:pointer}
+.tab:hover{filter:brightness(1.06)}
+.tab.on{background:var(--card);color:var(--laranja);font-weight:600}
+.tema-btn{margin-left:auto;border:1px solid var(--line2);background:var(--ctl);color:var(--txt);border-radius:6px 6px 0 0;padding:6px 12px;font:600 12px var(--font);cursor:pointer;align-self:center}
+.toolbar{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:16px;color:var(--txt)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{background:var(--laranja);color:#0c0c0e;border:0;padding:8px 14px;border-radius:6px;font:600 13px var(--font);cursor:pointer;text-decoration:none;display:inline-block}
+.btn:hover{filter:brightness(1.08)}
+.btn-sec{background:var(--ctl);color:var(--txt);border:1px solid var(--line2)}
+.status{font-size:12px;color:var(--txt2);margin:8px 0 0}
+.status:empty{display:none}
+.status.err{color:#ff9a9a;font-weight:600}
+html[data-theme="light"] .status.err{color:#b00020}
+.lida{font-size:12px;color:var(--txt);margin:6px 0 0;font-weight:600}
+.layout{display:flex;gap:20px;align-items:flex-start;margin-bottom:16px}
+.layout>div:first-child{flex:1 1 calc(100% - 390px);min-width:0}
+.side{flex:0 0 370px;min-width:330px;max-width:440px}
+.cal{background:var(--cal);border:1px solid var(--line);border-radius:10px;padding:14px;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+.cal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;gap:10px;flex-wrap:wrap}
+.cal-head-esq{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.cal-head h2{font-size:17px;margin:0;font-weight:700;color:var(--laranja)}
+.total{font-size:12px;color:var(--txt2);margin:0 0 8px}
+.total b{color:var(--laranja)}
+.nav button{border:0;background:transparent;cursor:pointer;font-size:14px;color:var(--txt);padding:4px 10px;border-radius:4px;font-family:inherit}
+.nav button:hover{background:var(--hover)}
+.menu-wrap{position:relative}
+.uf-btn{border:1px solid var(--line2);background:var(--ctl);color:var(--txt);border-radius:6px;padding:5px 10px;font:12px var(--font);cursor:pointer}
+.uf-btn:hover{background:var(--hover)}
+.uf-menu{position:absolute;top:calc(100% + 6px);left:0;background:var(--ctl);border:1px solid var(--line2);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.35);padding:10px 12px;width:280px;max-height:340px;overflow:auto;z-index:20;color:var(--txt)}
+.uf-info{font-size:11px;color:var(--txt2);margin-bottom:6px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+.uf-acoes{display:flex;gap:6px;margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}
+.uf-acoes button{border:0;background:var(--ctl2);color:var(--txt);border-radius:4px;padding:5px 10px;font:12px var(--font);cursor:pointer}
+.ev-menu{width:340px}
+.ev-cat{margin:2px 0}
+.ev-cat-head{display:flex;align-items:center;gap:6px;font-size:13px;padding:3px 0;color:var(--txt)}
+.ev-cat-toggle{background:none;border:0;padding:0;font:inherit;color:var(--txt);cursor:pointer;text-align:left}
+.ev-cat-toggle:hover{color:var(--laranja)}
+.ev-filhos{padding:2px 0 4px 26px}
+.ev-item{display:flex;align-items:center;gap:6px;cursor:pointer;font-size:12px;padding:2px 0;color:var(--txt)}
+.ev-sub,.ev-n{color:var(--muted);font-size:11px}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));grid-auto-rows:minmax(96px,auto);gap:3px}
+.wd{text-align:center;font-weight:700;font-size:12px;padding:6px 0;color:var(--muted)}
+.wd.dom{color:var(--dom)}
+.day{border:1px solid var(--line);background:var(--day);min-height:96px;border-radius:6px;cursor:pointer;font-family:inherit;color:var(--txt);padding:5px 3px;display:flex;flex-direction:column;align-items:stretch;gap:3px;min-width:0;overflow:hidden}
+.day:hover{background:var(--hover)}
+.day .num{font-size:14px;align-self:center;color:var(--txt)}
+.day .info{display:flex;flex-direction:column;gap:2px;width:100%;min-width:0}
+.day.out{background:var(--day-out);color:var(--day-out-txt)}
+.day.out .num{color:var(--day-out-txt)}
+.day.out .evn,.day.out .spill{opacity:.5}
+.day.has{background:var(--day-has);border-color:var(--day-has-line)}
+.day.has .num{color:var(--laranja2);font-weight:700}
+.day.allcanc{background:var(--day-canc)}
+.day.allcanc .num{color:var(--sec);text-decoration:line-through}
+.day.dom:not(.today) .num{color:var(--dom);font-weight:700}
+.day.fer-nac:not(.today) .num{color:var(--ok);font-weight:700}
+.day.fer-est:not(.today) .num{color:var(--roxo);font-weight:700}
+.day.today{background:var(--laranja);border-color:var(--laranja)}
+.day.today,.day.today .num,.day.today .fer,.day.today .mais,.day.today .qt{color:#0c0c0e;font-weight:700}
+.day.sel{outline:2px solid var(--txt);outline-offset:-2px}
+.evn{display:block;width:100%;font-size:10px;font-weight:700;color:#fff;border-radius:3px;padding:2px 4px;line-height:13px;overflow:hidden;text-align:left}
+.evn-nome{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.evn-data{display:block;font-size:9px;font-weight:600;opacity:.92;white-space:nowrap}
+.ev{display:flex;flex-wrap:nowrap;align-items:center;gap:4px;min-width:0;white-space:nowrap}
+.ev .pill,.ev .chip-forte{font-size:10px;padding:0 6px;line-height:16px;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.qt{font-size:10px;font-weight:700;color:var(--laranja2);flex:0 0 auto}
+.mais{font-size:10px;color:var(--muted);font-weight:600;text-align:center}
+.fer{font-size:9px;font-weight:700;line-height:11px;text-align:center;overflow:hidden}
+.fer.nac{color:var(--ok)}
+.fer.est{color:var(--roxo)}
+.fer.ext{color:#ca8a04}
+.spill{display:block;width:100%;font-size:10px;font-weight:700;color:#fff;border-radius:3px;padding:2px 4px;line-height:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left}
+.spill.ini{border-radius:3px 0 0 3px}
+.spill.meio{border-radius:0}
+.spill.fim{border-radius:0 3px 3px 0}
+.legend{margin-top:10px;font-size:12px;color:var(--txt2);display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+.sw{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:middle;flex:0 0 auto}
+.sw-hoje{background:var(--laranja)}
+.sw-disp{background:var(--day-has);box-shadow:inset 0 0 0 1px var(--day-has-line)}
+.sw-canc{background:var(--day-canc);box-shadow:inset 0 0 0 1px var(--line2)}
+.sw-nac{background:var(--ok)}
+.sw-est{background:var(--roxo)}
+.sw-ext{background:#facc15}
+.sw-range{background:#0f2a1a;box-shadow:inset 0 0 0 2px #4ade80}
+.sw-cinza{background:#757575}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:16px;color:var(--txt);box-shadow:0 4px 16px rgba(0,0,0,.15);width:100%}
+.card h3{margin:0 0 10px;font-size:14px;color:var(--laranja)}
+.side .card{margin-bottom:16px}
+.side .card:last-child{margin-bottom:0}
+.scroll-dia{max-height:560px;overflow-y:auto;padding-right:4px}
+.feriado-aviso{background:#0f2a1a;color:#4ade80;border:1px solid #1f5a36;border-radius:6px;padding:8px 10px;font-size:12px;font-weight:600;margin-bottom:10px}
+.feriado-aviso.est{background:#241131;color:#d8b4fe;border-color:#4b2a6b}
+.feriado-aviso.ext{background:#3a3008;color:#fde68a;border-color:#6b5a10}
+html[data-theme="light"] .feriado-aviso{background:#e9f7ef;color:#15803d;border-color:#9fd8b5}
+html[data-theme="light"] .feriado-aviso.est{background:#f5ecfc;color:#7e22ce;border-color:#d7b5f0}
+html[data-theme="light"] .feriado-aviso.ext{background:#fef9c3;color:#713f12;border-color:#facc15}
+.item{border:1px solid var(--line);border-left:4px solid var(--laranja);border-radius:8px;padding:10px 12px;margin-bottom:10px;background:var(--item)}
+.item.cancelada{border-left-color:#ef4444;opacity:.85}
+.item .topo{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.item .titulo{font-weight:600;font-size:14px;margin:6px 0 8px;color:var(--txt)}
+.item.cancelada .titulo{text-decoration:line-through;color:var(--sec)}
+.campos{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;font-size:12px;color:var(--txt)}
+.campos .k{color:var(--muted);display:block;font-size:11px;text-transform:uppercase;letter-spacing:.3px}
+.campos .v{word-break:break-word}
+.campos .full{grid-column:1/-1}
+.taxo-linha{line-height:1.5}
+.cats{display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+.chip-forte{display:inline-block;padding:2px 9px;border-radius:4px;font-size:11px;font-weight:700;white-space:nowrap}
+.chip{display:inline-block;padding:1px 8px;border-radius:10px;font-size:11px;font-weight:600;background:var(--ctl2);color:var(--txt);white-space:nowrap}
+.pill{color:#fff;font-size:11px;font-weight:600;padding:1px 8px;border-radius:10px;white-space:nowrap;line-height:16px;background:var(--c,#757575)}
+.pill.cx{text-decoration:line-through;opacity:.7}
+.st{display:inline-block;padding:1px 8px;border-radius:10px;font-size:11px;font-weight:600;white-space:nowrap}
+.st.prazo{background:#123524;color:#6ee7a0}
+.st.alt{background:#2c1d4a;color:#d8b4fe}
+.st.canc{background:#2a2a31;color:#d6d6de}
+.st.rev{background:#3a2f0c;color:#fde68a}
+html[data-theme="light"] .st.prazo{background:#d9f2e2;color:#157a38}
+html[data-theme="light"] .st.alt{background:#ece1fa;color:#5b2c9f}
+html[data-theme="light"] .st.canc{background:#e3e3e3;color:#444}
+html[data-theme="light"] .st.rev{background:#fff3bf;color:#7a5b00}
+.empty{color:var(--txt2);font-size:13px;margin:4px 0}
+.scroll{max-height:480px;overflow:auto;width:100%}
+table{border-collapse:collapse;width:100%;font-size:12px;color:var(--txt)}
+th{background:var(--th);color:var(--laranja);text-align:left;padding:8px 12px;font-size:12px;position:sticky;top:0;white-space:nowrap;border-bottom:1px solid var(--line2);z-index:2}
+td{padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:middle;color:var(--txt);white-space:nowrap}
+td.wrap{white-space:normal;word-break:break-word;min-width:180px}
+tr[data-dia]{cursor:pointer}
+tr:nth-child(even) td{background:var(--zebra)}
+tr.cancelada td{color:var(--sec)}
+tr.cancelada td.riscar{text-decoration:line-through}
+.nota{font-size:11px;color:var(--muted);margin:8px 0 0}
+.check-grupo{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
+.check-grupo>b{font-size:12px;color:var(--muted);min-width:70px}
+.check-grupo label{display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer;color:var(--txt)}
+.check-grupo i{display:inline-block;width:11px;height:11px;border-radius:3px}
+.graf-corpo{display:flex;gap:28px;align-items:center;justify-content:center;flex-wrap:wrap}
+.pizza-wrap svg{width:240px;height:240px;display:block}
+.pizza-legenda{display:flex;flex-direction:column;gap:8px;font-size:13px;min-width:260px;color:var(--txt)}
+.pl-item{display:flex;align-items:center;gap:8px}
+.pl-item i{display:inline-block;width:12px;height:12px;border-radius:3px;flex:0 0 auto}
+.pl-item .pl-val{margin-left:auto;font-weight:700;white-space:nowrap}
+.resumo{display:flex;gap:26px;flex-wrap:wrap;margin:14px 0 0;justify-content:center}
+.resumo .r{font-size:12px;color:var(--txt2)}
+.resumo .r b{display:block;font-size:22px;color:var(--txt);line-height:1.2}
+.resumo .r span{font-size:11px;color:var(--muted)}
+.visao-campo{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:14px;flex-wrap:wrap}
+.abas{display:inline-flex;border:1px solid var(--line2);border-radius:6px;overflow:hidden}
+.abas button{border:0;background:var(--ctl);padding:6px 16px;font:12px var(--font);cursor:pointer;color:var(--txt)}
+.abas button+button{border-left:1px solid var(--line2)}
+.abas button.on{background:var(--laranja);color:#0c0c0e;font-weight:600}
+.linhas-wrap{background:var(--chart);border-radius:10px 10px 0 0;padding:16px 8px 8px}
+.linhas-wrap svg{width:100%;max-width:820px;height:auto;display:block;margin:0 auto}
+.linhas-legenda{background:var(--chart);color:var(--chart-txt);border-radius:0 0 10px 10px;padding:8px 12px 14px;margin-top:0;justify-content:center}
+.comparativo{text-align:center;font-size:14px;font-weight:700;color:var(--laranja);margin:12px 0 0}
+.comparativo>div{margin-bottom:4px}
+.dev-scroll{padding:18px 0 6px;margin-top:14px}
+.dev-trilha{position:relative;display:grid;grid-template-columns:repeat(var(--n,7),minmax(0,1fr));align-items:stretch}
+.dev-base{position:absolute;top:25px;height:3px;background:var(--laranja);border-radius:2px}
+.dev-passo{display:flex;flex-direction:column;align-items:center;padding:0 8px;position:relative;height:100%}
+.dev-circulo{width:52px;height:52px;border-radius:50%;background:var(--card);border:3px solid var(--laranja);display:flex;align-items:center;justify-content:center;color:var(--laranja);font-weight:800;font-size:15px;position:relative;z-index:1;margin-bottom:16px;flex:0 0 auto}
+.dev-circulo.fim{background:var(--laranja);color:#0c0c0e}
+.dev-cartao{width:100%;flex:1 1 auto;display:flex;flex-direction:column;background:var(--item);border:1px solid var(--line);border-radius:14px;padding:16px 14px}
+.dev-cartao.total{border-color:var(--laranja)}
+.dev-etapa{font-size:11px;color:var(--laranja);font-weight:700;letter-spacing:.6px;text-transform:uppercase}
+.dev-titulo{font-size:14px;font-weight:600;color:var(--txt);margin:4px 0 6px;line-height:1.35}
+.dev-sub{font-size:12px;color:var(--txt);min-height:18px;line-height:1.4;margin-top:auto;padding-bottom:8px}
+.dev-hr{height:1px;background:var(--line2);margin:0 0 10px}
+.dev-valor{font-size:24px;font-weight:800;color:var(--laranja);line-height:1.1}
+.dev-valor-rot{font-size:11px;color:var(--laranja);font-weight:700;text-transform:uppercase;margin-top:4px}
+.dev-barra{height:4px;background:var(--ctl2);border-radius:3px;margin-top:12px;overflow:hidden}
+.dev-barra i{display:block;height:100%;background:var(--laranja)}
+.dev-sem{color:var(--sec)}
+.pizza-vazio{color:var(--txt2)}
+@media (max-width:1180px){.layout{flex-wrap:wrap}.layout>div:first-child,.side{flex:1 1 100%;max-width:100%}.dev-trilha{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:22px}.dev-base{display:none}}
+@media (max-width:760px){body{padding:12px}.cal{padding:10px}.grid{gap:2px}.day{min-height:64px;padding:3px 2px}.day .num{font-size:11px}.wd{font-size:10px}.evn,.spill{font-size:8px}.campos{grid-template-columns:1fr}.dev-trilha{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
 <body>
-<main class="app">
-<header>
-  <div>
-    <h1 id="page-title">Calendário Martech</h1>
-    <p id="page-subtitle" class="sub">Disparos, eventos CRM e demandas do Site</p>
+<div class="app">
+
+  <div class="navegador" role="tablist" aria-label="Calendários">
+    <button type="button" class="tab on" role="tab" aria-selected="true" data-aba="crm">CRM Martech</button>
+    <button type="button" class="tab" role="tab" aria-selected="false" data-aba="site">Site Martech</button>
+    <button type="button" class="tema-btn" id="btn-tema">🌙 Escuro</button>
   </div>
-  <div class="actions">
-    <a id="edit-link" href="editar.html" hidden><button class="primary" type="button">Adicionar / editar dados</button></a>
-    <button id="theme-button" type="button" aria-pressed="false">☀️ Claro</button>
-    <button id="signout-button" type="button">Sair</button>
-  </div>
-</header>
 
-<p id="status-message" class="status" role="status" aria-live="polite">Verificando acesso…</p>
+  <h1>Calendário Martech</h1>
+  <p class="sub">Somente leitura para clientes autorizados. Os dados são carregados do banco de dados.</p>
 
-<nav class="tabs" aria-label="Bases do calendário">
-  <button type="button" data-view="crm_disparos" class="active" aria-pressed="true">Disparos CRM</button>
-  <button type="button" data-view="crm_eventos" aria-pressed="false">Eventos CRM</button>
-  <button type="button" data-view="site_demandas" aria-pressed="false">Site Martech</button>
-</nav>
-
-<section class="panel" aria-label="Calendário mensal">
-  <div class="cal-head">
-    <h2 id="month-title">Mês</h2>
-    <div class="month-nav">
-      <button id="today-button" type="button">Hoje</button>
-      <button id="prev-button" type="button" aria-label="Mês anterior">◀</button>
-      <strong id="month-label">Mês</strong>
-      <button id="next-button" type="button" aria-label="Próximo mês">▶</button>
-      <button id="refresh-button" type="button">Atualizar</button>
+  <div class="toolbar">
+    <div class="row">
+      <button type="button" class="btn" id="btn-atualizar">Atualizar</button>
+      <a id="btn-editar" class="btn btn-sec" href="editar.html" hidden>Adicionar / editar dados</a>
+      <button type="button" class="uf-btn" id="btn-sair">Sair</button>
     </div>
+    <p class="lida" id="lida">Última atualização: nenhuma ainda.</p>
+    <p class="status" id="status"></p>
   </div>
-  <div id="calendar-grid" class="grid"></div>
-  <p id="calendar-note" class="footer-note"></p>
-</section>
 
-<section class="panel details">
-  <h2 id="day-title">Registros do mês</h2>
-  <div id="day-records" class="cards"></div>
-</section>
-</main>
+  <!-- ============ ABA CRM MARTECH ============ -->
+  <section id="view-crm">
+    <div class="row" style="margin-bottom:10px">
+      <span class="flabel">Filtrar disparos:</span>
+      <select id="f-vert" aria-label="Filtrar por vertical" style="border:1px solid var(--line2);border-radius:6px;padding:6px 8px;background:var(--ctl);color:var(--txt);font:13px var(--font)"></select>
+      <div class="row" id="filtros-disp"></div>
+      <div class="menu-wrap" id="ev-wrap">
+        <button type="button" class="uf-btn" id="ev-btn" aria-haspopup="true" aria-expanded="false">Eventos ▾</button>
+        <div class="uf-menu ev-menu" id="ev-menu" hidden>
+          <div id="ev-arvore"></div>
+          <div class="uf-acoes">
+            <button type="button" id="ev-todos">Marcar todos</button>
+            <button type="button" id="ev-limpar">Limpar</button>
+          </div>
+        </div>
+      </div>
+    </div>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <div class="layout">
+      <div>
+        <div class="cal">
+          <div class="cal-head">
+            <div class="cal-head-esq">
+              <h2 id="crm-titulo-mes">Mês</h2>
+              <div class="menu-wrap" id="uf-wrap">
+                <button type="button" class="uf-btn" id="uf-btn" aria-haspopup="true" aria-expanded="false">Feriados estaduais ▾</button>
+                <div class="uf-menu" id="uf-menu" hidden>
+                  <div class="uf-info">Feriados nacionais: sempre ativos.</div>
+                  <div id="uf-lista"></div>
+                  <div class="uf-acoes">
+                    <button type="button" id="uf-todos">Marcar todos</button>
+                    <button type="button" id="uf-limpar">Limpar</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="nav">
+              <button id="crm-hoje" type="button">Hoje</button>
+              <button id="crm-prev" type="button" title="Mês anterior">▲</button>
+              <button id="crm-next" type="button" title="Próximo mês">▼</button>
+            </div>
+          </div>
+          <p class="total" id="crm-total">Nenhum disparo carregado.</p>
+          <div class="grid" id="crm-grid"></div>
+        </div>
+        <div class="legend">
+          <span><i class="sw sw-hoje"></i>Hoje</span>
+          <span><i class="sw sw-disp"></i>Dia com disparos</span>
+          <span><i class="sw sw-canc"></i>Todos cancelados</span>
+          <span><i class="sw sw-nac"></i>Feriado nacional</span>
+          <span><i class="sw sw-est"></i>Feriado estadual</span>
+        </div>
+        <div class="legend" id="crm-legenda-canais"></div>
+      </div>
+      <div class="side">
+        <div class="card">
+          <h3 id="crm-titulo-evento">Evento</h3>
+          <div id="crm-conteudo-evento"></div>
+        </div>
+        <div class="card">
+          <h3 id="crm-titulo-dia">Dia selecionado</h3>
+          <div class="scroll-dia" id="crm-lista-dia"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 id="crm-titulo-lista">Disparos do mês</h3>
+      <div class="row" style="margin-bottom:8px">
+        <div class="menu-wrap" id="st-mes-wrap">
+          <button type="button" class="uf-btn" id="st-mes-btn" aria-haspopup="true" aria-expanded="false">Status: todos ▾</button>
+          <div class="uf-menu" id="st-mes-menu" hidden>
+            <div class="uf-info">Status exibidos na tabela do mês</div>
+            <div id="st-mes-lista"></div>
+            <div class="uf-acoes">
+              <button type="button" id="st-mes-todos">Marcar todos</button>
+              <button type="button" id="st-mes-limpar">Limpar</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="scroll" id="crm-lista-mes"></div>
+      <p class="nota">Clique em uma linha para abrir o dia.</p>
+    </div>
+
+    <div class="card">
+      <h3 id="crm-titulo-grafico">Disparos por canal</h3>
+      <div id="crm-canais-check"></div>
+      <div class="graf-corpo">
+        <div class="pizza-wrap" id="crm-grafico"></div>
+        <div class="pizza-legenda" id="crm-grafico-legenda"></div>
+      </div>
+      <div class="resumo" id="crm-resumo"></div>
+      <div class="visao-campo">
+        <span class="flabel">Visão:</span>
+        <div class="abas" id="crm-visao" role="group" aria-label="Visão do gráfico">
+          <button type="button" data-visao="mensal">Mensal</button>
+          <button type="button" data-visao="bimestral">Bimestral</button>
+          <button type="button" data-visao="semestral">Semestral</button>
+          <button type="button" data-visao="anual">Anual</button>
+        </div>
+      </div>
+      <p class="nota">Cancelados não entram na contagem.</p>
+    </div>
+
+    <div class="card">
+      <h3>Eventos por mês e ano</h3>
+      <div class="check-grupo" id="crm-anos-check"></div>
+      <div class="linhas-wrap" id="crm-linhas"></div>
+      <div class="legend linhas-legenda" id="crm-linhas-legenda"></div>
+      <div class="comparativo" id="crm-comparativo"></div>
+      <p class="nota">Cada mês em que um evento acontece conta uma vez (um evento que dura dois meses soma em dois meses). Eventos cancelados não entram. Com mais de um ano marcado, os percentuais são ocultados.</p>
+    </div>
+  </section>
+
+  <!-- ============ ABA SITE MARTECH ============ -->
+  <section id="view-site" hidden>
+    <div class="row" style="margin-bottom:10px">
+      <span class="flabel">Filtrar demandas:</span>
+      <div class="row" id="filtros-site"></div>
+      <div class="menu-wrap" id="s-pais-wrap">
+        <button type="button" class="uf-btn" id="s-pais-btn" aria-haspopup="true" aria-expanded="false">Feriados México/Argentina: nenhum ▾</button>
+        <div class="uf-menu" id="s-pais-menu" hidden>
+          <div class="uf-info">Feriados de México e Argentina</div>
+          <div id="s-pais-lista"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="layout">
+      <div>
+        <div class="cal">
+          <div class="cal-head">
+            <div class="cal-head-esq"><h2 id="s-titulo-mes">Mês</h2></div>
+            <div class="nav">
+              <button id="s-hoje" type="button">Hoje</button>
+              <button id="s-prev" type="button" title="Mês anterior">▲</button>
+              <button id="s-next" type="button" title="Próximo mês">▼</button>
+            </div>
+          </div>
+          <p class="total" id="s-total">Nenhuma demanda carregada.</p>
+          <div class="grid" id="s-grid"></div>
+        </div>
+        <div id="s-legenda"></div>
+        <div class="legend">
+          <span><i class="sw sw-nac"></i>Feriado nacional (Brasil)</span>
+          <span><i class="sw sw-ext"></i>Feriado México/Argentina (se marcado)</span>
+          <span><i class="sw sw-hoje"></i>Hoje</span>
+          <span><i class="sw sw-range"></i>Caminho da demanda</span>
+        </div>
+        <div class="legend">
+          <span>▶ início</span><span>→ em andamento</span><span>■ publicação</span><span>◆ demanda de um dia</span>
+        </div>
+      </div>
+      <div class="side">
+        <div class="card">
+          <h3 id="s-titulo-dia">Dia selecionado</h3>
+          <div class="scroll-dia" id="s-lista-dia"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 id="s-titulo-lista">Demandas do mês</h3>
+      <div class="scroll" id="s-lista-mes"></div>
+    </div>
+
+    <div class="card">
+      <h3>Desenvolvimento do mês</h3>
+      <div class="row">
+        <span class="flabel">Demanda:</span>
+        <select id="dev-sel" aria-label="Demanda para o gráfico de desenvolvimento" style="border:1px solid var(--line2);border-radius:6px;padding:6px 8px;background:var(--ctl);color:var(--txt);font:13px var(--font);max-width:420px"></select>
+      </div>
+      <div id="dev-corpo"></div>
+      <p class="nota">Mostra as demandas do mês exibido que têm pelo menos duas datas preenchidas. Cada etapa mostra o tempo desde a etapa anterior. Etapa sem data ou sem etapa anterior preenchida aparece como “—”.</p>
+    </div>
+  </section>
+</div>
+
 <script>
-(() => {
+(function () {
   "use strict";
+
+  /* ================= Configuração do app ================= */
   const SUPABASE_URL = "https://iwkgjtbhazwhtsagdwnr.supabase.co";
   const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_tuW0m6RCz6p4NJfyhr_kGw_iBzG8hpE";
-  const LOGIN_PATH = "./";
+  const LOGIN_PATH = "index.html";
 
-  const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
-  const $ = id => document.getElementById(id);
-  const weekdays = ["Dom","Seg","Ter","Qua","Qui","Sex","Sáb"];
-  const monthNames = ["Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"];
-  const schemas = {
-    crm_disparos: {
-      label:"Disparos CRM", order:"data_disparo", dateStart:r=>r.nova_data||r.data_disparo, dateEnd:r=>r.nova_data||r.data_disparo, type:"crm",
-      title:r=>r.nome_da_jornada||r.apelido||r.jornada||r.assunto||"Disparo",
-      fields:[["Vertical","vertical"],["Jornada","nome_da_jornada"],["Apelido","apelido"],["Canal","canal"],["Assunto","assunto"],["Taxonomia","taxonomia"],["Data original","data_disparo"],["Nova data","nova_data"],["Status","status"],["Jornada ativa?","jornada_ativa"],["Segmentação","segmentacao"]]
-    },
-    crm_eventos: {
-      label:"Eventos CRM", order:"data_inicio", dateStart:r=>r.data_inicio, dateEnd:r=>r.data_termino||r.data_inicio, type:"campaign",
-      title:r=>r.evento||"Evento",
-      fields:[["Vertical","vertical"],["Taxonomia","taxonomia"],["Início","data_inicio"],["Término","data_termino"],["Categoria","categoria"],["Status","status_do_evento"],["Experiências","experiencias"]]
-    },
-    site_demandas: {
-      label:"Site Martech", order:"inicio_da_implementacao", dateStart:r=>r.inicio_da_implementacao||r.data_recebimento_demanda||r.data_publicacao||r.data_recebimento_material, dateEnd:r=>r.data_publicacao||r.inicio_da_implementacao||r.data_recebimento_demanda||r.data_recebimento_material, type:"site",
-      title:r=>r.demanda||r.site||"Demanda",
-      fields:[["Site","site"],["Descrição","descricao"],["Categoria","categoria"],["Recebimento da demanda","data_recebimento_demanda"],["Recebimento do material","data_recebimento_material"],["Adaptação de assets","adaptacao_de_assets"],["Início da implementação","inicio_da_implementacao"],["QA","data_qa"],["Publicação","data_publicacao"],["Status","status"],["Prioridade","prioridade"],["Observações","obs"],["Solicitante","solicitante"]]
-    }
-  };
+  const CFG = { MAX_EV_DIA: 3, MAX_GRUPOS: 3, MAX_SPILL: 5, SEMANAS: 5 };
+  const CINZA = "#757575";
+  const MESES = ["Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"];
+  const MESES_CURTO = ["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"];
+  const DIAS = ["D","S","T","Q","Q","S","S"];
+  const PALETA_EVT = ["#1257b8","#c05a00","#157a38","#8e44ad","#0b8a93","#b00020","#5d6d7e","#8a6d00","#117a65","#6c3483"];
+  const PALETA_LINHAS = ["#60a5fa","#ff8a1f","#4ade80","#c084fc","#f87171","#22d3ee","#a1a1aa"];
+  const STATUS_MES = [
+    { k: "prazo", txt: "No prazo" },
+    { k: "alt", txt: "Data alterada" },
+    { k: "rev", txt: "Possível alteração" },
+    { k: "canc", txt: "Cancelado" }
+  ];
+  const PASSOS_DEV = [
+    { nome: "Etapa 00 - Data de Recebimento", desc: "Recebimento da demanda, início da contagem" },
+    { nome: "Etapa 01 - Aguardando Materiais", desc: "Aguardando o envio dos materiais" },
+    { nome: "Etapa 02 - Adaptação de Assets", desc: "Adaptação dos arquivos para o site" },
+    { nome: "Etapa 03 - Implementação", desc: "Desenvolvimento e implementação no site" },
+    { nome: "Etapa 04 - QA", desc: "Testes e controle de qualidade" },
+    { nome: "Etapa 05 - Publicação", desc: "Publicação da demanda no ar" }
+  ];
+  const CHAVES_DATAS = ["recDem","recMat","assets","ini","qa","pub"];
+  const ESTADUAIS = [
+    ["AL",16,9,"Emancipação de AL"],["AM",5,9,"Elevação do AM"],["AP",13,9,"Criação do AP"],["BA",2,7,"Independência da BA"],
+    ["CE",25,3,"Data Magna do CE"],["DF",30,11,"Dia do Evangélico (DF)"],["ES",23,10,"Dia do Servidor (ES)"],
+    ["GO",28,10,"Dia do Servidor Público (GO)"],["MA",28,7,"Adesão do MA"],["MS",11,10,"Criação do MS"],
+    ["MT",10,11,"Dia da Consciência Mato-grossense"],["PA",15,8,"Adesão do PA"],["PB",5,8,"Fundação da PB"],
+    ["PE",6,3,"Revolução Pernambucana"],["PI",19,10,"Dia do Piauí"],["PR",19,12,"Emancipação do PR"],
+    ["RJ",23,4,"São Jorge (RJ)"],["RN",3,10,"Mártires de Cunhaú e Uruaçu (RN)"],["RO",4,1,"Criação do RO"],
+    ["RR",5,10,"Criação de RR"],["RS",20,9,"Revolução Farroupilha"],["SE",8,7,"Emancipação de SE"],
+    ["SP",9,7,"Revolução Constitucionalista"],["TO",5,10,"Criação do TO"]
+  ];
+  const UFS_ORDEM = [...new Set(ESTADUAIS.map(x => x[0]))].sort();
+  const NOME_UF = { AL:"Alagoas",AM:"Amazonas",AP:"Amapá",BA:"Bahia",CE:"Ceará",DF:"Distrito Federal",ES:"Espírito Santo",GO:"Goiás",MA:"Maranhão",MS:"Mato Grosso do Sul",MT:"Mato Grosso",PA:"Pará",PB:"Paraíba",PE:"Pernambuco",PI:"Piauí",PR:"Paraná",RJ:"Rio de Janeiro",RN:"Rio Grande do Norte",RO:"Rondônia",RR:"Roraima",RS:"Rio Grande do Sul",SE:"Sergipe",SP:"São Paulo",TO:"Tocantins" };
 
-  let currentView="crm_disparos";
-  let month=new Date(new Date().getFullYear(),new Date().getMonth(),1);
-  let rowsByView={crm_disparos:[],crm_eventos:[],site_demandas:[]};
-  let selectedDate=null;
+  // Configuração padrão de cores, termos e ordem (não há mais aba Configuração no banco).
+  // Colunas: Área, Tipo, Nome, Cor, Termos, Ordem, Ativo. Cor "-" = sem cor. Cor vazia = cinza.
+  const CONF_PADRAO = [
+    ["Site","Status","Em análise","#4a4a4a","analise",1,"Sim"],
+    ["Site","Status","Ajuste","#d32f2f","ajust",2,"Sim"],
+    ["Site","Status","Desenvolvimento","#1565c0","desenvolv",3,"Sim"],
+    ["Site","Status","Validação","#fdd835","valid",4,"Sim"],
+    ["Site","Status","Em deploy","#9ccc65","deploy",5,"Sim"],
+    ["Site","Status","Aguardando Materiais","#d0d0d0","aguard, material",6,"Sim"],
+    ["Site","Status","Fila Pubhub","#7b1fa2","fila, pubhub",7,"Sim"],
+    ["Site","Status","Publicado","#1b5e20","publicad",8,"Sim"],
+    ["Site","Status","Assets em adaptação","#ef6c00","assets, adaptac",9,"Sim"],
+    ["Site","Prioridade","Alta","#d32f2f","alta",1,"Sim"],
+    ["Site","Prioridade","Média","#f9a825","media",2,"Sim"],
+    ["Site","Prioridade","Baixa","#2e7d32","baixa",3,"Sim"],
+    ["Site","Categoria","Textos + Imagens","-","texto+imagen",1,"Sim"],
+    ["Site","Categoria","Alteração de imagens","-","imagen",2,"Sim"],
+    ["Site","Categoria","Alteração de textos","-","texto",3,"Sim"],
+    ["Site","Categoria","Ficha Técnica/Ebook","-","ficha, ebook",4,"Sim"],
+    ["Site","Categoria","Upload","-","upload",5,"Sim"],
+    ["Site","Categoria","Campanha","-","campanha",6,"Sim"],
+    ["Site","Categoria","Nova página","-","nova pagina",7,"Sim"],
+    ["Site","Categoria","Desativação","-","desativ",8,"Sim"],
+    ["Site","Categoria","Lançamento","-","lancamento",9,"Sim"],
+    ["Site","Categoria","Integração","-","integrac",10,"Sim"],
+    ["Site","Categoria","Implementação","-","implementac",11,"Sim"],
+    ["Site","Categoria","Ofertas","-","oferta, ofertas",12,"Sim"],
+    ["Site","Categoria","Correção","-","correc",13,"Sim"],
+    ["Site","Site","Site institucional","#1257b8","site institucional",1,"Sim"],
+    ["Site","Site","Ford GO","#c05a00","ford go",2,"Sim"],
+    ["Site","Site","Ofertas Ford","#157a38","ofertas ford",3,"Sim"],
+    ["Site","Site","Portal Ford (DAM)","#8e44ad","portal ford, dam",4,"Sim"],
+    ["Site","Site","Caminhões","#0b8a93","caminhoes",5,"Sim"],
+    ["Site","Site","Displays","#b00020","displays",6,"Sim"],
+    ["CRM","Categoria","Racing","#b00020","racing",1,"Sim"],
+    ["CRM","Categoria","Agro","#2e7d32","agro",2,"Sim"],
+    ["CRM","Categoria","Lançamento","#6a1b9a","lancamento",3,"Sim"],
+    ["CRM","Categoria","Ford PRO","#0d47a1","ford pro, fordpro",4,"Sim"],
+    ["CRM","Status do evento","Confirmado","#157a38","confirm, ativ",1,"Sim"],
+    ["CRM","Status do evento","Cancelado","#555555","cancel",2,"Sim"],
+    ["CRM","Status do evento","Aguardando Liberação","#7a5b00","aguard, liber",3,"Sim"],
+    ["CRM","Canal","E-mail","#1257b8","mail",1,"Sim"],
+    ["CRM","Canal","WhatsApp","#157a38","whats",2,"Sim"],
+    ["CRM","Canal","Push","#e08a1e","push",3,"Sim"],
+    ["CRM","Canal","Inapp","#0b8a93","inapp, in-app",4,"Sim"],
+    ["CRM","Canal","SMS","#8e44ad","sms",5,"Sim"],
+    ["Ambos","Fonte","Segoe UI","","",1,"Sim"],
+    ["Ambos","Fonte","Arial","","",2,"Sim"],
+    ["Ambos","Fonte","Calibri","","",3,"Sim"],
+    ["Ambos","Fonte","Verdana","","",4,"Sim"],
+    ["Ambos","Fonte","Georgia","","",5,"Sim"],
+    ["Ambos","Fonte","Trebuchet MS","","",6,"Sim"],
+    ["Ambos","Fonte","Times New Roman","","",7,"Sim"]
+  ];
 
-  function status(text,error=false){$("status-message").textContent=text;$("status-message").classList.toggle("error",error)}
-  function parseDate(value){
-    if(!value)return null;
-    if(value instanceof Date&&!isNaN(value))return new Date(value.getFullYear(),value.getMonth(),value.getDate());
-    const s=String(value);
-    const m=s.match(/^(\d{4})-(\d{2})-(\d{2})/);
-    if(!m)return null;
-    const d=new Date(Number(m[1]),Number(m[2])-1,Number(m[3]));
-    return isNaN(d)?null:d;
+  /* ================= Utilitários ================= */
+  const $ = (id) => document.getElementById(id);
+  const pad2 = (n) => String(n).padStart(2, "0");
+  const norm = (s) => String(s ?? "")
+    .replace(/[\u200B-\u200D\u2060\uFEFF\u00AD]/g, "")
+    .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    .replace(/\s+/g, " ").toLowerCase().trim();
+  const txt = (v) => (v === undefined || v === null ? "" : String(v).trim());
+  const chave = (d) => `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+  const daChave = (k) => { const [y, m, d] = k.split("-").map(Number); return new Date(y, m - 1, d); };
+  const fmt = (d) => `${pad2(d.getDate())}/${pad2(d.getMonth() + 1)}/${d.getFullYear()}`;
+  const fmtCurto = (d) => `${pad2(d.getDate())}/${pad2(d.getMonth() + 1)}`;
+  const hojeD = () => { const n = new Date(); return new Date(n.getFullYear(), n.getMonth(), n.getDate()); };
+  const addDias = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+  const diasEntre = (a, b) => Math.round((Date.UTC(b.getFullYear(), b.getMonth(), b.getDate()) - Date.UTC(a.getFullYear(), a.getMonth(), a.getDate())) / 86400000);
+  const plural = (n, s, p) => `${n} ${n === 1 ? s : p}`;
+  const pctTxt = (v) => (Math.round(v * 10) / 10).toString().replace(".", ",") + "%";
+
+  function el(tag, cls, t) {
+    const n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (t !== undefined && t !== null) n.textContent = t;
+    return n;
   }
-  function keyDate(d){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`}
-  function dateLabel(v){
-    const d=parseDate(v);
-    return d?d.toLocaleDateString("pt-BR"):"—";
+  function svgEl(tag, attrs, t) {
+    const n = document.createElementNS("http://www.w3.org/2000/svg", tag);
+    for (const k in attrs) n.setAttribute(k, String(attrs[k]));
+    if (t !== undefined) n.textContent = t;
+    return n;
   }
-  function today(){const d=new Date();return new Date(d.getFullYear(),d.getMonth(),d.getDate())}
-  function showValue(v){
-    if(v===null||v===undefined||v==="")return "—";
-    if(typeof v==="boolean")return v?"Sim":"Não";
-    return String(v);
+  function caixa(fn) {
+    const c = document.createElement("input");
+    c.type = "checkbox";
+    c.addEventListener("change", fn);
+    return c;
   }
-  function setTheme(theme){
-    document.documentElement.dataset.theme=theme;
-    $("theme-button").textContent=theme==="light"?"🌙 Escuro":"☀️ Claro";
-    $("theme-button").setAttribute("aria-pressed",String(theme==="light"));
-    try{localStorage.setItem("martech-theme",theme)}catch(_){}
+  function fecharMenus() {
+    document.querySelectorAll(".menu-wrap > .uf-menu").forEach(m => { m.hidden = true; });
+    document.querySelectorAll(".menu-wrap > .uf-btn").forEach(b => b.setAttribute("aria-expanded", "false"));
   }
-  function dateForRecord(row,which){
-    const cfg=schemas[currentView];
-    return parseDate(which==="start"?cfg.dateStart(row):cfg.dateEnd(row));
-  }
-  function recordTouchesDate(row,d){
-    const start=dateForRecord(row,"start");
-    const end=dateForRecord(row,"end")||start;
-    if(!start)return false;
-    const effectiveEnd=(currentView==="site_demandas"&&!row.data_publicacao&&end<today())?today():end;
-    return start<=d&&effectiveEnd>=d;
-  }
-  function render(){
-    const grid=$("calendar-grid");
-    grid.replaceChildren();
-    $("month-label").textContent=`${monthNames[month.getMonth()]} de ${month.getFullYear()}`;
-    $("month-title").textContent=schemas[currentView].label;
-    const frag=document.createDocumentFragment();
-    weekdays.forEach((name,i)=>{
-      const el=document.createElement("div");el.className="weekday";el.textContent=name;frag.appendChild(el);
+  function ligarMenu(wrap) {
+    const b = wrap.querySelector(".uf-btn");
+    const m = wrap.querySelector(".uf-menu");
+    b.addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      const abrir = m.hidden;
+      fecharMenus();
+      m.hidden = !abrir;
+      b.setAttribute("aria-expanded", String(abrir));
     });
-    const first=new Date(month.getFullYear(),month.getMonth(),1);
-    const start=new Date(first.getFullYear(),first.getMonth(),1-first.getDay());
-    const todayKey=keyDate(today());
-    for(let i=0;i<42;i++){
-      const d=new Date(start.getFullYear(),start.getMonth(),start.getDate()+i);
-      const cell=document.createElement("div");
-      cell.className="day"+(d.getMonth()!==month.getMonth()?" out":"")+(keyDate(d)===todayKey?" today":"");
-      const number=document.createElement("div");number.className="day-num";number.textContent=d.getDate();cell.appendChild(number);
-      const matches=rowsByView[currentView].filter(r=>recordTouchesDate(r,d));
-      matches.slice(0,3).forEach(row=>{
-        const button=document.createElement("button");
-        button.type="button";button.className="event "+schemas[currentView].type;
-        if(currentView==="crm_disparos"&&/cancel/i.test(row.status||""))button.classList.add("cancelled");
-        button.textContent=schemas[currentView].title(row);
-        button.title=schemas[currentView].title(row);
-        button.addEventListener("click",()=>showDetails(d,[row]));
-        cell.appendChild(button);
-      });
-      if(matches.length>3){const more=document.createElement("div");more.className="more";more.textContent=`+${matches.length-3} mais`;cell.appendChild(more)}
-      cell.addEventListener("click",ev=>{
-        if(ev.target.closest("button"))return;
-        selectedDate=d;
-        showDetails(d,matches);
-      });
-      frag.appendChild(cell);
+    m.addEventListener("click", (ev) => ev.stopPropagation());
+  }
+  document.addEventListener("click", fecharMenus);
+
+  // Data: aceita Date, ISO (aaaa-mm-dd), dd/mm/aaaa, dd/mm e dd-mon
+  function validaData(a, m, d) {
+    const x = new Date(a, m, d);
+    return x.getMonth() === m && x.getDate() === d ? x : null;
+  }
+  function parseData(v) {
+    if (v === null || v === undefined || v === "") return null;
+    if (v instanceof Date) return isNaN(v) ? null : new Date(v.getFullYear(), v.getMonth(), v.getDate());
+    const s = String(v).trim();
+    if (!s) return null;
+    let m;
+    if ((m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/))) return validaData(+m[1], +m[2] - 1, +m[3]);
+    if ((m = s.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})/))) {
+      let a = +m[3]; if (a < 100) a += 2000;
+      return validaData(a, +m[2] - 1, +m[1]);
     }
-    grid.appendChild(frag);
-    $("calendar-note").textContent=currentView==="site_demandas"
-      ?"Demandas sem data de publicação são consideradas em andamento até hoje."
-      :currentView==="crm_disparos"
-        ?"Disparos remarcados aparecem na nova data; a data original continua nos detalhes."
-        :"Eventos são mostrados em todos os dias entre o início e o término.";
-    if(!selectedDate)showDetails(null,rowsByView[currentView].filter(r=>{
-      const a=dateForRecord(r,"start"),b=dateForRecord(r,"end")||a;
-      return a&&b&&a.getMonth()===month.getMonth()&&a.getFullYear()===month.getFullYear();
+    if ((m = s.match(/^(\d{1,2})[\/\-.](\d{1,2})$/))) return validaData(new Date().getFullYear(), +m[2] - 1, +m[1]);
+    return null;
+  }
+
+  function achaCol(h, nomes) {
+    for (const n of nomes) { const i = h.indexOf(n); if (i >= 0) return i; }
+    return -1;
+  }
+
+  /* ================= Configuração (itens de cor, termos e ordem) ================= */
+  let ITENS = [];
+
+  function corValida(c) {
+    const s = txt(c);
+    if (s === "-") return "-";
+    if (/^#[0-9a-f]{6}$/i.test(s)) return s;
+    if (/^#[0-9a-f]{3}$/i.test(s)) return "#" + s.slice(1).split("").map(x => x + x).join("");
+    return "";
+  }
+  function fgPara(hex) {
+    const r = parseInt(hex.slice(1, 3), 16), g = parseInt(hex.slice(3, 5), 16), b = parseInt(hex.slice(5, 7), 16);
+    return (0.299 * r + 0.587 * g + 0.114 * b) > 160 ? "#15151a" : "#ffffff";
+  }
+  function normItem(r) {
+    const nome = txt(r.nome);
+    const termos = txt(r.termos).split(",").map(norm).filter(Boolean);
+    return {
+      area: norm(r.area), tipo: norm(r.tipo), nome, nomeN: norm(nome),
+      cor: corValida(r.cor),
+      termos: [...termos, norm(nome)],
+      ordem: Number(r.ordem) || 999,
+      ativo: norm(r.ativo) !== "nao"
+    };
+  }
+  const termoBate = (t, n) => t.includes("+")
+    ? t.split("+").map(p => p.trim()).filter(Boolean).every(p => n.includes(p))
+    : n.includes(t);
+
+  function itensDe(tipo, area) {
+    const T = norm(tipo), A = norm(area);
+    return ITENS.filter(i => i.tipo === T && (i.area === A || i.area === "ambos")).sort((a, b) => a.ordem - b.ordem);
+  }
+  function achar(tipo, area, valor) {
+    const n = norm(valor);
+    if (!n) return null;
+    return itensDe(tipo, area).find(it => it.termos.some(t => t && termoBate(t, n))) || null;
+  }
+  function estiloItem(it) {
+    if (!it) return { bg: CINZA, fg: "#ffffff" };
+    if (it.cor === "-") return { bg: "", fg: "" };
+    if (!it.ativo) return { bg: "#9e9e9e", fg: "#ffffff" };
+    const bg = it.cor || CINZA;
+    return { bg, fg: fgPara(bg) };
+  }
+  function infoItem(tipo, area, valor, vazio) {
+    const n = norm(valor);
+    if (!n) return { k: "vazio", txt: vazio, ord: 9999, it: null };
+    const it = achar(tipo, area, valor);
+    if (it) return { k: `i|${norm(tipo)}|${norm(area)}|${it.nomeN}`, txt: it.nome, ord: it.ordem, it };
+    return { k: "t|" + n, txt: txt(valor), ord: 9998, it: null };
+  }
+  function infoLivre(valor, vazio) {
+    const n = norm(valor);
+    return n ? { k: "t|" + n, txt: txt(valor), ord: 9998, it: null } : { k: "vazio", txt: vazio, ord: 9999, it: null };
+  }
+  function aplicarFonte() {
+    const f = itensDe("Fonte", "Ambos").find(i => i.ativo);
+    const nome = f ? f.nome : "Segoe UI";
+    document.documentElement.style.setProperty("--font", `"${nome}", Arial, sans-serif`);
+  }
+
+  /* ================= Feriados ================= */
+  const FER = (() => {
+    const cache = new Map();
+    const estCache = new Map();
+    const add = (m, d, nome) => { const k = chave(d); m[k] = m[k] ? m[k] + " / " + nome : nome; };
+    function pascoa(ano) {
+      const a = ano % 19, b = Math.floor(ano / 100), c = ano % 100, d = Math.floor(b / 4), e = b % 4;
+      const f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3);
+      const h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4;
+      const l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451);
+      const mes = Math.floor((h + l - 7 * m + 114) / 31);
+      const dia = ((h + l - 7 * m + 114) % 31) + 1;
+      return new Date(ano, mes - 1, dia);
+    }
+    const nEsimo = (ano, mes, wd, n) => {
+      const delta = (wd - new Date(ano, mes, 1).getDay() + 7) % 7;
+      return new Date(ano, mes, 1 + delta + (n - 1) * 7);
+    };
+    const trasl = (ano, mes, dia) => {
+      const d = new Date(ano, mes, dia), w = d.getDay();
+      if (w === 2 || w === 3) return new Date(ano, mes, dia - (w - 1));
+      if (w === 4 || w === 5) return new Date(ano, mes, dia + (8 - w));
+      return d;
+    };
+    function nacionais(ano) {
+      const m = {}, p = pascoa(ano);
+      add(m, new Date(ano, 0, 1), "Confraternização");
+      add(m, new Date(ano, 3, 21), "Tiradentes");
+      add(m, new Date(ano, 4, 1), "Dia do Trabalho");
+      add(m, new Date(ano, 8, 7), "Independência");
+      add(m, new Date(ano, 9, 12), "N. Sra. Aparecida");
+      add(m, new Date(ano, 10, 2), "Finados");
+      add(m, new Date(ano, 10, 15), "Proclamação da República");
+      add(m, new Date(ano, 10, 20), "Consciência Negra");
+      add(m, new Date(ano, 11, 25), "Natal");
+      add(m, addDias(p, -48), "Carnaval (ponto facultativo)");
+      add(m, addDias(p, -47), "Carnaval (ponto facultativo)");
+      add(m, addDias(p, -2), "Sexta-feira Santa");
+      add(m, addDias(p, 60), "Corpus Christi (ponto facultativo)");
+      return m;
+    }
+    function mexico(ano) {
+      const m = {};
+      add(m, new Date(ano, 0, 1), "Año Nuevo");
+      add(m, nEsimo(ano, 1, 1, 1), "Día de la Constitución");
+      add(m, nEsimo(ano, 2, 1, 3), "Natalicio de Benito Juárez");
+      add(m, new Date(ano, 4, 1), "Día del Trabajo");
+      add(m, new Date(ano, 8, 16), "Día de la Independencia");
+      add(m, nEsimo(ano, 10, 1, 3), "Revolución Mexicana");
+      add(m, new Date(ano, 11, 25), "Navidad");
+      return m;
+    }
+    function argentina(ano) {
+      const m = {}, p = pascoa(ano);
+      add(m, new Date(ano, 0, 1), "Año Nuevo");
+      add(m, addDias(p, -48), "Carnaval");
+      add(m, addDias(p, -47), "Carnaval");
+      add(m, new Date(ano, 2, 24), "Día Nacional de la Memoria");
+      add(m, new Date(ano, 3, 2), "Día de Malvinas");
+      add(m, addDias(p, -2), "Viernes Santo");
+      add(m, new Date(ano, 4, 1), "Día del Trabajador");
+      add(m, new Date(ano, 4, 25), "Revolución de Mayo");
+      add(m, trasl(ano, 5, 17), "Güemes");
+      add(m, new Date(ano, 5, 20), "Belgrano");
+      add(m, new Date(ano, 6, 9), "Día de la Independencia");
+      add(m, trasl(ano, 7, 17), "San Martín");
+      add(m, trasl(ano, 9, 12), "Diversidad Cultural");
+      add(m, trasl(ano, 10, 20), "Soberanía Nacional");
+      add(m, new Date(ano, 11, 8), "Inmaculada Concepción");
+      add(m, new Date(ano, 11, 25), "Navidad");
+      if (ano === 2026) {
+        add(m, new Date(2026, 2, 23), "Día no laborable (turístico)");
+        add(m, new Date(2026, 6, 10), "Día no laborable (turístico)");
+        add(m, new Date(2026, 11, 7), "Día no laborable (turístico)");
+      }
+      return m;
+    }
+    function ano(a) {
+      if (!cache.has(a)) cache.set(a, { nac: nacionais(a), MX: mexico(a), AR: argentina(a) });
+      return cache.get(a);
+    }
+    function estadual(a, uf) {
+      const k = a + "|" + uf;
+      if (!estCache.has(k)) {
+        const m = {};
+        ESTADUAIS.filter(e => e[0] === uf).forEach(([, dia, mes, nome]) => add(m, new Date(a, mes - 1, dia), nome));
+        estCache.set(k, m);
+      }
+      return estCache.get(k);
+    }
+    function doDia(d, ufs, paises) {
+      const a = d.getFullYear(), k = chave(d), out = [];
+      const base = ano(a);
+      if (base.nac[k]) out.push({ nome: base.nac[k], tipo: "nac" });
+      (ufs || []).forEach(uf => { const n = estadual(a, uf)[k]; if (n) out.push({ nome: n, tipo: "est" }); });
+      (paises || []).forEach(p => { const n = base[p] && base[p][k]; if (n) out.push({ nome: (p === "MX" ? "México: " : "Argentina: ") + n, tipo: "ext" }); });
+      return out;
+    }
+    return { doDia };
+  })();
+
+  /* ================= Filtros genéricos ================= */
+  function filtro(rotulo, valorDe, onChange) {
+    return { rotulo, valorDe, onChange, mapa: new Map(), off: new Set(), btn: null, lista: null };
+  }
+  function regFiltro(f, dados) {
+    const m = new Map();
+    for (const d of dados) {
+      const i = f.valorDe(d);
+      if (i.it && !i.it.ativo) continue;
+      if (!m.has(i.k)) m.set(i.k, i);
+    }
+    f.mapa = m;
+    f.off = new Set([...f.off].filter(k => m.has(k)));
+  }
+  function passa(f, d) {
+    const i = f.valorDe(d);
+    if (i.it && !i.it.ativo) return true;
+    return !f.off.has(i.k);
+  }
+  function montarFiltro(f, cont) {
+    const wrap = el("div", "menu-wrap");
+    f.btn = el("button", "uf-btn", "");
+    f.btn.type = "button";
+    const menu = el("div", "uf-menu");
+    menu.hidden = true;
+    f.lista = el("div");
+    const b1 = el("button", "", "Marcar todos");
+    b1.type = "button";
+    b1.addEventListener("click", () => { f.off.clear(); atualizarFiltro(f); f.onChange(); });
+    const b2 = el("button", "", "Limpar");
+    b2.type = "button";
+    b2.addEventListener("click", () => { f.off = new Set(f.mapa.keys()); atualizarFiltro(f); f.onChange(); });
+    const acoes = el("div", "uf-acoes");
+    acoes.append(b1, b2);
+    menu.append(f.lista, acoes);
+    wrap.append(f.btn, menu);
+    cont.appendChild(wrap);
+    ligarMenu(wrap);
+  }
+  function atualizarFiltro(f) {
+    const total = f.mapa.size;
+    const sel = [...f.mapa.keys()].filter(k => !f.off.has(k)).length;
+    f.btn.textContent = `${f.rotulo}: ${sel === total ? "todos" : sel + " de " + total} ▾`;
+    const itens = [...f.mapa.values()].sort((a, b) => (a.ord - b.ord) || a.txt.localeCompare(b.txt, "pt-BR"));
+    f.lista.replaceChildren(...itens.map(i => {
+      const cb = caixa(() => {
+        if (cb.checked) f.off.delete(i.k); else f.off.add(i.k);
+        atualizarFiltro(f);
+        f.onChange();
+      });
+      cb.checked = !f.off.has(i.k);
+      const lb = el("label", "ev-item");
+      const sw = el("i", "sw");
+      sw.style.background = estiloItem(i.it).bg;
+      lb.append(cb, sw, document.createTextNode(i.txt));
+      return lb;
     }));
   }
-  function showDetails(day,rows){
-    $("day-title").textContent=day?`Registros em ${day.toLocaleDateString("pt-BR")}`:`Registros de ${monthNames[month.getMonth()]}`;
-    const box=$("day-records");box.replaceChildren();
-    if(!rows.length){const p=document.createElement("p");p.className="empty";p.textContent="Nenhum registro para mostrar.";box.appendChild(p);return}
-    const cfg=schemas[currentView];
-    rows.forEach(row=>{
-      const article=document.createElement("article");article.className="card";
-      const h=document.createElement("h3");h.textContent=cfg.title(row);article.appendChild(h);
-      cfg.fields.forEach(([label,key])=>{
-        const p=document.createElement("p");
-        const strong=document.createElement("strong");strong.textContent=label+": ";
-        let value=row[key];
-        if(key.startsWith("data_")||key==="nova_data"||key==="inicio_da_implementacao"||key==="adaptacao_de_assets")value=dateLabel(value);
-        p.append(strong,document.createTextNode(showValue(value)));article.appendChild(p);
-      });
-      box.appendChild(article);
-    });
-  }
-  async function loadCurrent(){
-    status("Carregando "+schemas[currentView].label+"…");
-    const cfg=schemas[currentView];
-    const {data,error}=await db.from(currentView).select("*").order(cfg.order,{ascending:true,nullsFirst:false}).limit(2000);
-    if(error){status("Falha ao consultar a base. Verifique a conexão e as políticas RLS.",true);return}
-    rowsByView[currentView]=data||[];
-    status(`${rowsByView[currentView].length} registro(s) carregado(s).`);
-    selectedDate=null;render();
-  }
-  async function start(){
-    if(SUPABASE_URL.startsWith("COLE_")||SUPABASE_PUBLISHABLE_KEY.startsWith("COLE_")){
-      status("Configure a Project URL e a Publishable key neste arquivo.",true);return;
+
+  /* ================= Estado ================= */
+  const CRM = {
+    view: new Date(hojeD().getFullYear(), hojeD().getMonth(), 1),
+    sel: hojeD(),
+    disp: [], evs: [], filtrados: [],
+    dispPorDia: new Map(), evPorDia: new Map(),
+    evOff: new Set(), stOff: new Set(),
+    stMes: new Set(STATUS_MES.map(s => s.k)),
+    ufs: ["SP"],
+    gVisao: "mensal",
+    canaisOff: new Set(), vertOff: new Set(), anosOff: new Set(),
+    vert: ""
+  };
+  const SITE = {
+    view: new Date(hojeD().getFullYear(), hojeD().getMonth(), 1),
+    sel: hojeD(),
+    dados: [], filtrados: [], porDia: new Map(),
+    paises: new Set()
+  };
+
+  const F_CRM = {
+    canal: filtro("Canal", d => d.canalInfo, () => renderCRM()),
+    status: filtro("Status", d => d.statusInfo, () => renderCRM()),
+    campanha: filtro("Campanha", d => d.campanhaInfo, () => renderCRM())
+  };
+  const F_SITE = {
+    site: filtro("Site", d => d.siteInfo, () => renderSite()),
+    cat: filtro("Categoria", d => d.catInfo, () => renderSite()),
+    status: filtro("Status", d => d.stInfo, () => renderSite()),
+    prio: filtro("Prioridade", d => d.prioInfo, () => renderSite())
+  };
+
+  /* ================= Leitura do banco (Supabase) ================= */
+  const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+
+  // Busca todas as linhas em páginas de 1000 (limite padrão da API)
+  async function buscarTudo(tabela, ordem) {
+    const out = [];
+    const PAG = 1000;
+    for (let from = 0; ; from += PAG) {
+      const { data, error } = await sb.from(tabela).select("*")
+        .order(ordem, { ascending: true, nullsFirst: false })
+        .order("id", { ascending: true })
+        .range(from, from + PAG - 1);
+      if (error) throw error;
+      out.push(...(data || []));
+      if (!data || data.length < PAG) break;
     }
-    const {data:{session}}=await db.auth.getSession();
-    if(!session){window.location.replace(LOGIN_PATH);return}
-    const {data:isEditor,error}=await db.rpc("usuario_e_editor");
-    if(!error&&isEditor===true)$("edit-link").hidden=false;
-    await loadCurrent();
+    return out;
   }
 
-  document.querySelectorAll("[data-view]").forEach(button=>button.addEventListener("click",async()=>{
-    currentView=button.dataset.view;
-    document.querySelectorAll("[data-view]").forEach(b=>{b.classList.toggle("active",b===button);b.setAttribute("aria-pressed",String(b===button))});
-    selectedDate=null;
-    await loadCurrent();
-  }));
-  $("prev-button").addEventListener("click",()=>{month=new Date(month.getFullYear(),month.getMonth()-1,1);selectedDate=null;render()});
-  $("next-button").addEventListener("click",()=>{month=new Date(month.getFullYear(),month.getMonth()+1,1);selectedDate=null;render()});
-  $("today-button").addEventListener("click",()=>{const d=today();month=new Date(d.getFullYear(),d.getMonth(),1);selectedDate=d;render()});
-  $("refresh-button").addEventListener("click",loadCurrent);
-  $("theme-button").addEventListener("click",()=>setTheme(document.documentElement.dataset.theme==="light"?"dark":"light"));
-  $("signout-button").addEventListener("click",async()=>{await db.auth.signOut();window.location.replace(LOGIN_PATH)});
-  try{setTheme(localStorage.getItem("martech-theme")==="light"?"light":"dark")}catch(_){setTheme("dark")}
-  start();
+  // Disparos: mesmo formato que o painel usava com a planilha
+  function mapDisparos(rows) {
+    const lista = [];
+    rows.forEach(r => {
+      const d = parseData(r.data_disparo);
+      if (!d) return;
+      const nova = parseData(r.nova_data);
+      const statusT = txt(r.status);
+      const ativaT = r.jornada_ativa === false ? "Não" : r.jornada_ativa === true ? "Sim" : "";
+      const ns = norm(statusT), na = norm(ativaT);
+      const cancelado = /cancel/.test(ns);
+      const revisao = !cancelado && (/possivel|revis|alter/.test(ns) || na === "nao");
+      const data = nova && !cancelado ? nova : d;
+      const canal = txt(r.canal), campanha = txt(r.apelido);
+      lista.push({
+        data, original: d, nova: nova || null,
+        kData: chave(data), kOrig: chave(d),
+        vertical: txt(r.vertical).toUpperCase(),
+        jornada: txt(r.nome_da_jornada) || txt(r.jornada),
+        canal,
+        canalInfo: infoItem("Canal", "CRM", canal, "Sem canal"),
+        statusTxt: statusT,
+        statusInfo: infoLivre(statusT, "Sem status"),
+        campanha,
+        campanhaInfo: infoLivre(campanha, "Sem campanha"),
+        taxo: txt(r.taxonomia),
+        assunto: txt(r.assunto) || "(sem assunto)",
+        cancelado, revisao, novaTxt: ""
+      });
+    });
+    return lista;
+  }
+
+  // Eventos: datas de início e término; sem término, vale só o início
+  function mapEventos(rows) {
+    const out = [];
+    rows.forEach(r => {
+      const nome = txt(r.evento);
+      const ini0 = parseData(r.data_inicio);
+      if (!nome || !ini0) return;
+      const fimR = parseData(r.data_termino);
+      let ini = ini0, fim = fimR || ini0;
+      if (fim < ini) [ini, fim] = [fim, ini];
+      const cats = txt(r.categoria).split(/[;,\/]/).map(s => s.trim()).filter(Boolean)
+        .map(s => infoItem("Categoria", "CRM", s, "Sem categoria"));
+      const stT = txt(r.status_do_evento);
+      out.push({
+        nome,
+        vert: txt(r.vertical).toUpperCase(),
+        taxo: txt(r.taxonomia),
+        cats,
+        exp: txt(r.experiencias),
+        ini, fim, semFim: !fimR,
+        st: stT ? infoItem("Status do evento", "CRM", stT, "") : null,
+        fk: norm(nome) + "|" + norm(txt(r.vertical))
+      });
+    });
+    const nomes = [...new Set(out.map(e => e.nome))];
+    out.forEach(e => { e.cor = PALETA_EVT[nomes.indexOf(e.nome) % PALETA_EVT.length]; });
+    out.sort((a, b) => (a.ini - b.ini) || a.nome.localeCompare(b.nome, "pt-BR"));
+    return out;
+  }
+
+  // Demandas do site
+  function mapSite(rows) {
+    const lista = [];
+    rows.forEach(r => {
+      const site = txt(r.site), demanda = txt(r.demanda);
+      if (!site && !demanda) return;
+      const dt = {
+        recDem: parseData(r.data_recebimento_demanda),
+        recMat: parseData(r.data_recebimento_material),
+        assets: parseData(r.adaptacao_de_assets),
+        ini: parseData(r.inicio_da_implementacao),
+        qa: parseData(r.data_qa),
+        pub: parseData(r.data_publicacao)
+      };
+      const brutos = {
+        recDem: txt(r.data_recebimento_demanda), recMat: txt(r.data_recebimento_material),
+        assets: txt(r.adaptacao_de_assets), ini: txt(r.inicio_da_implementacao),
+        qa: txt(r.data_qa), pub: txt(r.data_publicacao)
+      };
+      const pIniRaw = dt.ini || dt.recDem || dt.pub;
+      if (!site || !pIniRaw) return;
+      const pFimRaw = dt.pub || pIniRaw;
+      const [pIni, pFim] = pFimRaw < pIniRaw ? [pFimRaw, pIniRaw] : [pIniRaw, pFimRaw];
+      const categoria = txt(r.categoria), status = txt(r.status), prioridade = txt(r.prioridade);
+      lista.push({
+        site, demanda, descricao: txt(r.descricao), categoria,
+        ...dt, brutos, pIni, pFim,
+        status, prioridade, solicitante: txt(r.solicitante), obs: txt(r.obs),
+        siteInfo: infoItem("Site", "Site", site, "Sem site"),
+        catInfo: infoItem("Categoria", "Site", categoria, "Sem categoria"),
+        stInfo: infoItem("Status", "Site", status, "Sem status"),
+        prioInfo: infoItem("Prioridade", "Site", prioridade, "Sem prioridade")
+      });
+    });
+    return lista;
+  }
+
+  /* ================= Aplicação do resultado ================= */
+  function aplicar(res) {
+    CRM.disp = res.disp;
+    CRM.evs = res.evs;
+    SITE.dados = res.site;
+
+    const fksAtuais = new Set(CRM.evs.map(e => e.fk));
+    CRM.evOff = new Set([...CRM.evOff].filter(k => fksAtuais.has(k)));
+    const stAtuais = new Set(CRM.evs.filter(e => e.st && (!e.st.it || e.st.it.ativo)).map(e => e.st.k));
+    CRM.stOff = new Set([...CRM.stOff].filter(k => stAtuais.has(k)));
+
+    regFiltro(F_CRM.canal, CRM.disp);
+    regFiltro(F_CRM.status, CRM.disp);
+    regFiltro(F_CRM.campanha, CRM.disp);
+    regFiltro(F_SITE.site, SITE.dados);
+    regFiltro(F_SITE.cat, SITE.dados);
+    regFiltro(F_SITE.status, SITE.dados);
+    regFiltro(F_SITE.prio, SITE.dados);
+
+    const verts = [...new Set(CRM.disp.map(d => d.vertical).filter(Boolean))].sort((a, b) => a.localeCompare(b, "pt-BR"));
+    if (CRM.vert && !verts.includes(CRM.vert)) CRM.vert = "";
+    preencherVerticais(verts);
+
+    montarArvoreEventos();
+    montarChecksGrafico();
+    montarLegendaSite();
+    irParaMesComDados();
+    renderTudo();
+  }
+
+  function renderTudo() {
+    renderCRM();
+    renderSite();
+  }
+
+  function atualizarFiltrosUI() {
+    Object.values(F_CRM).forEach(atualizarFiltro);
+    Object.values(F_SITE).forEach(atualizarFiltro);
+    atualizarBotaoStatusMes();
+  }
+
+  function irParaMesComDados() {
+    if (!CRM.disp.length) return;
+    const v = CRM.view;
+    const tem = CRM.disp.some(d => d.data.getMonth() === v.getMonth() && d.data.getFullYear() === v.getFullYear());
+    if (!tem) {
+      const p = CRM.disp.reduce((a, b) => (a.data < b.data ? a : b)).data;
+      CRM.view = new Date(p.getFullYear(), p.getMonth(), 1);
+    }
+  }
+
+  function setStatus(msg, err) {
+    const e = $("status");
+    e.textContent = msg;
+    e.className = "status" + (err ? " err" : "");
+  }
+
+  // Carrega as três bases do Supabase e monta a tela
+  let carregando = false;
+  async function carregar() {
+    if (carregando) return;
+    carregando = true;
+    setStatus("Carregando dados…");
+    try {
+      const [disp, evs, site] = await Promise.all([
+        buscarTudo("crm_disparos", "data_disparo"),
+        buscarTudo("crm_eventos", "data_inicio"),
+        buscarTudo("site_demandas", "inicio_da_implementacao")
+      ]);
+      aplicar({ disp: mapDisparos(disp), evs: mapEventos(evs), site: mapSite(site) });
+      aplicarFonte();
+      $("lida").textContent = "Última atualização: " + new Date().toLocaleTimeString("pt-BR");
+      setStatus(`${CRM.disp.length} disparo(s), ${CRM.evs.length} evento(s) e ${SITE.dados.length} demanda(s) carregados.`);
+    } catch (e) {
+      setStatus("Falha ao consultar a base. Verifique a conexão e tente novamente.", true);
+    } finally {
+      carregando = false;
+    }
+  }
+
+  async function iniciar() {
+    const { data: { session } } = await sb.auth.getSession();
+    if (!session) { window.location.replace(LOGIN_PATH); return; }
+    const { data: isEditor, error } = await sb.rpc("usuario_e_editor");
+    if (!error && isEditor === true) $("btn-editar").hidden = false;
+    await carregar();
+  }
+
+  /* ================= Helpers do calendário ================= */
+  const MES_EXIBIDO = (v) => `${MESES[v.getMonth()]} de ${v.getFullYear()}`;
+  function vaiMes(obj, delta) { obj.view = new Date(obj.view.getFullYear(), obj.view.getMonth() + delta, 1); }
+  function selecionaDia(obj, d) {
+    obj.sel = d;
+    if (d.getMonth() !== obj.view.getMonth() || d.getFullYear() !== obj.view.getFullYear()) obj.view = new Date(d.getFullYear(), d.getMonth(), 1);
+  }
+
+  /* ================================================================
+     ABA CRM
+     ================================================================ */
+  const evKeyDatas = (e) => [e.fk, e.ini.getTime(), e.fim.getTime()].join("|");
+
+  const evVisivel = (e) => {
+    if (CRM.evOff.has(e.fk)) return false;
+    if (!e.st) return true;
+    if (e.st.it && !e.st.it.ativo) return true;
+    return !CRM.stOff.has(e.st.k);
+  };
+
+  function gruposEventos(lista) {
+    const m = new Map();
+    lista.forEach(e => {
+      const k = evKeyDatas(e);
+      let g = m.get(k);
+      if (!g) {
+        g = { nome: e.nome, vert: e.vert, ini: e.ini, fim: e.fim, semFim: e.semFim, cor: e.cor, st: e.st, taxos: [], cats: [], exps: [] };
+        m.set(k, g);
+      }
+      if (e.taxo && !g.taxos.includes(e.taxo)) g.taxos.push(e.taxo);
+      e.cats.forEach(c => { if (!g.cats.some(x => x.k === c.k)) g.cats.push(c); });
+      if (e.exp && !g.exps.includes(e.exp)) g.exps.push(e.exp);
+    });
+    return [...m.values()];
+  }
+
+  function indexarEventos() {
+    const m = new Map();
+    CRM.evs.filter(evVisivel).forEach(e => {
+      for (let d = new Date(e.ini); d <= e.fim; d = addDias(d, 1)) {
+        const k = chave(d);
+        if (!m.has(k)) m.set(k, []);
+        m.get(k).push(e);
+      }
+    });
+    CRM.evPorDia = new Map([...m].map(([k, a]) => [k, gruposEventos(a)]));
+  }
+  const eventosDoDia = (d) => CRM.evPorDia.get(chave(d)) || [];
+
+  function crmFiltrados() {
+    return CRM.disp.filter(d =>
+      (!CRM.vert || d.vertical === CRM.vert) &&
+      passa(F_CRM.canal, d) && passa(F_CRM.status, d) && passa(F_CRM.campanha, d));
+  }
+  function indexarDisparos() {
+    CRM.filtrados = crmFiltrados();
+    const m = new Map();
+    CRM.filtrados.forEach(d => {
+      if (!m.has(d.kData)) m.set(d.kData, []);
+      m.get(d.kData).push(d);
+    });
+    CRM.dispPorDia = m;
+  }
+
+  function periodoCRM() {
+    const y = CRM.view.getFullYear(), m = CRM.view.getMonth();
+    if (CRM.gVisao === "mensal") return { ini: new Date(y, m, 1), fim: new Date(y, m + 1, 0), rot: `${MESES[m]} de ${y}` };
+    if (CRM.gVisao === "bimestral") { const b = Math.floor(m / 2) * 2; return { ini: new Date(y, b, 1), fim: new Date(y, b + 2, 0), rot: `${MESES[b]} a ${MESES[b + 1]} de ${y}` }; }
+    if (CRM.gVisao === "semestral") { const s = m < 6 ? 0 : 6; return { ini: new Date(y, s, 1), fim: new Date(y, s + 6, 0), rot: `${s === 0 ? "1º" : "2º"} semestre de ${y}` }; }
+    return { ini: new Date(y, 0, 1), fim: new Date(y, 11, 31), rot: `Ano de ${y}` };
+  }
+
+  function preencherVerticais(verts) {
+    const s = $("f-vert");
+    const frag = document.createDocumentFragment();
+    frag.appendChild(new Option("Todas as verticais", ""));
+    verts.forEach(v => frag.appendChild(new Option(v, v)));
+    s.replaceChildren(frag);
+    s.value = CRM.vert;
+  }
+
+  function montarChecksGrafico() {
+    const canais = [...F_CRM.canal.mapa.values()].sort((a, b) => a.ord - b.ord || a.txt.localeCompare(b.txt, "pt-BR"));
+    const verts = [...new Set(CRM.disp.map(d => d.vertical || "Sem vertical"))].sort((a, b) => a.localeCompare(b, "pt-BR"));
+    const grupo = (titulo, itens, off, corFn) => {
+      const g = el("div", "check-grupo");
+      g.appendChild(el("b", "", titulo));
+      itens.forEach(it => {
+        const lb = el("label");
+        const cb = caixa(() => { if (cb.checked) off.delete(it.key); else off.add(it.key); renderCRM(); });
+        cb.checked = !off.has(it.key);
+        lb.appendChild(cb);
+        if (corFn) { const sw = el("i"); sw.style.background = corFn(it); lb.appendChild(sw); }
+        lb.appendChild(document.createTextNode(it.label));
+        g.appendChild(lb);
+      });
+      return g;
+    };
+    $("crm-canais-check").replaceChildren(
+      grupo("Canais:", canais.map(i => ({ key: i.k, label: i.txt, it: i.it })), CRM.canaisOff, (i) => estiloItem(i.it).bg),
+      grupo("Verticais:", verts.map(v => ({ key: v, label: v, it: null })), CRM.vertOff, null)
+    );
+    $("crm-legenda-canais").replaceChildren(...canais.map(i => {
+      const sp = el("span");
+      const sw = el("i", "sw");
+      sw.style.background = estiloItem(i.it).bg;
+      sp.append(sw, document.createTextNode(i.txt));
+      return sp;
+    }));
+  }
+
+  let arvoreGrupos = [];
+  let arvoreItens = [];
+  function montarArvoreEventos() {
+    const cats = new Map();
+    CRM.evs.forEach(e => {
+      const lista = e.cats.length ? e.cats : [{ k: "vazio", txt: "Sem categoria", ord: 9999, it: null }];
+      lista.forEach(c => {
+        if (c.it && !c.it.ativo) return;
+        if (!cats.has(c.k)) cats.set(c.k, { info: c, eventos: new Map() });
+        if (!cats.get(c.k).eventos.has(e.fk)) cats.get(c.k).eventos.set(e.fk, e);
+      });
+    });
+    const ordem = [...cats.values()].sort((a, b) => a.info.ord - b.info.ord || a.info.txt.localeCompare(b.info.txt, "pt-BR"));
+
+    const raiz = document.createDocumentFragment();
+    const grupo = (titulo, keys, off, filhos) => {
+      const wrap = el("div", "ev-cat");
+      const head = el("div", "ev-cat-head");
+      const cb = caixa(() => {
+        keys.forEach(k => { if (cb.checked) off.delete(k); else off.add(k); });
+        sincronizarArvore(); indexarEventos(); renderCRM();
+      });
+      const btn = el("button", "ev-cat-toggle", "▸ " + titulo);
+      btn.type = "button";
+      filhos.hidden = true;
+      btn.addEventListener("click", () => {
+        filhos.hidden = !filhos.hidden;
+        btn.textContent = (filhos.hidden ? "▸ " : "▾ ") + titulo;
+      });
+      head.append(cb, btn, el("span", "ev-n", `(${keys.length})`));
+      wrap.append(head, filhos);
+      arvoreGrupos.push({ cb, keys, off });
+      return wrap;
+    };
+    arvoreGrupos = [];
+    arvoreItens = [];
+    ordem.forEach(({ info, eventos }) => {
+      const filhos = el("div", "ev-filhos");
+      const keys = [...eventos.keys()];
+      keys.forEach(fk => {
+        const e = eventos.get(fk);
+        const cb = caixa(() => {
+          if (cb.checked) CRM.evOff.delete(fk); else CRM.evOff.add(fk);
+          sincronizarArvore(); indexarEventos(); renderCRM();
+        });
+        const lb = el("label", "ev-item");
+        lb.append(cb, document.createTextNode(e.nome), el("span", "ev-sub", [e.vert, periodoEvento(e)].filter(Boolean).join(" · ")));
+        filhos.appendChild(lb);
+        arvoreItens.push({ cb, key: fk, off: CRM.evOff });
+      });
+      raiz.appendChild(grupo(info.txt, keys, CRM.evOff, filhos));
+    });
+
+    const stInfos = new Map();
+    CRM.evs.forEach(e => { if (e.st && !(e.st.it && !e.st.it.ativo) && !stInfos.has(e.st.k)) stInfos.set(e.st.k, e.st); });
+    const stList = [...stInfos.values()].sort((a, b) => a.ord - b.ord);
+    const filhosSt = el("div", "ev-filhos");
+    stList.forEach(s => {
+      const cb = caixa(() => {
+        if (cb.checked) CRM.stOff.delete(s.k); else CRM.stOff.add(s.k);
+        sincronizarArvore(); indexarEventos(); renderCRM();
+      });
+      const lb = el("label", "ev-item");
+      lb.append(cb, document.createTextNode(s.txt));
+      filhosSt.appendChild(lb);
+      arvoreItens.push({ cb, key: s.k, off: CRM.stOff });
+    });
+    if (stList.length) raiz.appendChild(grupo("Status do evento", stList.map(s => s.k), CRM.stOff, filhosSt));
+
+    $("ev-arvore").replaceChildren(raiz);
+    sincronizarArvore();
+    indexarEventos();
+  }
+  function sincronizarArvore() {
+    arvoreGrupos.forEach(g => {
+      const n = g.keys.filter(k => !g.off.has(k)).length;
+      g.cb.checked = n > 0 && n === g.keys.length;
+      g.cb.indeterminate = n > 0 && n < g.keys.length;
+    });
+    arvoreItens.forEach(i => { i.cb.checked = !i.off.has(i.key); });
+    const total = arvoreItens.length;
+    const marcados = arvoreItens.filter(i => !i.off.has(i.key)).length;
+    $("ev-btn").textContent = (marcados === total ? "Eventos: todos" : `Eventos: ${marcados} de ${total}`) + " ▾";
+  }
+
+  function periodoEvento(e) {
+    if (e.semFim || e.ini.getTime() === e.fim.getTime()) return fmtCurto(e.ini);
+    return fmtCurto(e.ini) + " → " + fmtCurto(e.fim);
+  }
+
+  function tooltipEvento(e) {
+    const linhas = [e.nome];
+    if (e.vert) linhas.push("Vertical: " + e.vert);
+    if (e.cats && e.cats.length) linhas.push("Categorias: " + e.cats.map(c => c.txt).join(", "));
+    if (e.taxos && e.taxos.length) linhas.push(e.taxos.join("\n"));
+    if (e.exps && e.exps.length) linhas.push("Experiências: " + e.exps.join(", "));
+    linhas.push(e.semFim ? fmt(e.ini) : fmt(e.ini) + " a " + fmt(e.fim));
+    return linhas.join("\n");
+  }
+
+  function evnEl(e, comPeriodo) {
+    const s = el("span", "evn");
+    s.style.background = e.cor;
+    if (comPeriodo) s.append(el("span", "evn-nome", e.nome), el("span", "evn-data", periodoEvento(e)));
+    else s.textContent = e.nome;
+    s.title = tooltipEvento(e);
+    return s;
+  }
+
+  function chipInfo(info) {
+    const est = estiloItem(info.it);
+    const s = el("span", "chip-forte", info.txt);
+    if (est.bg) s.style.background = est.bg;
+    if (est.fg) s.style.color = est.fg;
+    return s;
+  }
+
+  function statusEventoEl(g) {
+    if (!g.st) return document.createTextNode("—");
+    return chipInfo(g.st);
+  }
+
+  function chipVert(v) {
+    if (!v) return document.createTextNode("—");
+    return el("span", "chip", v);
+  }
+
+  function chipCanal(d) {
+    if (!d.canal) return document.createTextNode("—");
+    return chipInfo(d.canalInfo);
+  }
+
+  function statusDe(d) {
+    if (d.cancelado) return { cls: "canc", txt: "Cancelado" };
+    if (d.revisao) return { cls: "rev", txt: "Possível alteração" };
+    if (d.kData !== d.kOrig) return { cls: "alt", txt: "Data alterada" };
+    return { cls: "prazo", txt: "No prazo" };
+  }
+
+  function agruparDia(lista) {
+    const m = new Map();
+    lista.forEach(d => {
+      const k = (d.cancelado ? "c" : "a") + "|" + d.vertical + "|" + d.canalInfo.k;
+      let g = m.get(k);
+      if (!g) { g = { vertical: d.vertical, canal: d.canalInfo, cancelado: d.cancelado, n: 0 }; m.set(k, g); }
+      g.n++;
+    });
+    return [...m.values()].sort((a, b) => (a.cancelado - b.cancelado) || a.vertical.localeCompare(b.vertical, "pt-BR") || a.canal.txt.localeCompare(b.canal.txt, "pt-BR"));
+  }
+
+  function linhaGrupo(g) {
+    const row = el("span", "ev" + (g.cancelado ? " cx" : ""));
+    if (g.vertical) row.appendChild(chipVert(g.vertical));
+    const est = estiloItem(g.canal.it);
+    const p = el("span", "pill" + (g.cancelado ? " cx" : ""), g.canal.txt);
+    p.style.setProperty("--c", est.bg || CINZA);
+    row.appendChild(p);
+    if (g.n > 1) row.appendChild(el("span", "qt", "×" + g.n));
+    return row;
+  }
+
+  function celulaCRM(d, hoje) {
+    const k = chave(d);
+    const evs = eventosDoDia(d);
+    const disp = CRM.dispPorDia.get(k) || [];
+    const ativos = disp.filter(x => !x.cancelado).length;
+    const fer = FER.doDia(d, CRM.ufs, []);
+    const b = document.createElement("button");
+    b.type = "button";
+    const cls = ["day"];
+    if (d.getMonth() !== CRM.view.getMonth()) cls.push("out");
+    if (disp.length) cls.push(ativos ? "has" : "allcanc");
+    if (d.getDay() === 0) cls.push("dom");
+    if (fer.some(f => f.tipo === "nac")) cls.push("fer-nac");
+    else if (fer.length) cls.push("fer-est");
+    if (k === chave(hoje)) cls.push("today");
+    if (k === chave(CRM.sel)) cls.push("sel");
+    b.className = cls.join(" ");
+    b.dataset.dia = k;
+    const rot = [fmt(d)];
+    if (evs.length) rot.push(plural(evs.length, "evento", "eventos"));
+    if (disp.length) rot.push(plural(disp.length, "disparo", "disparos"));
+    b.setAttribute("aria-label", rot.join(", "));
+    if (fer.length) b.title = fer.map(f => f.nome).join(" | ");
+    b.appendChild(el("span", "num", String(d.getDate())));
+    const info = el("span", "info");
+    evs.slice(0, CFG.MAX_EV_DIA).forEach(e => info.appendChild(evnEl(e, true)));
+    if (evs.length > CFG.MAX_EV_DIA) info.appendChild(el("span", "mais", `+${evs.length - CFG.MAX_EV_DIA} eventos`));
+    const grupos = agruparDia(disp);
+    grupos.slice(0, CFG.MAX_GRUPOS).forEach(g => info.appendChild(linhaGrupo(g)));
+    if (grupos.length > CFG.MAX_GRUPOS) info.appendChild(el("span", "mais", `+${grupos.length - CFG.MAX_GRUPOS} mais`));
+    fer.forEach(f => info.appendChild(el("span", "fer " + (f.tipo === "nac" ? "nac" : f.tipo === "est" ? "est" : "ext"), f.nome)));
+    b.appendChild(info);
+    return b;
+  }
+
+  function renderGradeCRM(hoje) {
+    const frag = document.createDocumentFragment();
+    DIAS.forEach((d, i) => frag.appendChild(el("div", "wd" + (i === 0 ? " dom" : ""), d)));
+    const v = CRM.view;
+    const inicio = new Date(v.getFullYear(), v.getMonth(), 1 - v.getDay());
+    for (let i = 0; i < CFG.SEMANAS * 7; i++) frag.appendChild(celulaCRM(addDias(inicio, i), hoje));
+    $("crm-grid").replaceChildren(frag);
+  }
+
+  function campoEl(k, v, full) {
+    const x = el("div", full ? "full" : "");
+    x.appendChild(el("span", "k", k));
+    const s = el("span", "v");
+    if (typeof v === "string") s.textContent = v || "—"; else s.appendChild(v);
+    x.appendChild(s);
+    return x;
+  }
+
+  function cartaoDisparo(d) {
+    const box = el("div", "item" + (d.cancelado ? " cancelada" : ""));
+    const topo = el("div", "topo");
+    const st = statusDe(d);
+    topo.append(el("span", "chip", d.cancelado ? "Cancelado" : "Programado"), el("span", "st " + st.cls, st.txt));
+    box.append(topo, el("div", "titulo", d.assunto));
+    const c = el("div", "campos");
+    c.append(
+      campoEl("Vertical", chipVert(d.vertical)),
+      campoEl("Canal", chipCanal(d)),
+      campoEl("Status", d.statusTxt || "—"),
+      campoEl("Jornada", d.jornada || "—", true),
+      campoEl("Taxonomia", d.taxo || "—", true),
+      campoEl("Data original", fmt(d.original)),
+      campoEl("Nova data", d.nova ? fmt(d.nova) : (d.novaTxt || "—")),
+      campoEl("Data do disparo", d.cancelado ? "Cancelado" : fmt(d.data))
+    );
+    box.appendChild(c);
+    return box;
+  }
+
+  function cartaoEvento(g) {
+    const it = el("div", "item");
+    it.style.borderLeftColor = g.cor;
+    const cats = el("div", "cats");
+    g.cats.forEach(c => cats.appendChild(chipInfo(c)));
+    const topo = el("div", "topo");
+    topo.append(evnEl(g, false), chipVert(g.vert));
+    if (g.cats.length) topo.appendChild(cats);
+    it.appendChild(topo);
+    const campos = el("div", "campos");
+    const wrapTax = el("div", "taxo-linha");
+    (g.taxos.length ? g.taxos : [""]).forEach(t => wrapTax.appendChild(el("div", "", t || "—")));
+    campos.append(
+      campoEl("Status do evento", statusEventoEl(g), true),
+      campoEl("Taxonomia", wrapTax, true),
+      campoEl("Experiências", g.exps.length ? g.exps.join(", ") : "—", true),
+      campoEl("Data de início", fmt(g.ini)),
+      campoEl("Data de término", g.semFim ? "—" : fmt(g.fim))
+    );
+    it.appendChild(campos);
+    return it;
+  }
+
+  function renderCRM() {
+    indexarDisparos();
+    indexarEventos();
+    const hoje = hojeD();
+    $("crm-titulo-mes").textContent = MES_EXIBIDO(CRM.view);
+    const doMes = CRM.filtrados.filter(d => d.data.getMonth() === CRM.view.getMonth() && d.data.getFullYear() === CRM.view.getFullYear())
+      .sort((a, b) => (a.data - b.data) || a.assunto.localeCompare(b.assunto, "pt-BR"));
+    renderGradeCRM(hoje);
+
+    const ativos = doMes.filter(d => !d.cancelado);
+    const canc = doMes.length - ativos.length;
+    const reag = ativos.filter(d => !!d.nova).length;
+    const partes = [];
+    if (reag) partes.push(plural(reag, "reagendado", "reagendados"));
+    if (canc) partes.push(plural(canc, "cancelado", "cancelados") + " não contam");
+    $("crm-total").replaceChildren(
+      el("span", "", "Total no mês: "),
+      el("b", "", plural(ativos.length, "disparo", "disparos") + (partes.length ? ` (${partes.join(", ")})` : ""))
+    );
+    if (!CRM.disp.length) $("crm-total").textContent = "Nenhum disparo cadastrado.";
+
+    const grupos = eventosDoDia(CRM.sel);
+    $("crm-titulo-evento").textContent = grupos.length === 0 ? "Nenhum evento" : grupos.length === 1 ? "1 evento" : `${grupos.length} eventos`;
+    $("crm-conteudo-evento").replaceChildren(...grupos.map(cartaoEvento));
+
+    const doDia = CRM.dispPorDia.get(chave(CRM.sel)) || [];
+    const ativosDia = doDia.filter(d => !d.cancelado).length;
+    const cancDia = doDia.length - ativosDia;
+    $("crm-titulo-dia").textContent = `Em ${fmt(CRM.sel)}: ${plural(ativosDia, "disparo", "disparos")}` + (cancDia ? ` + ${cancDia} cancelado(s)` : "");
+    const listaDia = [];
+    FER.doDia(CRM.sel, CRM.ufs, []).forEach(f => listaDia.push(el("div", "feriado-aviso " + (f.tipo === "est" ? "est" : ""), (f.tipo === "nac" ? "Feriado nacional: " : "Feriado estadual: ") + f.nome)));
+    if (!doDia.length) listaDia.push(el("p", "empty", "Nenhum disparo neste dia."));
+    doDia.forEach(d => listaDia.push(cartaoDisparo(d)));
+    $("crm-lista-dia").replaceChildren(...listaDia);
+
+    renderTabelaCRM(doMes);
+    renderPizza();
+    renderLinhas();
+    atualizarFiltrosUI();
+  }
+
+  function renderTabelaCRM(doMes) {
+    const visiveis = doMes.filter(d => CRM.stMes.has(statusDe(d).cls));
+    $("crm-titulo-lista").textContent = `Disparos de ${MESES[CRM.view.getMonth()]} (${visiveis.length}${visiveis.length !== doMes.length ? ` de ${doMes.length}` : ""})`;
+    const cont = $("crm-lista-mes");
+    if (!CRM.disp.length) { cont.replaceChildren(el("p", "empty", "Nenhum disparo cadastrado.")); return; }
+    if (!doMes.length) { cont.replaceChildren(el("p", "empty", "Nenhum disparo neste mês.")); return; }
+    if (!visiveis.length) { cont.replaceChildren(el("p", "empty", "Nenhum disparo com os status marcados no filtro.")); return; }
+    const t = document.createElement("table");
+    const cab = document.createElement("tr");
+    ["Data do disparo", "Vertical", "Assunto", "Canal", "Jornada", "Taxonomia", "Eventos no dia", "Data original", "Status"]
+      .forEach(h => cab.appendChild(el("th", "", h)));
+    t.appendChild(cab);
+    visiveis.forEach(d => {
+      const tr = document.createElement("tr");
+      tr.className = d.cancelado ? "cancelada" : "";
+      tr.dataset.dia = d.kData;
+      const rc = d.cancelado ? "riscar" : "";
+      const td = (conteudo, cls) => {
+        const x = el("td", cls || "");
+        if (typeof conteudo === "string") x.textContent = conteudo; else x.appendChild(conteudo);
+        return x;
+      };
+      const eventosNomes = [...new Set(eventosDoDia(d.data).map(g => g.nome))].join(", ");
+      const assuntoCurto = d.assunto.length > 80 ? d.assunto.slice(0, 80) + "…" : d.assunto;
+      const tdA = td(assuntoCurto, rc);
+      tdA.title = d.assunto;
+      const st = statusDe(d);
+      tr.append(
+        td(fmt(d.data), rc),
+        td(chipVert(d.vertical)),
+        tdA,
+        td(chipCanal(d)),
+        td(d.jornada || "—", rc),
+        td(d.taxo || "—", rc),
+        td(eventosNomes || "—", rc),
+        td(d.nova ? `${fmt(d.original)} → ${fmt(d.nova)}` : fmt(d.original), rc),
+        td(el("span", "st " + st.cls, st.txt))
+      );
+      t.appendChild(tr);
+    });
+    cont.replaceChildren(t);
+  }
+
+  function renderPizza() {
+    const per = periodoCRM();
+    $("crm-titulo-grafico").textContent = "Disparos por canal · " + per.rot;
+    document.querySelectorAll("#crm-visao button").forEach(b => {
+      const on = b.dataset.visao === CRM.gVisao;
+      b.classList.toggle("on", on);
+      b.setAttribute("aria-pressed", String(on));
+    });
+    const box = $("crm-grafico"), leg = $("crm-grafico-legenda"), res = $("crm-resumo");
+    box.replaceChildren(); leg.replaceChildren(); res.replaceChildren();
+
+    const cont = new Map();
+    let canc = 0;
+    crmFiltrados().forEach(d => {
+      if (d.data < per.ini || d.data > per.fim) return;
+      if (d.cancelado) { canc++; return; }
+      if (CRM.canaisOff.has(d.canalInfo.k) || CRM.vertOff.has(d.vertical || "Sem vertical")) return;
+      if (!cont.has(d.canalInfo.k)) cont.set(d.canalInfo.k, { info: d.canalInfo, n: 0 });
+      cont.get(d.canalInfo.k).n++;
+    });
+    const fatias = [...cont.values()].sort((a, b) => a.info.ord - b.info.ord);
+    const tot = fatias.reduce((s, f) => s + f.n, 0);
+    const bloco = (valor, rot, sub) => {
+      const r = el("div", "r");
+      r.append(el("b", "", valor), document.createTextNode(rot));
+      if (sub) r.append(document.createElement("br"), el("span", "", sub));
+      res.appendChild(r);
+    };
+    bloco(String(tot), "disparos no período", per.rot);
+    if (canc) bloco(String(canc), "cancelados fora da conta");
+    if (!tot) { box.appendChild(el("p", "empty pizza-vazio", "Nenhum disparo ativo para mostrar no gráfico.")); return; }
+
+    const svg = svgEl("svg", { viewBox: "0 0 200 200", role: "img", "aria-label": "Disparos por canal" });
+    let ang = -Math.PI / 2;
+    fatias.forEach(f => {
+      const cor = estiloItem(f.info.it).bg || CINZA;
+      const a1 = ang + (f.n / tot) * 2 * Math.PI;
+      let p;
+      if (fatias.length === 1) p = svgEl("circle", { cx: 100, cy: 100, r: 95 });
+      else {
+        const x0 = 100 + 95 * Math.cos(ang), y0 = 100 + 95 * Math.sin(ang);
+        const x1 = 100 + 95 * Math.cos(a1), y1 = 100 + 95 * Math.sin(a1);
+        const grande = (a1 - ang) > Math.PI ? 1 : 0;
+        p = svgEl("path", { d: `M 100 100 L ${x0} ${y0} A 95 95 0 ${grande} 1 ${x1} ${y1} Z` });
+      }
+      p.setAttribute("fill", cor);
+      p.setAttribute("stroke", "#0c0c0e");
+      p.setAttribute("stroke-width", "2");
+      p.appendChild(svgEl("title", {}, `${f.info.txt}: ${plural(f.n, "disparo", "disparos")}`));
+      svg.appendChild(p);
+      ang = a1;
+    });
+    box.appendChild(svg);
+    leg.replaceChildren(...fatias.map(f => {
+      const it = el("div", "pl-item");
+      const sw = el("i");
+      sw.style.background = estiloItem(f.info.it).bg || CINZA;
+      it.append(sw, document.createTextNode(f.info.txt));
+      it.appendChild(el("span", "pl-val", `${f.n} · ${pctTxt(f.n / tot * 100)}`));
+      return it;
+    }));
+  }
+
+  function contarMeses() {
+    const anos = new Map();
+    CRM.evs.filter(evVisivel).filter(e => !(e.st && e.st.it && e.st.it.nomeN === "cancelado")).forEach(e => {
+      let y = e.ini.getFullYear(), m = e.ini.getMonth();
+      const yF = e.fim.getFullYear(), mF = e.fim.getMonth();
+      while (y < yF || (y === yF && m <= mF)) {
+        if (!anos.has(y)) anos.set(y, new Array(12).fill(0));
+        anos.get(y)[m]++;
+        m++;
+        if (m > 11) { m = 0; y++; }
+      }
+    });
+    return anos;
+  }
+  const totalAno = (anos, a) => anos.get(a).reduce((s, v) => s + v, 0);
+  function variacao(anos, ano, i) {
+    const arr = anos.get(ano);
+    const prev = i > 0 ? arr[i - 1] : (anos.get(ano - 1) ? anos.get(ano - 1)[11] : undefined);
+    if (prev === undefined || prev === 0) return null;
+    return (arr[i] - prev) / prev * 100;
+  }
+  const fmtVar = (v) => (v > 0 ? "+" : "") + pctTxt(v);
+
+  function renderLinhas() {
+    const box = $("crm-linhas"), leg = $("crm-linhas-legenda"), comp = $("crm-comparativo"), checks = $("crm-anos-check");
+    box.replaceChildren(); leg.replaceChildren(); comp.replaceChildren();
+    const anos = contarMeses();
+    const todos = [...anos.keys()].sort((a, b) => a - b);
+
+    checks.replaceChildren(...todos.map(a => {
+      const lb = el("label");
+      const cb = caixa(() => { if (cb.checked) CRM.anosOff.delete(a); else CRM.anosOff.add(a); renderLinhas(); });
+      cb.checked = !CRM.anosOff.has(a);
+      lb.append(cb, document.createTextNode(`${a} (${plural(totalAno(anos, a), "evento-mês", "eventos-mês")})`));
+      return lb;
+    }));
+    if (!todos.length) { box.appendChild(el("p", "empty", "Nenhum evento para mostrar no gráfico.")); return; }
+    const sel = todos.filter(a => !CRM.anosOff.has(a));
+    if (!sel.length) { box.appendChild(el("p", "empty", "Marque ao menos um ano para ver o gráfico.")); return; }
+
+    sel.forEach(a => comp.appendChild(el("div", "", `Total de ${a}: ${plural(totalAno(anos, a), "evento-mês", "eventos-mês")}`)));
+    for (let i = 0; i < sel.length - 1; i++) {
+      const a1 = sel[i], a2 = sel[i + 1], t1 = totalAno(anos, a1), t2 = totalAno(anos, a2);
+      let txtC;
+      if (t1 === 0) txtC = `${a1} x ${a2}: sem base para comparação (${a1} sem eventos)`;
+      else {
+        const p = (t2 - t1) / t1 * 100;
+        txtC = p > 0 ? `${a1} x ${a2}: teve ${pctTxt(p)} a mais` : p < 0 ? `${a1} x ${a2}: teve ${pctTxt(-p)} a menos` : `${a1} x ${a2}: sem variação (0%)`;
+      }
+      comp.appendChild(el("div", "", txtC));
+    }
+
+    const mostrarPct = sel.length === 1;
+    const maxVal = Math.max(...sel.map(y => Math.max(...anos.get(y))));
+    const passo = maxVal <= 10 ? 1 : Math.ceil(maxVal / 10);
+    const topo = Math.ceil(Math.max(10, maxVal) / passo) * passo;
+    const W = 760, H = 340, pl = 44, pr = 20, pt = 24, pb = 40;
+    const xPos = (i) => pl + i * (W - pl - pr) / 11;
+    const yPos = (v) => H - pb - (v / topo) * (H - pt - pb);
+    const svg = svgEl("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Eventos por mês e ano" });
+    for (let v = 0; v <= topo; v += passo) {
+      svg.appendChild(svgEl("line", { x1: pl, x2: W - pr, y1: yPos(v), y2: yPos(v), stroke: "var(--chart-grid)" }));
+      svg.appendChild(svgEl("text", { x: pl - 8, y: yPos(v) + 4, "text-anchor": "end", "font-size": 11, fill: "var(--chart-txt)" }, String(v)));
+    }
+    MESES_CURTO.forEach((m, i) => {
+      svg.appendChild(svgEl("text", { x: xPos(i), y: H - pb + 18, "text-anchor": "middle", "font-size": 11, fill: "var(--chart-txt)" }, m.charAt(0).toUpperCase() + m.slice(1)));
+    });
+    sel.forEach(ano => {
+      const cor = PALETA_LINHAS[todos.indexOf(ano) % PALETA_LINHAS.length];
+      const arr = anos.get(ano);
+      svg.appendChild(svgEl("polyline", { points: arr.map((v, i) => `${xPos(i)},${yPos(v)}`).join(" "), fill: "none", stroke: cor, "stroke-width": 2.5 }));
+      arr.forEach((v, i) => {
+        const p = variacao(anos, ano, i);
+        const c = svgEl("circle", { cx: xPos(i), cy: yPos(v), r: 4, fill: cor, stroke: "#0c0c0e", "stroke-width": 1.5 });
+        c.appendChild(svgEl("title", {}, `${MESES[i]} de ${ano}: ${v} evento(s)` + (p === null ? "" : ` (${fmtVar(p)} vs. mês anterior)`)));
+        svg.appendChild(c);
+        if (mostrarPct && p !== null) {
+          const corP = p > 0 ? "#4ade80" : p < 0 ? "#f87171" : "#c4c4cc";
+          svg.appendChild(svgEl("text", { x: xPos(i), y: yPos(v) - 9, "text-anchor": "middle", "font-size": 10, "font-weight": 700, fill: corP }, fmtVar(p)));
+        }
+      });
+    });
+    box.appendChild(svg);
+    leg.replaceChildren(...sel.map(ano => {
+      const sp = el("span");
+      const sw = el("i", "sw");
+      sw.style.background = PALETA_LINHAS[todos.indexOf(ano) % PALETA_LINHAS.length];
+      sp.append(sw, document.createTextNode(String(ano)));
+      return sp;
+    }));
+  }
+
+  function montarStatusMes() {
+    $("st-mes-lista").replaceChildren(...STATUS_MES.map(s => {
+      const cb = caixa(() => { if (cb.checked) CRM.stMes.add(s.k); else CRM.stMes.delete(s.k); atualizarBotaoStatusMes(); renderCRM(); });
+      cb.checked = CRM.stMes.has(s.k);
+      cb.dataset.k = s.k;
+      const lb = el("label", "ev-item");
+      lb.append(cb, document.createTextNode(s.txt));
+      return lb;
+    }));
+    atualizarBotaoStatusMes();
+  }
+  function atualizarBotaoStatusMes() {
+    const n = CRM.stMes.size, total = STATUS_MES.length;
+    $("st-mes-btn").textContent = (n === total ? "Status: todos" : `Status: ${n} de ${total}`) + " ▾";
+    $("st-mes-lista").querySelectorAll("input").forEach(cb => { cb.checked = CRM.stMes.has(cb.dataset.k); });
+  }
+
+  /* ================================================================
+     ABA SITE
+     ================================================================ */
+  const fimEf = (d) => {
+    if (d.pub) return d.pFim;
+    const h = hojeD();
+    if (d.pIni > h) return d.pIni;
+    return h;
+  };
+  const emAndamento = (d) => !d.pub;
+
+  function papelNoDia(d, k) {
+    const ini = chave(d.pIni), fim = chave(fimEf(d));
+    if (ini === fim) return "unico";
+    if (k === ini) return "ini";
+    if (k === fim) return emAndamento(d) ? "meio" : "fim";
+    return "meio";
+  }
+  function rotuloChip(d, papel) {
+    const nome = d.demanda || "(sem demanda)";
+    if (papel === "ini") return "▶ " + nome;
+    if (papel === "fim") return "■ " + nome;
+    if (papel === "unico") return "◆ " + nome;
+    return "→ " + nome;
+  }
+
+  function indexarSite() {
+    SITE.filtrados = SITE.dados.filter(d => passa(F_SITE.site, d) && passa(F_SITE.cat, d) && passa(F_SITE.status, d) && passa(F_SITE.prio, d));
+    const m = new Map();
+    SITE.filtrados.forEach(d => {
+      const fim = fimEf(d);
+      for (let x = d.pIni; x <= fim; x = addDias(x, 1)) {
+        const k = chave(x);
+        if (!m.has(k)) m.set(k, []);
+        m.get(k).push(d);
+      }
+    });
+    SITE.porDia = m;
+  }
+
+  function celulaSite(d, hoje) {
+    const k = chave(d);
+    const lista = SITE.porDia.get(k) || [];
+    const fer = FER.doDia(d, [], [...SITE.paises]);
+    const b = document.createElement("button");
+    b.type = "button";
+    const cls = ["day"];
+    if (d.getMonth() !== SITE.view.getMonth()) cls.push("out");
+    if (lista.length) cls.push("has");
+    if (d.getDay() === 0) cls.push("dom");
+    if (fer.some(f => f.tipo === "nac")) cls.push("fer-nac");
+    if (k === chave(hoje)) cls.push("today");
+    if (k === chave(SITE.sel)) cls.push("sel");
+    b.className = cls.join(" ");
+    b.dataset.dia = k;
+    b.setAttribute("aria-label", [fmt(d), lista.length ? plural(lista.length, "demanda", "demandas") : null, ...fer.map(f => f.nome)].filter(Boolean).join(", "));
+    b.appendChild(el("span", "num", String(d.getDate())));
+    const info = el("span", "info");
+    lista.slice(0, CFG.MAX_SPILL).forEach(d2 => {
+      const papel = papelNoDia(d2, k);
+      const est = estiloItem(d2.prioInfo.it);
+      const s = el("span", "spill " + (papel === "unico" ? "" : papel), rotuloChip(d2, papel));
+      if (est.bg) s.style.background = est.bg;
+      if (est.fg) s.style.color = est.fg;
+      const fim = fimEf(d2);
+      s.title = `${d2.site}: ${d2.demanda || "(sem título)"} (${fmt(d2.pIni)}${fim.getTime() !== d2.pIni.getTime() ? " → " + fmt(fim) : ""})`;
+      info.appendChild(s);
+    });
+    if (lista.length > CFG.MAX_SPILL) info.appendChild(el("span", "mais", `+${lista.length - CFG.MAX_SPILL} ${lista.length - CFG.MAX_SPILL === 1 ? "demanda" : "demandas"}`));
+    fer.forEach(f => info.appendChild(el("span", "fer " + (f.tipo === "nac" ? "nac" : "ext"), f.nome)));
+    b.appendChild(info);
+    return b;
+  }
+
+  function cardDemanda(d) {
+    const box = el("div", "item");
+    const cor = estiloItem(d.siteInfo.it).bg;
+    if (cor) box.style.borderLeftColor = cor;
+    const topo = el("div", "topo");
+    topo.append(el("span", "chip", d.site));
+    box.append(topo, el("div", "titulo", d.demanda || "(sem título)"));
+    const linha = (rotulo, info) => {
+      const x = el("div", "full");
+      x.appendChild(el("b", "", rotulo + ": "));
+      if (info.k === "vazio") x.appendChild(document.createTextNode("—"));
+      else x.appendChild(chipInfo(info));
+      return x;
+    };
+    const campos = el("div", "campos");
+    campos.append(
+      linha("Status", d.stInfo),
+      linha("Prioridade", d.prioInfo),
+      linha("Categoria", d.catInfo),
+      campoEl("Solicitante", d.solicitante || "—", true),
+      campoEl("Data de recebimento da demanda", d.recDem ? fmt(d.recDem) : "—"),
+      campoEl("Data de recebimento dos materiais", d.recMat ? fmt(d.recMat) : "—"),
+      campoEl("Adaptação de assets", d.assets ? fmt(d.assets) : "—"),
+      campoEl("Data de início da implementação", d.ini ? fmt(d.ini) : "—"),
+      campoEl("Data de QA", d.qa ? fmt(d.qa) : "—"),
+      campoEl("Data de publicação", emAndamento(d) ? "Em andamento" : fmt(d.pub)),
+      campoEl("Descrição", d.descricao || "—", true),
+      campoEl("Obs", d.obs || "—", true)
+    );
+    box.appendChild(campos);
+    return box;
+  }
+
+  function renderSite() {
+    indexarSite();
+    const hoje = hojeD();
+    $("s-titulo-mes").textContent = MES_EXIBIDO(SITE.view);
+    const frag = document.createDocumentFragment();
+    DIAS.forEach((x, i) => frag.appendChild(el("div", "wd" + (i === 0 ? " dom" : ""), x)));
+    const inicio = new Date(SITE.view.getFullYear(), SITE.view.getMonth(), 1 - SITE.view.getDay());
+    for (let i = 0; i < 35; i++) frag.appendChild(celulaSite(addDias(inicio, i), hoje));
+    $("s-grid").replaceChildren(frag);
+
+    const mesIni = new Date(SITE.view.getFullYear(), SITE.view.getMonth(), 1);
+    const mesFim = new Date(SITE.view.getFullYear(), SITE.view.getMonth() + 1, 0);
+    const doMes = SITE.filtrados.filter(d => d.pIni <= mesFim && fimEf(d) >= mesIni)
+      .sort((a, b) => (a.pIni - b.pIni) || a.site.localeCompare(b.site, "pt-BR"));
+    const emAnd = doMes.filter(emAndamento).length;
+    $("s-total").textContent = SITE.dados.length
+      ? `Total no mês: ${plural(doMes.length, "demanda", "demandas")}` + (emAnd ? ` (${emAnd} em andamento)` : "")
+      : "Nenhuma demanda carregada.";
+
+    const doDia = SITE.porDia.get(chave(SITE.sel)) || [];
+    $("s-titulo-dia").textContent = `Em ${fmt(SITE.sel)}: ${plural(doDia.length, "demanda", "demandas")}`;
+    const listaDia = [];
+    FER.doDia(SITE.sel, [], [...SITE.paises]).forEach(f => listaDia.push(el("div", "feriado-aviso " + (f.tipo === "nac" ? "" : "ext"), (f.tipo === "nac" ? "Feriado nacional: " : "Outros países: ") + f.nome)));
+    if (!doDia.length) listaDia.push(el("p", "empty", SITE.dados.length ? "Nenhuma demanda neste dia." : "Nenhuma demanda carregada."));
+    doDia.forEach(d => listaDia.push(cardDemanda(d)));
+    $("s-lista-dia").replaceChildren(...listaDia);
+
+    $("s-titulo-lista").textContent = `Demandas de ${MESES[SITE.view.getMonth()]} (${doMes.length})`;
+    const cont = $("s-lista-mes");
+    if (!doMes.length) cont.replaceChildren(el("p", "empty", SITE.dados.length ? "Nenhuma demanda neste mês." : "Nenhuma demanda carregada."));
+    else {
+      const t = document.createElement("table");
+      const cab = document.createElement("tr");
+      ["Início", "Publicação", "Demanda", "Site", "Prioridade", "Categoria", "Status"].forEach(h => cab.appendChild(el("th", "", h)));
+      t.appendChild(cab);
+      const chipTd = (info) => {
+        const x = document.createElement("td");
+        if (info.k === "vazio") x.textContent = "—";
+        else x.appendChild(chipInfo(info));
+        return x;
+      };
+      doMes.forEach(d => {
+        const tr = document.createElement("tr");
+        tr.append(
+          el("td", "", fmt(d.pIni)),
+          el("td", "", emAndamento(d) ? "Em andamento" : fmt(d.pub)),
+          el("td", "wrap", d.demanda || "—"),
+          el("td", "", d.site),
+          chipTd(d.prioInfo),
+          chipTd(d.catInfo),
+          chipTd(d.stInfo)
+        );
+        t.appendChild(tr);
+      });
+      cont.replaceChildren(t);
+    }
+
+    renderDev(doMes);
+  }
+
+  function calcEtapas(d) {
+    return CHAVES_DATAS.map((k, i) => {
+      const atual = d[k] || null;
+      if (i === 0) return { data: atual, ant: null, valor: null };
+      const ant = d[CHAVES_DATAS[i - 1]] || null;
+      return { data: atual, ant, valor: atual && ant ? diasEntre(ant, atual) : null };
+    });
+  }
+  function renderDev(doMes) {
+    const sel = $("dev-sel");
+    const anterior = sel.value;
+    const lista = doMes.filter(d => CHAVES_DATAS.filter(k => d[k]).length >= 2);
+    sel.replaceChildren(...lista.map(d => new Option(`${d.site} · ${d.demanda || "(sem título)"}`, String(SITE.dados.indexOf(d)))));
+    if ([...sel.options].some(o => o.value === anterior)) sel.value = anterior;
+    const corpo = $("dev-corpo");
+    corpo.replaceChildren();
+    if (!lista.length) { corpo.appendChild(el("p", "empty", SITE.dados.length ? "Nenhuma demanda do mês com pelo menos duas datas preenchidas." : "Nenhuma demanda carregada.")); return; }
+
+    const dem = SITE.dados[Number(sel.value)] || lista[0];
+    const etapas = calcEtapas(dem);
+    const datas = CHAVES_DATAS.map(k => dem[k]).filter(Boolean);
+    const primeira = datas[0], ultima = datas[datas.length - 1];
+    const total = datas.length >= 2 ? diasEntre(primeira, ultima) : 0;
+    const maxT = Math.max(total, 1);
+    const N = PASSOS_DEV.length + 1;
+    const trilha = el("div", "dev-trilha");
+    trilha.style.setProperty("--n", N);
+    const base = el("div", "dev-base");
+    base.style.left = (100 / (2 * N)) + "%";
+    base.style.right = (100 / (2 * N)) + "%";
+    trilha.appendChild(base);
+
+    const cartao = (passo, tit, sub, miolo, ehTotal) => {
+      const c = el("div", "dev-cartao" + (ehTotal ? " total" : ""));
+      c.append(el("div", "dev-etapa", passo), el("div", "dev-titulo", tit), el("div", "dev-sub", sub), el("div", "dev-hr"));
+      miolo(c);
+      return c;
+    };
+
+    PASSOS_DEV.forEach((p, i) => {
+      const r = etapas[i];
+      const passo = el("div", "dev-passo");
+      passo.appendChild(el("div", "dev-circulo", String(i).padStart(2, "0")));
+      let sub;
+      if (!r.data) {
+        const bruto = dem.brutos ? dem.brutos[CHAVES_DATAS[i]] : "";
+        sub = bruto ? `Valor não reconhecido: "${bruto}"` : "Data não preenchida";
+      } else if (i === 0) sub = "Início da contagem";
+      else if (r.ant) sub = fmt(r.data);
+      else sub = "Sem data na etapa anterior";
+      const card = cartao(p.nome, p.desc, sub, (c) => {
+        if (i === 0) {
+          if (r.data) {
+            c.appendChild(el("div", "dev-valor", fmt(r.data)));
+            c.appendChild(el("div", "dev-valor-rot", "data de recebimento"));
+          } else {
+            c.appendChild(el("div", "dev-valor dev-sem", "—"));
+            c.appendChild(el("div", "dev-valor-rot dev-sem", "sem data"));
+          }
+        } else if (typeof r.valor === "number") {
+          c.appendChild(el("div", "dev-valor", plural(r.valor, "dia", "dias")));
+          c.appendChild(el("div", "dev-valor-rot", "tempo da etapa"));
+          const barra = el("div", "dev-barra");
+          const fill = document.createElement("i");
+          fill.style.width = (Math.max(r.valor, 0) / maxT * 100) + "%";
+          barra.appendChild(fill);
+          c.appendChild(barra);
+        } else {
+          c.appendChild(el("div", "dev-valor dev-sem", "—"));
+          c.appendChild(el("div", "dev-valor-rot dev-sem", "sem data"));
+        }
+      }, false);
+      passo.appendChild(card);
+      trilha.appendChild(passo);
+    });
+
+    const fimPasso = el("div", "dev-passo");
+    fimPasso.appendChild(el("div", "dev-circulo fim", "06"));
+    const cardT = cartao("Somatória", "Da primeira data preenchida até a última",
+      datas.length >= 2 ? `${fmt(primeira)} até ${fmt(ultima)}` : "Datas insuficientes", (c) => {
+        c.appendChild(el("div", "dev-valor", plural(total, "dia", "dias")));
+        c.appendChild(el("div", "dev-valor-rot", "tempo total"));
+        const barra = el("div", "dev-barra");
+        const fill = document.createElement("i");
+        fill.style.width = "100%";
+        barra.appendChild(fill);
+        c.appendChild(barra);
+      }, true);
+    fimPasso.appendChild(cardT);
+    trilha.appendChild(fimPasso);
+
+    const scroll = el("div", "dev-scroll");
+    scroll.appendChild(trilha);
+    corpo.appendChild(scroll);
+  }
+
+  /* ================= Menus de feriados ================= */
+  function montarMenuUF() {
+    $("uf-lista").replaceChildren(...UFS_ORDEM.map(uf => {
+      const lb = el("label", "ev-item");
+      const cb = document.createElement("input");
+      cb.type = "checkbox";
+      cb.value = uf;
+      cb.checked = CRM.ufs.includes(uf);
+      cb.addEventListener("change", aplicarUFs);
+      lb.append(cb, document.createTextNode(`${NOME_UF[uf]} (${uf})`));
+      return lb;
+    }));
+    atualizarBotaoUF();
+  }
+  function aplicarUFs() {
+    CRM.ufs = [...document.querySelectorAll("#uf-lista input")].filter(c => c.checked).map(c => c.value);
+    atualizarBotaoUF();
+    renderCRM();
+  }
+  function atualizarBotaoUF() {
+    const u = CRM.ufs;
+    $("uf-btn").textContent = "Feriados estaduais: " + (!u.length ? "nenhum" : u.length <= 3 ? u.slice().sort().join(", ") : u.length + " estados") + " ▾";
+  }
+  function montarMenuPaises() {
+    const paises = [["MX", "México"], ["AR", "Argentina"]];
+    $("s-pais-lista").replaceChildren(...paises.map(([sig, nome]) => {
+      const lb = el("label", "ev-item");
+      const cb = document.createElement("input");
+      cb.type = "checkbox";
+      cb.checked = SITE.paises.has(sig);
+      cb.addEventListener("change", () => { if (cb.checked) SITE.paises.add(sig); else SITE.paises.delete(sig); atualizarBotaoPaises(); renderSite(); });
+      lb.append(cb, document.createTextNode(`${nome} (${sig})`));
+      return lb;
+    }));
+    atualizarBotaoPaises();
+  }
+  function atualizarBotaoPaises() {
+    const nomes = [["MX", "México"], ["AR", "Argentina"]].filter(([s]) => SITE.paises.has(s)).map(([, n]) => n);
+    $("s-pais-btn").textContent = "Feriados México/Argentina: " + (nomes.length ? nomes.join(", ") : "nenhum") + " ▾";
+  }
+
+  function montarLegendaSite() {
+    const linha = (titulo, tipo) => {
+      const l = el("div", "legend");
+      l.appendChild(el("b", "", titulo + ":"));
+      itensDe(tipo, "Site").filter(i => i.ativo).forEach(i => {
+        const est = estiloItem(i);
+        const s = el("span", "chip-forte", i.nome);
+        if (est.bg) s.style.background = est.bg;
+        if (est.fg) s.style.color = est.fg;
+        l.appendChild(s);
+      });
+      return l;
+    };
+    $("s-legenda").replaceChildren(linha("Status", "Status"), linha("Prioridade", "Prioridade"));
+  }
+
+  /* ================= Abas e tema ================= */
+  function ativarAba(nome) {
+    document.querySelectorAll(".tab").forEach(t => {
+      const on = t.dataset.aba === nome;
+      t.classList.toggle("on", on);
+      t.setAttribute("aria-selected", String(on));
+    });
+    $("view-crm").hidden = nome !== "crm";
+    $("view-site").hidden = nome !== "site";
+    window.scrollTo(0, 0);
+  }
+
+  /* ================= Eventos ================= */
+  $("crm-grid").addEventListener("click", (ev) => {
+    const b = ev.target.closest("button[data-dia]");
+    if (!b) return;
+    selecionaDia(CRM, daChave(b.dataset.dia));
+    renderCRM();
+  });
+  $("crm-lista-mes").addEventListener("click", (ev) => {
+    const tr = ev.target.closest("tr[data-dia]");
+    if (!tr) return;
+    selecionaDia(CRM, daChave(tr.dataset.dia));
+    renderCRM();
+  });
+  $("crm-visao").addEventListener("click", (ev) => {
+    const b = ev.target.closest("button[data-visao]");
+    if (!b) return;
+    CRM.gVisao = b.dataset.visao;
+    renderCRM();
+  });
+  $("f-vert").addEventListener("change", (ev) => { CRM.vert = ev.target.value; renderCRM(); });
+  $("ev-todos").addEventListener("click", () => {
+    CRM.evOff.clear(); CRM.stOff.clear();
+    montarArvoreEventos(); renderCRM();
+  });
+  $("ev-limpar").addEventListener("click", () => {
+    CRM.evs.forEach(e => CRM.evOff.add(e.fk));
+    CRM.evs.forEach(e => { if (e.st) CRM.stOff.add(e.st.k); });
+    montarArvoreEventos(); renderCRM();
+  });
+  $("crm-prev").addEventListener("click", () => { vaiMes(CRM, -1); renderCRM(); });
+  $("crm-next").addEventListener("click", () => { vaiMes(CRM, 1); renderCRM(); });
+  $("crm-hoje").addEventListener("click", () => { const h = hojeD(); CRM.view = new Date(h.getFullYear(), h.getMonth(), 1); CRM.sel = h; renderCRM(); });
+
+  $("uf-todos").addEventListener("click", () => { document.querySelectorAll("#uf-lista input").forEach(c => { c.checked = true; }); aplicarUFs(); });
+  $("uf-limpar").addEventListener("click", () => { document.querySelectorAll("#uf-lista input").forEach(c => { c.checked = false; }); aplicarUFs(); });
+  $("st-mes-todos").addEventListener("click", () => { STATUS_MES.forEach(s => CRM.stMes.add(s.k)); atualizarBotaoStatusMes(); renderCRM(); });
+  $("st-mes-limpar").addEventListener("click", () => { CRM.stMes.clear(); atualizarBotaoStatusMes(); renderCRM(); });
+
+  $("s-grid").addEventListener("click", (ev) => {
+    const b = ev.target.closest("button[data-dia]");
+    if (!b) return;
+    selecionaDia(SITE, daChave(b.dataset.dia));
+    renderSite();
+  });
+  $("dev-sel").addEventListener("change", () => renderSite());
+  $("s-prev").addEventListener("click", () => { vaiMes(SITE, -1); renderSite(); });
+  $("s-next").addEventListener("click", () => { vaiMes(SITE, 1); renderSite(); });
+  $("s-hoje").addEventListener("click", () => { const h = hojeD(); SITE.view = new Date(h.getFullYear(), h.getMonth(), 1); SITE.sel = h; renderSite(); });
+
+  $("btn-atualizar").addEventListener("click", carregar);
+  $("btn-sair").addEventListener("click", async () => {
+    await sb.auth.signOut();
+    window.location.replace(LOGIN_PATH);
+  });
+
+  document.querySelectorAll(".tab").forEach(t => t.addEventListener("click", () => ativarAba(t.dataset.aba)));
+
+  const TEMA_CHAVE = "martech-tema";
+  const btnTema = $("btn-tema");
+  function aplicarTema(t) {
+    document.documentElement.dataset.theme = t;
+    btnTema.textContent = t === "light" ? "☀️ Claro" : "🌙 Escuro";
+    btnTema.setAttribute("aria-pressed", String(t === "light"));
+  }
+  btnTema.addEventListener("click", () => {
+    const novo = document.documentElement.dataset.theme === "light" ? "dark" : "light";
+    try { localStorage.setItem(TEMA_CHAVE, novo); } catch (e) { /* armazenamento bloqueado */ }
+    aplicarTema(novo);
+  });
+  let temaSalvo = null;
+  try { temaSalvo = localStorage.getItem(TEMA_CHAVE); } catch (e) { temaSalvo = null; }
+  aplicarTema(temaSalvo === "light" ? "light" : "dark");
+
+  /* ================= Início ================= */
+  ITENS = CONF_PADRAO.map(r => normItem({ area: r[0], tipo: r[1], nome: r[2], cor: r[3], termos: r[4], ordem: r[5], ativo: r[6] }));
+  aplicarFonte();
+  montarMenuUF();
+  montarMenuPaises();
+  montarStatusMes();
+  ligarMenu($("uf-wrap"));
+  ligarMenu($("ev-wrap"));
+  ligarMenu($("st-mes-wrap"));
+  ligarMenu($("s-pais-wrap"));
+  montarFiltro(F_CRM.canal, $("filtros-disp"));
+  montarFiltro(F_CRM.status, $("filtros-disp"));
+  montarFiltro(F_CRM.campanha, $("filtros-disp"));
+  montarFiltro(F_SITE.site, $("filtros-site"));
+  montarFiltro(F_SITE.cat, $("filtros-site"));
+  montarFiltro(F_SITE.status, $("filtros-site"));
+  montarFiltro(F_SITE.prio, $("filtros-site"));
+  ativarAba("crm");
+  montarArvoreEventos();
+  montarChecksGrafico();
+  montarLegendaSite();
+  renderTudo();
+  iniciar();
 })();
 </script>
+
 </body>
 </html>
