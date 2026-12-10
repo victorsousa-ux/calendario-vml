@@ -1027,12 +1027,36 @@ tr.cancelada td.riscar{text-decoration:line-through}
   }
 
   async function iniciar() {
-    const { data: { session } } = await sb.auth.getSession();
-    if (!session) { window.location.replace(LOGIN_PATH); return; }
-    const { data: isEditor, error } = await sb.rpc("usuario_e_editor");
-    if (!error && isEditor === true) $("btn-editar").hidden = false;
-    await carregar();
+  const {
+    data: { session },
+    error: sessionError
+  } = await sb.auth.getSession();
+
+  if (sessionError || !session) {
+    window.location.replace(LOGIN_PATH);
+    return;
   }
+
+  const areas = ["crm", "eventos", "site_demandas"];
+  let podeEditar = false;
+
+  for (const area of areas) {
+    const { data, error } = await sb.rpc("tem_acesso", {
+      area,
+      exigir_editor: true
+    });
+
+    if (error) {
+      console.error(`Erro ao verificar acesso de edição (${area}):`, error);
+      continue;
+    }
+
+    if (data === true) podeEditar = true;
+  }
+
+  $("btn-editar").hidden = !podeEditar;
+  await carregar();
+}
 
   /* ================= Helpers do calendário ================= */
   const MES_EXIBIDO = (v) => `${MESES[v.getMonth()]} de ${v.getFullYear()}`;
