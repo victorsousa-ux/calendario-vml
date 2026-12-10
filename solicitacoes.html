@@ -1,0 +1,291 @@
+<html data-type="html" data-identifier="340386ba-807c-4838-b49c-cf0f6f7b3886" data-title="Administração de solicitações — Calendário Martech" data-version="1" width="1200" height="900" lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>Administração de solicitações | Calendário Martech</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--bg:#0a0a0c;--card:#15151a;--item:#101014;--line:#2a2a31;--line2:#3a3a43;--text:#fff;--muted:#c4c4cc;--accent:#ff8a1f;--accentText:#111;--input:#0c0c0e;--error:#ff9a9a;--success:#86efac}
+html[data-theme="light"]{color-scheme:light;--bg:#eef0f3;--card:#fff;--item:#f7f8fa;--line:#d9dce3;--line2:#c7ccd6;--text:#15151a;--muted:#5a5a66;--accent:#c2570a;--accentText:#fff;--input:#fff;--error:#b00020;--success:#157a38}
+body{margin:0;padding:24px;background:var(--bg);color:var(--text);font-family:"Segoe UI",Arial,sans-serif}
+main{max-width:1000px;margin:auto}
+header,.toolbar,.request-head,.actions{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{margin-bottom:20px}
+h1,h2{color:var(--accent)}
+h1{font-size:25px;margin:0 0 6px}
+h2{font-size:18px;margin:0}
+p{color:var(--muted);line-height:1.5}
+header p{margin:0}
+button,a.button{display:inline-block;border:0;border-radius:6px;padding:9px 14px;background:var(--accent);color:var(--accentText);font:700 14px "Segoe UI",Arial,sans-serif;text-decoration:none;cursor:pointer}
+button:hover,a.button:hover{filter:brightness(1.08)}
+button:disabled{opacity:.6;cursor:wait}
+.secondary{background:#33333b;color:#fff}
+.danger{background:#b4232c;color:#fff}
+.theme{background:transparent;color:var(--text);border:1px solid var(--line2)}
+.status{min-height:22px;margin:12px 0;color:var(--muted)}
+.status.error{color:var(--error)}
+.status.success{color:var(--success)}
+.list{display:grid;gap:14px}
+.request{padding:18px;background:var(--card);border:1px solid var(--line);border-radius:10px}
+.request-head{align-items:flex-start}
+.request h2{margin:0 0 4px}
+.request p{margin:6px 0;overflow-wrap:anywhere}
+.meta{font-size:13px}
+.note{font-size:13px}
+.areas{display:flex;gap:16px;flex-wrap:wrap;margin:14px 0}
+.areas label{display:flex;align-items:center;gap:7px;color:var(--text);font-size:14px}
+input[type="checkbox"]{accent-color:var(--accent);width:17px;height:17px}
+.actions{justify-content:flex-start}
+.empty{padding:18px;border:1px dashed var(--line2);border-radius:8px;color:var(--muted)}
+[hidden]{display:none!important}
+@media(max-width:600px){body{padding:14px}.request{padding:14px}.actions button{flex:1}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div>
+    <h1 id="page-title">Solicitações de acesso</h1>
+    <p id="page-description">Analise pedidos de viewer e escolha as áreas liberadas.</p>
+  </div>
+  <div class="actions">
+    <button id="refresh-button" class="secondary" type="button">Atualizar</button>
+    <button id="theme-button" class="theme" type="button" aria-pressed="false">☀️ Claro</button>
+    <button id="signout-button" class="secondary" type="button">Sair</button>
+  </div>
+</header>
+
+<p id="page-status" class="status" role="status" aria-live="polite">Verificando acesso…</p>
+<section id="admin-content" hidden aria-label="Pedidos pendentes">
+  <div id="requests-list" class="list"></div>
+</section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(() => {
+  "use strict";
+
+  const SUPABASE_URL = "https://iwkgjtbhazwhtsagdwnr.supabase.co";
+  const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_tuW0m6RCz6p4NJfyhr_kGw_iBzG8hpE";
+  const ADMIN_UID = "80f8b3c1-a295-4b1e-8ecb-0a48ddebca66";
+  const LOGIN_URL = "./";
+  const FUNCTION_NAME = "gerenciar-solicitacoes";
+  const THEME_KEY = "martech-tema";
+
+  const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+  const pageStatus = document.getElementById("page-status");
+  const content = document.getElementById("admin-content");
+  const list = document.getElementById("requests-list");
+  const themeButton = document.getElementById("theme-button");
+
+  function setStatus(text, kind = "") {
+    pageStatus.textContent = text;
+    pageStatus.className = "status" + (kind ? " " + kind : "");
+  }
+
+  function setTheme(theme) {
+    document.documentElement.dataset.theme = theme;
+    themeButton.textContent = theme === "light" ? "🌙 Escuro" : "☀️ Claro";
+    themeButton.setAttribute("aria-pressed", String(theme === "light"));
+    try { localStorage.setItem(THEME_KEY, theme); } catch (_) {}
+  }
+
+  let savedTheme = "dark";
+  try { savedTheme = localStorage.getItem(THEME_KEY) === "light" ? "light" : "dark"; } catch (_) {}
+  setTheme(savedTheme);
+
+  themeButton.addEventListener("click", () => {
+    setTheme(document.documentElement.dataset.theme === "light" ? "dark" : "light");
+  });
+
+  function formatDate(value) {
+    if (!value) return "—";
+    const date = new Date(value);
+    return Number.isNaN(date.getTime()) ? String(value) : date.toLocaleString("pt-BR");
+  }
+
+  function textElement(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    node.textContent = text ?? "";
+    return node;
+  }
+
+  async function handleRequest(requestId, action, areas, button) {
+    button.disabled = true;
+    setStatus(action === "approve" ? "Aprovando solicitação…" : "Recusando solicitação…");
+
+    try {
+      const body = { action, requestId };
+      if (action === "approve") Object.assign(body, areas);
+
+      const { data, error } = await db.functions.invoke(FUNCTION_NAME, { body });
+
+      if (error) {
+        let detail = error.message || "Erro ao chamar a função.";
+        try {
+          const response = error.context;
+          if (response && typeof response.json === "function") {
+            const payload = await response.json();
+            if (payload?.error) detail = payload.error;
+          }
+        } catch (_) {}
+        throw new Error(detail);
+      }
+
+      if (data?.error) throw new Error(data.error);
+
+      setStatus(
+        action === "approve"
+          ? (data?.invitationSent
+              ? "Pedido aprovado. O convite foi enviado; atualizando a lista…"
+              : "Pedido aprovado. A conta já existia; permissões atualizadas. Atualizando a lista…")
+          : "Pedido recusado. Atualizando a lista…",
+        "success"
+      );
+      await loadPending();
+    } catch (error) {
+      console.error("Falha ao processar solicitação:", error);
+      setStatus(error.message || "Não foi possível processar a solicitação.", "error");
+      button.disabled = false;
+    }
+  }
+
+  function renderRequest(request) {
+    const card = document.createElement("article");
+    card.className = "request";
+
+    const head = document.createElement("div");
+    head.className = "request-head";
+
+    const identity = document.createElement("div");
+    identity.append(
+      textElement("h2", "", request.nome || "Solicitante"),
+      textElement("p", "meta", request.email || "Sem e-mail"),
+      textElement("p", "meta", "Enviado: " + formatDate(request.solicitado_em))
+    );
+    head.appendChild(identity);
+    card.appendChild(head);
+
+    const reason = document.createElement("p");
+    reason.appendChild(textElement("strong", "", "Justificativa: "));
+    reason.appendChild(document.createTextNode(request.mensagem || "Não informada"));
+    card.appendChild(reason);
+
+    const areaGroup = document.createElement("div");
+    areaGroup.className = "areas";
+
+    const areaInputs = {};
+    [
+      ["crm", "CRM"],
+      ["eventos", "Eventos"],
+      ["site_demandas", "Site"]
+    ].forEach(([key, labelText]) => {
+      const label = document.createElement("label");
+      const checkbox = document.createElement("input");
+      checkbox.type = "checkbox";
+      checkbox.checked = true;
+      checkbox.setAttribute("aria-label", "Liberar " + labelText);
+      label.append(checkbox, document.createTextNode(labelText));
+      areaGroup.appendChild(label);
+      areaInputs[key] = checkbox;
+    });
+
+    card.appendChild(textElement("p", "note", "Marque as áreas que o viewer poderá consultar:"));
+    card.appendChild(areaGroup);
+
+    const actions = document.createElement("div");
+    actions.className = "actions";
+
+    const approveButton = document.createElement("button");
+    approveButton.type = "button";
+    approveButton.textContent = "Aprovar e enviar convite";
+    approveButton.addEventListener("click", () => {
+      const areas = {
+        crm: areaInputs.crm.checked,
+        eventos: areaInputs.eventos.checked,
+        site_demandas: areaInputs.site_demandas.checked
+      };
+      if (!areas.crm && !areas.eventos && !areas.site_demandas) {
+        setStatus("Selecione pelo menos uma área para aprovar.", "error");
+        return;
+      }
+      handleRequest(request.id, "approve", areas, approveButton);
+    });
+
+    const rejectButton = document.createElement("button");
+    rejectButton.type = "button";
+    rejectButton.className = "danger";
+    rejectButton.textContent = "Recusar";
+    rejectButton.addEventListener("click", () => {
+      if (!window.confirm("Recusar o pedido de " + (request.email || "este usuário") + "?")) return;
+      handleRequest(request.id, "reject", {}, rejectButton);
+    });
+
+    actions.append(approveButton, rejectButton);
+    card.appendChild(actions);
+    return card;
+  }
+
+  async function loadPending() {
+    list.replaceChildren();
+    setStatus("Carregando solicitações pendentes…");
+
+    const { data, error } = await db
+      .from("solicitacoes_acesso")
+      .select("id, nome, email, mensagem, solicitado_em, status")
+      .eq("status", "pendente")
+      .order("solicitado_em", { ascending: true });
+
+    if (error) {
+      console.error("Falha ao carregar pedidos:", error);
+      setStatus("Não foi possível carregar os pedidos. Verifique as políticas RLS.", "error");
+      return;
+    }
+
+    if (!data?.length) {
+      list.appendChild(textElement("p", "empty", "Não há solicitações pendentes."));
+      setStatus("Lista atualizada.");
+      return;
+    }
+
+    const fragment = document.createDocumentFragment();
+    data.forEach(request => fragment.appendChild(renderRequest(request)));
+    list.appendChild(fragment);
+    setStatus(data.length + " solicitação(ões) pendente(s).");
+  }
+
+  async function start() {
+    const { data: { session }, error: sessionError } = await db.auth.getSession();
+
+    if (sessionError || !session) {
+      window.location.replace(LOGIN_URL);
+      return;
+    }
+
+    const { data: { user }, error: userError } = await db.auth.getUser();
+    if (userError || user?.id !== ADMIN_UID) {
+      setStatus("Acesso restrito ao administrador.", "error");
+      return;
+    }
+
+    content.hidden = false;
+    await loadPending();
+  }
+
+  document.getElementById("refresh-button").addEventListener("click", loadPending);
+  document.getElementById("signout-button").addEventListener("click", async () => {
+    await db.auth.signOut();
+    window.location.replace(LOGIN_URL);
+  });
+
+  start().catch(error => {
+    console.error("Falha ao iniciar painel:", error);
+    setStatus("Não foi possível iniciar o painel.", "error");
+  });
+})();
+</script>
+</body>
+</html>
