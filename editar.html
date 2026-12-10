@@ -1,4 +1,4 @@
-<html data-type="html" data-identifier="f86aabe8-72ef-45f9-9fd5-a93e5acdb238" data-title="Edição — Calendário Martech" data-version="3" width="1200" height="900" lang="pt-BR">
+<html data-type="html" data-identifier="f86aabe8-72ef-45f9-9fd5-a93e5acdb238" data-title="Edição — Calendário Martech" data-version="4" width="1200" height="900" lang="pt-BR">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -59,8 +59,9 @@
       flex-wrap:wrap;
     }
 
-    h1,h2{color:var(--accent);margin:0 0 12px}
+    h1,h2,h3{color:var(--accent);margin:0 0 12px}
     h1{font-size:24px}
+    h2{font-size:18px}
     p{color:var(--muted-color);line-height:1.5}
 
     section{
@@ -87,10 +88,11 @@
       font-weight:700;
       cursor:pointer;
       font-family:inherit;
+      transition:background 0.2s, filter 0.2s;
     }
 
     button:hover{filter:brightness(1.08)}
-    button:disabled{opacity:.6;cursor:wait}
+    button:disabled{opacity:.5;cursor:not-allowed}
 
     nav button{
       background:var(--button-secondary);
@@ -112,6 +114,13 @@
       color:#fff;
     }
 
+    .btn-sm{
+      padding:6px 10px;
+      font-size:12px;
+      border-radius:4px;
+      white-space:nowrap;
+    }
+
     .status{
       min-height:24px;
       margin:10px 0;
@@ -125,6 +134,34 @@
       display:grid;
       grid-template-columns:repeat(2,minmax(0,1fr));
       gap:14px;
+    }
+
+    /* Barra de Filtros */
+    .filters-grid{
+      display:grid;
+      grid-template-columns:repeat(auto-fit,minmax(180px,1fr)) auto;
+      gap:12px;
+      align-items:end;
+      background:var(--card-bg);
+      padding:14px;
+      border:1px solid var(--border-color);
+      border-radius:8px;
+      margin-top:12px;
+      margin-bottom:14px;
+    }
+
+    .filter-item label{
+      display:block;
+      font-size:12px;
+      font-weight:600;
+      color:var(--muted-color);
+      margin-bottom:4px;
+    }
+
+    .filter-item input, .filter-item select{
+      margin-top:0;
+      padding:8px 10px;
+      font-size:13px;
     }
 
     label{
@@ -180,6 +217,7 @@
     .record-summary{
       display:flex;
       align-items:center;
+      justify-content:space-between;
       gap:12px;
       cursor:pointer;
       list-style:none;
@@ -188,7 +226,15 @@
 
     .record-summary::-webkit-details-marker{display:none}
 
-    .record-summary::before{
+    .summary-left{
+      display:flex;
+      align-items:center;
+      gap:12px;
+      min-width:0;
+      flex:1;
+    }
+
+    .summary-left::before{
       content:"";
       width:0;
       height:0;
@@ -199,7 +245,7 @@
       transition:transform .15s ease;
     }
 
-    .record-card[open] .record-summary::before{
+    .record-card[open] .summary-left::before{
       transform:rotate(90deg);
     }
 
@@ -223,6 +269,15 @@
       overflow-wrap:anywhere;
     }
 
+    /* Ações no canto direito quando minimizado */
+    .summary-actions{
+      display:flex;
+      align-items:center;
+      gap:8px;
+      flex-shrink:0;
+      margin-left:auto;
+    }
+
     .record-details{
       margin-top:12px;
       padding-top:10px;
@@ -242,9 +297,47 @@
       margin-top:12px;
     }
 
-    @media(max-width:650px){
+    /* Paginação */
+    .pagination-bar{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:12px;
+      flex-wrap:wrap;
+      margin-top:16px;
+      padding-top:14px;
+      border-top:1px solid var(--border-color);
+    }
+
+    .pagination-controls{
+      display:flex;
+      align-items:center;
+      gap:6px;
+      flex-wrap:wrap;
+    }
+
+    .pagination-controls button{
+      padding:6px 12px;
+      font-size:13px;
+    }
+
+    .pagination-controls button.active{
+      background:var(--accent);
+      color:#111;
+    }
+
+    .pagination-info{
+      font-size:13px;
+      color:var(--muted-color);
+      margin:0;
+    }
+
+    @media(max-width:768px){
       body{padding:14px}
       .form-grid{grid-template-columns:1fr}
+      .filters-grid{grid-template-columns:1fr}
+      .record-summary{flex-direction:column;align-items:flex-start}
+      .summary-actions{width:100%;justify-content:flex-end;margin-top:8px}
       section{padding:14px}
       .summary-line{font-size:12px}
     }
@@ -300,8 +393,51 @@
         <h2 id="records-title">Registros</h2>
         <button id="refresh" class="secondary" type="button">Atualizar lista</button>
       </div>
+
+      <!-- Barra de Filtros -->
+      <div id="filters-container" class="filters-grid">
+        <div class="filter-item">
+          <label for="filter-vertical">Vertical</label>
+          <select id="filter-vertical">
+            <option value="">Todas</option>
+          </select>
+        </div>
+
+        <div class="filter-item">
+          <label for="filter-canal">Canal</label>
+          <select id="filter-canal">
+            <option value="">Todos</option>
+          </select>
+        </div>
+
+        <div class="filter-item">
+          <label for="filter-status">Status</label>
+          <select id="filter-status">
+            <option value="">Todos</option>
+          </select>
+        </div>
+
+        <div class="filter-item">
+          <label for="filter-data">Data</label>
+          <input type="date" id="filter-data">
+        </div>
+
+        <div class="filter-item">
+          <button id="clear-filters" class="secondary btn-sm" type="button" style="margin-top:20px;height:38px;">
+            Limpar filtros
+          </button>
+        </div>
+      </div>
+
       <div id="records-message" class="status" role="status" aria-live="polite"></div>
+      
       <div id="records" class="records"></div>
+
+      <!-- Paginação -->
+      <div id="pagination" class="pagination-bar" hidden>
+        <p id="pagination-info" class="pagination-info">Exibindo registros</p>
+        <div id="pagination-controls" class="pagination-controls"></div>
+      </div>
     </section>
   </div>
 </main>
@@ -314,6 +450,7 @@
   const SUPABASE_URL = "https://iwkgjtbhazwhtsagdwnr.supabase.co";
   const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_tuW0m6RCz6p4NJfyhr_kGw_iBzG8hpE";
   const LOGIN_PATH = "./";
+  const PAGE_SIZE = 50;
 
   const supabase = window.supabase.createClient(
     SUPABASE_URL,
@@ -327,6 +464,16 @@
   const formMessage = document.getElementById("form-message");
   const recordsMessage = document.getElementById("records-message");
   const recordsContainer = document.getElementById("records");
+
+  const filterVertical = document.getElementById("filter-vertical");
+  const filterCanal = document.getElementById("filter-canal");
+  const filterStatus = document.getElementById("filter-status");
+  const filterData = document.getElementById("filter-data");
+  const clearFiltersBtn = document.getElementById("clear-filters");
+
+  const paginationContainer = document.getElementById("pagination");
+  const paginationControls = document.getElementById("pagination-controls");
+  const paginationInfo = document.getElementById("pagination-info");
 
   const schemas = {
     crm_disparos: {
@@ -350,7 +497,11 @@
         ["jornada_ativa", "Jornada ativa?", "select", ["Sim", "Não"]],
         ["segmentacao", "Segmentação", "textarea"]
       ],
-      heading: ["apelido", "nome_da_jornada", "jornada"]
+      heading: ["apelido", "nome_da_jornada", "jornada"],
+      dateField: "data_disparo",
+      statusField: "status",
+      verticalField: "vertical",
+      canalField: "canal"
     },
 
     crm_eventos: {
@@ -374,7 +525,11 @@
         ]],
         ["experiencias", "Experiências", "textarea"]
       ],
-      heading: ["evento"]
+      heading: ["evento"],
+      dateField: "data_inicio",
+      statusField: "status_do_evento",
+      verticalField: "vertical",
+      canalField: null
     },
 
     site_demandas: {
@@ -428,12 +583,18 @@
         ["obs", "Observações", "textarea"],
         ["solicitante", "Solicitante", "text"]
       ],
-      heading: ["demanda", "site"]
+      heading: ["demanda", "site"],
+      dateField: "data_publicacao",
+      statusField: "status",
+      verticalField: null,
+      canalField: null
     }
   };
 
   let currentTable = "crm_disparos";
   let editingId = null;
+  let allRecords = [];
+  let currentPage = 1;
 
   function setStatus(element, text, kind = "") {
     element.textContent = text;
@@ -585,41 +746,181 @@
     return line;
   }
 
-  async function loadRecords() {
+  /* Popula as opções dos filtros dinamicamente com base no schema da tabela atual */
+  function populateFilters() {
+    const schema = schemas[currentTable];
+
+    function populateSelect(selectEl, fieldName, defaultLabel) {
+      selectEl.replaceChildren();
+      const defaultOpt = document.createElement("option");
+      defaultOpt.value = "";
+      defaultOpt.textContent = defaultLabel;
+      selectEl.appendChild(defaultOpt);
+
+      if (!fieldName) {
+        selectEl.disabled = true;
+        return;
+      }
+
+      selectEl.disabled = false;
+      const field = schema.fields.find(f => f[0] === fieldName);
+      if (field && field[2] === "select" && Array.isArray(field[3])) {
+        field[3].forEach(opt => {
+          const option = document.createElement("option");
+          option.value = opt;
+          option.textContent = opt;
+          selectEl.appendChild(option);
+        });
+      }
+    }
+
+    populateSelect(filterVertical, schema.verticalField, "Todas as Verticais");
+    populateSelect(filterCanal, schema.canalField, "Todos os Canais");
+    populateSelect(filterStatus, schema.statusField, "Todos os Status");
+    filterData.value = "";
+  }
+
+  /* Aplica os filtros aos registros */
+  function getFilteredRecords() {
+    const schema = schemas[currentTable];
+    const selVertical = filterVertical.value;
+    const selCanal = filterCanal.value;
+    const selStatus = filterStatus.value;
+    const selData = filterData.value;
+
+    return allRecords.filter(row => {
+      if (selVertical && schema.verticalField) {
+        if (String(row[schema.verticalField] || "").toLowerCase() !== selVertical.toLowerCase()) {
+          return false;
+        }
+      }
+
+      if (selCanal && schema.canalField) {
+        if (String(row[schema.canalField] || "").toLowerCase() !== selCanal.toLowerCase()) {
+          return false;
+        }
+      }
+
+      if (selStatus && schema.statusField) {
+        if (String(row[schema.statusField] || "").toLowerCase() !== selStatus.toLowerCase()) {
+          return false;
+        }
+      }
+
+      if (selData) {
+        let rowDate = "";
+        if (schema.dateField && row[schema.dateField]) {
+          rowDate = String(row[schema.dateField]).slice(0, 10);
+        } else if (row.data_disparo) {
+          rowDate = String(row.data_disparo).slice(0, 10);
+        } else if (row.data_inicio) {
+          rowDate = String(row.data_inicio).slice(0, 10);
+        } else if (row.data_publicacao) {
+          rowDate = String(row.data_publicacao).slice(0, 10);
+        }
+
+        if (rowDate !== selData) {
+          return false;
+        }
+      }
+
+      return true;
+    });
+  }
+
+  /* Gerador de botão de Editar */
+  function createEditButton(row, isMini = false) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "secondary" + (isMini ? " btn-sm" : "");
+    btn.textContent = "Editar";
+
+    btn.addEventListener("click", event => {
+      event.preventDefault();
+      event.stopPropagation();
+
+      editingId = row.id;
+      renderForm();
+      fillForm(row);
+      setStatus(formMessage, "Editando registro #" + row.id);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    return btn;
+  }
+
+  /* Gerador de botão de Excluir */
+  function createDeleteButton(row, isMini = false) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "danger" + (isMini ? " btn-sm" : "");
+    btn.textContent = "Excluir";
+
+    btn.addEventListener("click", async event => {
+      event.preventDefault();
+      event.stopPropagation();
+
+      if (!window.confirm("Excluir este registro? Esta ação não pode ser desfeita.")) {
+        return;
+      }
+
+      btn.disabled = true;
+
+      const { error: deleteError } = await supabase
+        .from(currentTable)
+        .delete()
+        .eq("id", row.id);
+
+      if (deleteError) {
+        setStatus(
+          recordsMessage,
+          "Não foi possível excluir: " + deleteError.message,
+          "error"
+        );
+        btn.disabled = false;
+        return;
+      }
+
+      if (editingId === row.id) clearForm();
+      await loadRecords();
+    });
+
+    return btn;
+  }
+
+  /* Renderiza os cards e a paginação */
+  function renderRecordList() {
     recordsContainer.replaceChildren();
-    setStatus(recordsMessage, "Carregando registros…");
+    const filtered = getFilteredRecords();
+    const totalCount = filtered.length;
 
-    const { data, error } = await supabase
-      .from(currentTable)
-      .select("*")
-      .order("id", { ascending: false })
-      .limit(100);
-
-    if (error) {
-      setStatus(
-        recordsMessage,
-        "Erro ao carregar registros: " + error.message,
-        "error"
-      );
+    if (totalCount === 0) {
+      setStatus(recordsMessage, "Nenhum registro encontrado com os filtros selecionados.");
+      paginationContainer.hidden = true;
       return;
     }
 
-    if (!data || data.length === 0) {
-      setStatus(recordsMessage, "Ainda não há registros nesta base.");
-      return;
-    }
+    const totalPages = Math.ceil(totalCount / PAGE_SIZE) || 1;
+    if (currentPage > totalPages) currentPage = totalPages;
+    if (currentPage < 1) currentPage = 1;
+
+    const startIdx = (currentPage - 1) * PAGE_SIZE;
+    const pageRecords = filtered.slice(startIdx, startIdx + PAGE_SIZE);
 
     const schema = schemas[currentTable];
     const fragment = document.createDocumentFragment();
 
-    data.forEach(row => {
+    pageRecords.forEach(row => {
       const details = document.createElement("details");
       details.className = "record-card";
 
       const summary = document.createElement("summary");
       summary.className = "record-summary";
 
-      const summaryContent = document.createElement("span");
+      const summaryLeft = document.createElement("div");
+      summaryLeft.className = "summary-left";
+
+      const summaryContent = document.createElement("div");
       summaryContent.className = "summary-content";
 
       const headingKey = schema.heading.find(key => row[key]);
@@ -658,15 +959,28 @@
         );
       }
 
-      summary.appendChild(summaryContent);
+      summaryLeft.appendChild(summaryContent);
+      summary.appendChild(summaryLeft);
+
+      /* Botões rápidos no canto direito quando minimizado */
+      const summaryActions = document.createElement("div");
+      summaryActions.className = "summary-actions";
+      summaryActions.append(
+        createEditButton(row, true),
+        createDeleteButton(row, true)
+      );
+
+      summary.appendChild(summaryActions);
       details.appendChild(summary);
 
+      /* Conteúdo detalhado ao expandir */
       const detailBody = document.createElement("div");
       detailBody.className = "record-details";
 
       schema.fields.forEach(field => {
         const { name, labelText } = getFieldProperties(field);
         const p = document.createElement("p");
+        p.id = `row-${row.id}-field-${name}`;
         const strong = document.createElement("strong");
 
         strong.textContent = labelText + ": ";
@@ -679,53 +993,12 @@
 
       const actions = document.createElement("div");
       actions.className = "record-actions";
-
-      const editButton = document.createElement("button");
-      editButton.type = "button";
-      editButton.className = "secondary";
-      editButton.textContent = "Editar";
-
-      editButton.addEventListener("click", () => {
-        editingId = row.id;
-        renderForm();
-        fillForm(row);
-        setStatus(formMessage, "Editando registro #" + row.id);
-        window.scrollTo({ top: 0, behavior: "smooth" });
-      });
-
-      const deleteButton = document.createElement("button");
-      deleteButton.type = "button";
-      deleteButton.className = "danger";
-      deleteButton.textContent = "Excluir";
-
-      deleteButton.addEventListener("click", async () => {
-        if (!window.confirm("Excluir este registro? Esta ação não pode ser desfeita.")) {
-          return;
-        }
-
-        deleteButton.disabled = true;
-
-        const { error: deleteError } = await supabase
-          .from(currentTable)
-          .delete()
-          .eq("id", row.id);
-
-        if (deleteError) {
-          setStatus(
-            recordsMessage,
-            "Não foi possível excluir: " + deleteError.message,
-            "error"
-          );
-          deleteButton.disabled = false;
-          return;
-        }
-
-        if (editingId === row.id) clearForm();
-        await loadRecords();
-      });
-
-      actions.append(editButton, deleteButton);
+      actions.append(
+        createEditButton(row),
+        createDeleteButton(row)
+      );
       detailBody.appendChild(actions);
+
       details.appendChild(detailBody);
       fragment.appendChild(details);
     });
@@ -733,8 +1006,102 @@
     recordsContainer.replaceChildren(fragment);
     setStatus(
       recordsMessage,
-      `${data.length} registro(s) carregado(s). Exibindo até 100.`
+      `${totalCount} registro(s) encontrado(s).`
     );
+
+    /* Renderiza controles de paginação se houver mais de 50 itens */
+    renderPagination(totalCount, totalPages);
+  }
+
+  function renderPagination(totalCount, totalPages) {
+    if (totalCount <= PAGE_SIZE) {
+      paginationContainer.hidden = true;
+      return;
+    }
+
+    paginationContainer.hidden = false;
+    const fromItem = (currentPage - 1) * PAGE_SIZE + 1;
+    const toItem = Math.min(currentPage * PAGE_SIZE, totalCount);
+    paginationInfo.textContent = `Exibindo ${fromItem}–${toItem} de ${totalCount} registros (Página ${currentPage} de ${totalPages})`;
+
+    paginationControls.replaceChildren();
+
+    // Botão Anterior
+    const prevBtn = document.createElement("button");
+    prevBtn.type = "button";
+    prevBtn.className = "secondary";
+    prevBtn.textContent = "« Anterior";
+    prevBtn.disabled = currentPage === 1;
+    prevBtn.addEventListener("click", () => {
+      if (currentPage > 1) {
+        currentPage--;
+        renderRecordList();
+        recordsContainer.scrollIntoView({ behavior: "smooth" });
+      }
+    });
+    paginationControls.appendChild(prevBtn);
+
+    // Botões de Páginas
+    const maxButtons = 5;
+    let startPage = Math.max(1, currentPage - 2);
+    let endPage = Math.min(totalPages, startPage + maxButtons - 1);
+
+    if (endPage - startPage + 1 < maxButtons) {
+      startPage = Math.max(1, endPage - maxButtons + 1);
+    }
+
+    for (let p = startPage; p <= endPage; p++) {
+      const pageBtn = document.createElement("button");
+      pageBtn.type = "button";
+      pageBtn.className = p === currentPage ? "active" : "secondary";
+      pageBtn.textContent = String(p);
+
+      pageBtn.addEventListener("click", () => {
+        currentPage = p;
+        renderRecordList();
+        recordsContainer.scrollIntoView({ behavior: "smooth" });
+      });
+
+      paginationControls.appendChild(pageBtn);
+    }
+
+    // Botão Próxima
+    const nextBtn = document.createElement("button");
+    nextBtn.type = "button";
+    nextBtn.className = "secondary";
+    nextBtn.textContent = "Próxima »";
+    nextBtn.disabled = currentPage === totalPages;
+    nextBtn.addEventListener("click", () => {
+      if (currentPage < totalPages) {
+        currentPage++;
+        renderRecordList();
+        recordsContainer.scrollIntoView({ behavior: "smooth" });
+      }
+    });
+    paginationControls.appendChild(nextBtn);
+  }
+
+  async function loadRecords() {
+    recordsContainer.replaceChildren();
+    setStatus(recordsMessage, "Carregando registros…");
+
+    const { data, error } = await supabase
+      .from(currentTable)
+      .select("*")
+      .order("id", { ascending: false });
+
+    if (error) {
+      setStatus(
+        recordsMessage,
+        "Erro ao carregar registros: " + error.message,
+        "error"
+      );
+      return;
+    }
+
+    allRecords = data || [];
+    currentPage = 1;
+    renderRecordList();
   }
 
   async function start() {
@@ -799,8 +1166,26 @@
     app.hidden = false;
 
     renderForm();
+    populateFilters();
     await loadRecords();
   }
+
+  // Event Listeners dos Filtros
+  [filterVertical, filterCanal, filterStatus, filterData].forEach(element => {
+    element.addEventListener("input", () => {
+      currentPage = 1;
+      renderRecordList();
+    });
+  });
+
+  clearFiltersBtn.addEventListener("click", () => {
+    filterVertical.value = "";
+    filterCanal.value = "";
+    filterStatus.value = "";
+    filterData.value = "";
+    currentPage = 1;
+    renderRecordList();
+  });
 
   document.querySelectorAll("nav button[data-table]").forEach(button => {
     button.addEventListener("click", async () => {
@@ -817,6 +1202,7 @@
 
       setStatus(formMessage, "");
       renderForm();
+      populateFilters();
       await loadRecords();
     });
   });
