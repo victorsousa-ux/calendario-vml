@@ -1,4 +1,4 @@
-<html data-type="html" data-identifier="e9f075cb-4b65-48eb-96e6-55cb14b0fc11" data-title="Redefinir senha — Calendário Martech" data-version="1" width="1200" height="700" lang="pt-BR">
+<html data-type="html" data-identifier="e9f075cb-4b65-48eb-96e6-55cb14b0fc11" data-title="Redefinir senha — Calendário Martech" data-version="2" width="1200" height="700" lang="pt-BR">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -85,73 +85,9 @@ a{color:var(--link)}
     form.hidden = true;
   }
 
-  async function validateRecoveryLink() {
-    const url = new URL(window.location.href);
-    const hash = new URLSearchParams(url.hash.slice(1));
-    const query = url.searchParams;
-
-    const errorDescription =
-      hash.get("error_description") ||
-      query.get("error_description");
-
-    if (errorDescription) {
-      showError("O link é inválido ou expirou. Volte ao login e solicite outro.");
-      return;
-    }
-
-    // Fluxo PKCE: o Supabase pode devolver ?code=... na URL.
-    const code = query.get("code");
-    if (code) {
-      const { error } = await supabase.auth.exchangeCodeForSession(code);
-      if (error) {
-        showError("Não foi possível validar o link. Solicite uma nova recuperação de senha.");
-        return;
-      }
-    }
-
-    // Fluxo legado: o token pode vir no fragmento da URL.
-    const accessToken = hash.get("access_token");
-    const refreshToken = hash.get("refresh_token");
-    const type = hash.get("type");
-
-    if (!supabase.auth.getSession) {
-      showError("Não foi possível validar a sessão de recuperação.");
-      return;
-    }
-
-    const { data: { session }, error: sessionError } = await supabase.auth.getSession();
-
-    if (sessionError) {
-      showError("Não foi possível validar a sessão de recuperação.");
-      return;
-    }
-
-    if (accessToken && refreshToken && type === "recovery") {
-      const { error } = await supabase.auth.setSession({
-        access_token: accessToken,
-        refresh_token: refreshToken
-      });
-      if (error) {
-        showError("O link é inválido ou expirou. Solicite outro no login.");
-        return;
-      }
-      recoverySessionReady = true;
-    } else if (session) {
-      recoverySessionReady = true;
-    }
-
-    if (!recoverySessionReady) {
-      showError("Link de recuperação inválido ou expirado. Volte ao login e solicite outro.");
-      return;
-    }
-
-    message.textContent = "Link validado. Digite e confirme sua nova senha.";
-    message.className = "success";
-    form.hidden = false;
-  }
-
   form.addEventListener("submit", async event => {
     event.preventDefault();
+
     if (!recoverySessionReady) {
       showError("A sessão de recuperação não está ativa. Solicite um novo link.");
       return;
@@ -179,11 +115,12 @@ a{color:var(--link)}
       const { error } = await supabase.auth.updateUser({ password });
       if (error) throw error;
 
+      recoverySessionReady = false;
       message.textContent = "Senha atualizada. Você já pode voltar ao login.";
       message.className = "success";
       form.hidden = true;
       await supabase.auth.signOut();
-    } catch (_) {
+    } catch (error) {
       message.textContent = "Não foi possível atualizar a senha. Solicite um novo link e tente novamente.";
       message.className = "error";
       saveButton.disabled = false;
@@ -197,11 +134,20 @@ a{color:var(--link)}
       message.textContent = "Link validado. Digite e confirme sua nova senha.";
       message.className = "success";
       form.hidden = false;
+      return;
     }
-  });
 
-  validateRecoveryLink().catch(() => {
-    showError("Não foi possível validar o link. Solicite uma nova recuperação de senha.");
+    const params = new URLSearchParams(window.location.search);
+    const hash = new URLSearchParams(window.location.hash.slice(1));
+
+    if (
+      params.has("error") ||
+      hash.has("error") ||
+      params.has("error_description") ||
+      hash.has("error_description")
+    ) {
+      showError("O link é inválido ou expirou. Volte ao login e solicite outro.");
+    }
   });
 })();
 </script>
