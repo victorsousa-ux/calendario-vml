@@ -1,0 +1,226 @@
+<html data-type="html" data-identifier="d6436779-e1d5-4d19-8c04-b187345be5f9" data-title="Minha conta — Calendário Martech" data-version="1" width="1200" height="800" lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>Minha conta | Calendário Martech</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--bg:#0a0a0c;--card:#15151a;--line:#2a2a31;--line2:#3a3a43;--text:#fff;--muted:#c4c4cc;--label:#e4e4ea;--input:#0c0c0e;--accent:#ff8a1f;--accentText:#111;--link:#ffb070;--error:#ff9a9a;--success:#86efac;--shadow:0 18px 55px #0008}
+html[data-theme="light"]{color-scheme:light;--bg:#eef0f3;--card:#fff;--line:#d9dce3;--line2:#c7ccd6;--text:#15151a;--muted:#5a5a66;--label:#2b2b33;--input:#fff;--accent:#c2570a;--accentText:#fff;--link:#a64704;--error:#b00020;--success:#157a38;--shadow:0 18px 55px #17203320}
+body{margin:0;min-height:100vh;padding:24px;background:var(--bg);color:var(--text);font-family:"Segoe UI",Arial,sans-serif}
+main{width:min(100%,680px);margin:32px auto;padding:28px;border:1px solid var(--line);border-radius:14px;background:var(--card);box-shadow:var(--shadow)}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+h1,h2{color:var(--accent)}
+h1{font-size:24px;margin:0}
+h2{font-size:18px;margin:0 0 12px}
+p{color:var(--muted);line-height:1.5}
+section{margin-top:20px;padding:18px;border:1px solid var(--line);border-radius:10px}
+label{display:block;margin:14px 0 7px;color:var(--label);font-size:14px}
+input{width:100%;padding:11px;border:1px solid var(--line2);border-radius:7px;background:var(--input);color:var(--text);font:inherit}
+input:focus{outline:2px solid var(--accent);outline-offset:2px}
+input[readonly]{opacity:.8}
+button,.button{display:inline-block;padding:10px 14px;border:0;border-radius:7px;background:var(--accent);color:var(--accentText);font:700 14px "Segoe UI",Arial,sans-serif;text-decoration:none;cursor:pointer}
+button:hover,.button:hover{filter:brightness(1.08)}
+button:disabled{opacity:.6;cursor:wait}
+.secondary{background:transparent;color:var(--text);border:1px solid var(--line2)}
+.theme{padding:7px 10px;font-size:12px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.status{min-height:22px;margin:12px 0 0;font-size:14px}
+.error{color:var(--error)}
+.success{color:var(--success)}
+.hint{font-size:12px;margin:6px 0}
+a{color:var(--link)}
+[hidden]{display:none!important}
+@media(max-width:600px){body{padding:12px}main{margin:12px auto;padding:20px}section{padding:14px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div>
+    <h1 id="page-title">Minha conta</h1>
+    <p id="page-intro">Gerencie seu nome e sua senha no Calendário Martech.</p>
+  </div>
+  <button id="theme-button" class="secondary theme" type="button" aria-pressed="false">☀️ Claro</button>
+</header>
+
+<p id="page-status" class="status" role="status" aria-live="polite">Verificando sessão…</p>
+
+<div id="account-content" hidden>
+  <section aria-labelledby="profile-title">
+    <h2 id="profile-title">Perfil</h2>
+    <form id="profile-form">
+      <label for="display-name">Nome</label>
+      <input id="display-name" name="display-name" type="text" maxlength="120" autocomplete="name" required>
+
+      <label for="account-email">E-mail da conta</label>
+      <input id="account-email" name="account-email" type="email" readonly aria-describedby="email-note">
+      <p id="email-note" class="hint">O e-mail é exibido para consulta e não pode ser alterado nesta página.</p>
+
+      <div class="actions">
+        <button id="save-profile" type="submit">Salvar nome</button>
+      </div>
+      <p id="profile-status" class="status" role="status" aria-live="polite"></p>
+    </form>
+  </section>
+
+  <section aria-labelledby="password-title">
+    <h2 id="password-title">Alterar senha</h2>
+    <form id="password-form">
+      <label for="new-password">Nova senha</label>
+      <input id="new-password" name="new-password" type="password" autocomplete="new-password" minlength="8" required>
+
+      <label for="confirm-password">Confirmar nova senha</label>
+      <input id="confirm-password" name="confirm-password" type="password" autocomplete="new-password" minlength="8" required>
+
+      <p class="hint">Use pelo menos 8 caracteres. A senha nunca é mostrada ao administrador.</p>
+      <div class="actions">
+        <button id="save-password" type="submit">Atualizar senha</button>
+      </div>
+      <p id="password-status" class="status" role="status" aria-live="polite"></p>
+    </form>
+  </section>
+
+  <div class="actions">
+    <a class="button secondary" href="calendario.html">Voltar ao calendário</a>
+    <button id="sign-out" class="secondary" type="button">Sair</button>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(() => {
+  "use strict";
+
+  const SUPABASE_URL = "https://iwkgjtbhazwhtsagdwnr.supabase.co";
+  const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_tuW0m6RCz6p4NJfyhr_kGw_iBzG8hpE";
+  const THEME_KEY = "martech-tema";
+  const LOGIN_PATH = "./";
+
+  const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+  const content = document.getElementById("account-content");
+  const pageStatus = document.getElementById("page-status");
+  const profileForm = document.getElementById("profile-form");
+  const passwordForm = document.getElementById("password-form");
+  const themeButton = document.getElementById("theme-button");
+
+  function setMessage(element, text, kind = "") {
+    element.textContent = text;
+    element.className = "status" + (kind ? " " + kind : "");
+  }
+
+  function setTheme(theme) {
+    document.documentElement.dataset.theme = theme;
+    themeButton.textContent = theme === "light" ? "🌙 Escuro" : "☀️ Claro";
+    themeButton.setAttribute("aria-pressed", String(theme === "light"));
+    try { localStorage.setItem(THEME_KEY, theme); } catch (_) {}
+  }
+
+  let savedTheme = "dark";
+  try {
+    savedTheme = localStorage.getItem(THEME_KEY) === "light" ? "light" : "dark";
+  } catch (_) {}
+  setTheme(savedTheme);
+
+  themeButton.addEventListener("click", () => {
+    setTheme(document.documentElement.dataset.theme === "light" ? "dark" : "light");
+  });
+
+  async function start() {
+    const { data: { session }, error } = await db.auth.getSession();
+
+    if (error || !session) {
+      window.location.replace(LOGIN_PATH);
+      return;
+    }
+
+    const { data: { user }, error: userError } = await db.auth.getUser();
+    if (userError || !user) {
+      window.location.replace(LOGIN_PATH);
+      return;
+    }
+
+    const metadataName = user.user_metadata?.full_name || user.user_metadata?.name || "";
+    document.getElementById("display-name").value = metadataName;
+    document.getElementById("account-email").value = user.email || "";
+    content.hidden = false;
+    setMessage(pageStatus, "");
+  }
+
+  profileForm.addEventListener("submit", async event => {
+    event.preventDefault();
+    const button = document.getElementById("save-profile");
+    const name = document.getElementById("display-name").value.trim();
+
+    if (!name) {
+      setMessage(document.getElementById("profile-status"), "Informe seu nome.", "error");
+      return;
+    }
+
+    button.disabled = true;
+    button.textContent = "Salvando…";
+    setMessage(document.getElementById("profile-status"), "");
+
+    try {
+      const { error } = await db.auth.updateUser({
+        data: { full_name: name }
+      });
+      if (error) throw error;
+      setMessage(document.getElementById("profile-status"), "Nome atualizado.", "success");
+    } catch (error) {
+      console.error("Erro ao atualizar nome:", error);
+      setMessage(document.getElementById("profile-status"), "Não foi possível atualizar o nome. Tente novamente.", "error");
+    } finally {
+      button.disabled = false;
+      button.textContent = "Salvar nome";
+    }
+  });
+
+  passwordForm.addEventListener("submit", async event => {
+    event.preventDefault();
+    const button = document.getElementById("save-password");
+    const password = document.getElementById("new-password").value;
+    const confirmation = document.getElementById("confirm-password").value;
+
+    if (password.length < 8) {
+      setMessage(document.getElementById("password-status"), "A senha deve ter pelo menos 8 caracteres.", "error");
+      return;
+    }
+
+    if (password !== confirmation) {
+      setMessage(document.getElementById("password-status"), "As senhas não coincidem.", "error");
+      return;
+    }
+
+    button.disabled = true;
+    button.textContent = "Atualizando…";
+    setMessage(document.getElementById("password-status"), "");
+
+    try {
+      const { error } = await db.auth.updateUser({ password });
+      if (error) throw error;
+      passwordForm.reset();
+      setMessage(document.getElementById("password-status"), "Senha atualizada com sucesso.", "success");
+    } catch (error) {
+      console.error("Erro ao atualizar senha:", error);
+      setMessage(document.getElementById("password-status"), "Não foi possível atualizar a senha. Tente novamente.", "error");
+    } finally {
+      button.disabled = false;
+      button.textContent = "Atualizar senha";
+    }
+  });
+
+  document.getElementById("sign-out").addEventListener("click", async () => {
+    await db.auth.signOut();
+    window.location.replace(LOGIN_PATH);
+  });
+
+  start().catch(error => {
+    console.error("Erro ao carregar conta:", error);
+    setMessage(pageStatus, "Não foi possível carregar a conta. Entre novamente.", "error");
+  });
+})();
+</script>
+</body>
+</html>
