@@ -1,4 +1,4 @@
-<html data-type="html" data-identifier="2d6d04b4-8b9d-43de-b4d5-c53a8e230c57" data-title="Recuperar senha — Calendário Martech" data-version="1" width="1200" height="700" lang="pt-BR">
+<html data-type="html" data-identifier="2d6d04b4-8b9d-43de-b4d5-c53a8e230c57" data-title="Recuperar senha — Calendário Martech" data-version="2" width="1200" height="700" lang="pt-BR">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -30,12 +30,12 @@ a{color:var(--link)}
 <main>
   <button id="theme-button" class="theme-button" type="button" aria-pressed="false">☀️ Claro</button>
   <h1 id="page-title">Recuperar senha</h1>
-  <p id="page-description">Informe o e-mail associado à sua conta. Enviaremos um link para criar uma nova senha.</p>
+  <p id="page-description">Informe seu e-mail corporativo associado à conta. Enviaremos o link de recuperação diretamente no seu <strong>Microsoft Teams</strong>.</p>
 
   <form id="recovery-form">
-    <label for="email">E-mail da conta</label>
-    <input id="email" name="email" type="email" autocomplete="email" required>
-    <button id="submit-button" type="submit">Enviar link de recuperação</button>
+    <label for="email">E-mail corporativo</label>
+    <input id="email" name="email" type="email" autocomplete="email" placeholder="nome@vml.com" required>
+    <button id="submit-button" type="submit">Enviar link pelo Teams</button>
     <p id="message" role="status" aria-live="polite"></p>
   </form>
 
@@ -50,6 +50,9 @@ a{color:var(--link)}
   const SUPABASE_URL = "https://iwkgjtbhazwhtsagdwnr.supabase.co";
   const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_tuW0m6RCz6p4NJfyhr_kGw_iBzG8hpE";
   const THEME_KEY = "martech-tema";
+  
+  // Nome da sua Edge Function no Supabase (se você nomeou diferente no painel, altere aqui)
+  const FUNCTION_NAME = "gerenciar-solicitacao";
 
   const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
   const form = document.getElementById("recovery-form");
@@ -80,29 +83,35 @@ a{color:var(--link)}
     message.textContent = "";
     message.className = "";
     submitButton.disabled = true;
-    submitButton.textContent = "Enviando…";
+    submitButton.textContent = "Enviando ao Teams…";
 
     try {
-      const email = emailInput.value.trim();
-      const redirectTo = new URL("redefinir-senha.html", window.location.href).href;
+      const email = emailInput.value.trim().toLowerCase();
 
-      const { error } = await supabase.auth.resetPasswordForEmail(email, {
-        redirectTo
+      // Dispara a Edge Function passando a ação de recuperação
+      const { data, error } = await supabase.functions.invoke(FUNCTION_NAME, {
+        body: {
+          action: "recover_password",
+          email: email
+        }
       });
 
-      if (error) throw error;
+      if (error) {
+        throw new Error(error.message || "Falha ao processar solicitação.");
+      }
 
       message.textContent =
-        "Se esse endereço estiver associado a uma conta, você receberá um e-mail com o link de recuperação.";
+        "Solicitação enviada! Se este e-mail estiver cadastrado, verifique a mensagem privada do Flow Bot no seu Microsoft Teams.";
       message.className = "success";
+      form.reset();
     } catch (error) {
-      console.error("Erro ao solicitar recuperação de senha:", error);
+      console.error("Erro ao solicitar recuperação:", error);
       message.textContent =
-        "Não foi possível enviar o pedido de recuperação. Tente novamente mais tarde ou contate o administrador.";
+        "Não foi possível processar a recuperação. Tente novamente mais tarde ou contate o administrador.";
       message.className = "error";
     } finally {
       submitButton.disabled = false;
-      submitButton.textContent = "Enviar link de recuperação";
+      submitButton.textContent = "Enviar link pelo Teams";
     }
   });
 })();
