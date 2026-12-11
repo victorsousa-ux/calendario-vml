@@ -1,4 +1,4 @@
-<html data-type="html" data-identifier="340386ba-807c-4838-b49c-cf0f6f7b3886" data-title="Administração de solicitações — Calendário Martech" data-version="1" width="1200" height="900" lang="pt-BR">
+<html data-type="html" data-identifier="340386ba-807c-4838-b49c-cf0f6f7b3886" data-title="Administração de solicitações — Calendário Martech" data-version="2" width="1200" height="900" lang="pt-BR">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -34,8 +34,10 @@ button:disabled{opacity:.6;cursor:wait}
 .meta{font-size:13px}
 .note{font-size:13px}
 .areas{display:flex;gap:16px;flex-wrap:wrap;margin:14px 0}
-.areas label{display:flex;align-items:center;gap:7px;color:var(--text);font-size:14px}
+.areas label,.role-label{display:flex;align-items:center;gap:7px;color:var(--text);font-size:14px}
+.role-label{margin:14px 0 8px}
 input[type="checkbox"]{accent-color:var(--accent);width:17px;height:17px}
+select{padding:8px 10px;border:1px solid var(--line2);border-radius:6px;background:var(--input);color:var(--text);font:14px "Segoe UI",Arial,sans-serif}
 .actions{justify-content:flex-start}
 .empty{padding:18px;border:1px dashed var(--line2);border-radius:8px;color:var(--muted)}
 [hidden]{display:none!important}
@@ -47,7 +49,7 @@ input[type="checkbox"]{accent-color:var(--accent);width:17px;height:17px}
 <header>
   <div>
     <h1 id="page-title">Solicitações de acesso</h1>
-    <p id="page-description">Analise pedidos de viewer e escolha as áreas liberadas.</p>
+    <p id="page-description">Analise pedidos e escolha o papel e as áreas liberadas.</p>
   </div>
   <div class="actions">
     <button id="refresh-button" class="secondary" type="button">Atualizar</button>
@@ -113,13 +115,16 @@ input[type="checkbox"]{accent-color:var(--accent);width:17px;height:17px}
     return node;
   }
 
-  async function handleRequest(requestId, action, areas, button) {
+  async function handleRequest(requestId, action, areas, papel, button) {
     button.disabled = true;
     setStatus(action === "approve" ? "Aprovando solicitação…" : "Recusando solicitação…");
 
     try {
       const body = { action, requestId };
-      if (action === "approve") Object.assign(body, areas);
+
+      if (action === "approve") {
+        Object.assign(body, areas, { papel });
+      }
 
       const { data, error } = await db.functions.invoke(FUNCTION_NAME, { body });
 
@@ -145,6 +150,7 @@ input[type="checkbox"]{accent-color:var(--accent);width:17px;height:17px}
           : "Pedido recusado. Atualizando a lista…",
         "success"
       );
+
       await loadPending();
     } catch (error) {
       console.error("Falha ao processar solicitação:", error);
@@ -174,6 +180,26 @@ input[type="checkbox"]{accent-color:var(--accent);width:17px;height:17px}
     reason.appendChild(document.createTextNode(request.mensagem || "Não informada"));
     card.appendChild(reason);
 
+    const roleLabel = document.createElement("label");
+    roleLabel.className = "role-label";
+    roleLabel.appendChild(document.createTextNode("Papel: "));
+
+    const roleSelect = document.createElement("select");
+    roleSelect.setAttribute("aria-label", "Papel para " + (request.nome || request.email || "solicitante"));
+
+    [
+      ["viewer", "Viewer — somente consulta"],
+      ["editor", "Editor — pode adicionar, editar e apagar"]
+    ].forEach(([value, labelText]) => {
+      const option = document.createElement("option");
+      option.value = value;
+      option.textContent = labelText;
+      roleSelect.appendChild(option);
+    });
+
+    roleLabel.appendChild(roleSelect);
+    card.appendChild(roleLabel);
+
     const areaGroup = document.createElement("div");
     areaGroup.className = "areas";
 
@@ -193,7 +219,7 @@ input[type="checkbox"]{accent-color:var(--accent);width:17px;height:17px}
       areaInputs[key] = checkbox;
     });
 
-    card.appendChild(textElement("p", "note", "Marque as áreas que o viewer poderá consultar:"));
+    card.appendChild(textElement("p", "note", "Marque as áreas que a pessoa poderá acessar:"));
     card.appendChild(areaGroup);
 
     const actions = document.createElement("div");
@@ -208,11 +234,13 @@ input[type="checkbox"]{accent-color:var(--accent);width:17px;height:17px}
         eventos: areaInputs.eventos.checked,
         site_demandas: areaInputs.site_demandas.checked
       };
+
       if (!areas.crm && !areas.eventos && !areas.site_demandas) {
         setStatus("Selecione pelo menos uma área para aprovar.", "error");
         return;
       }
-      handleRequest(request.id, "approve", areas, approveButton);
+
+      handleRequest(request.id, "approve", areas, roleSelect.value, approveButton);
     });
 
     const rejectButton = document.createElement("button");
@@ -221,7 +249,7 @@ input[type="checkbox"]{accent-color:var(--accent);width:17px;height:17px}
     rejectButton.textContent = "Recusar";
     rejectButton.addEventListener("click", () => {
       if (!window.confirm("Recusar o pedido de " + (request.email || "este usuário") + "?")) return;
-      handleRequest(request.id, "reject", {}, rejectButton);
+      handleRequest(request.id, "reject", {}, "", rejectButton);
     });
 
     actions.append(approveButton, rejectButton);
@@ -276,6 +304,7 @@ input[type="checkbox"]{accent-color:var(--accent);width:17px;height:17px}
   }
 
   document.getElementById("refresh-button").addEventListener("click", loadPending);
+
   document.getElementById("signout-button").addEventListener("click", async () => {
     await db.auth.signOut();
     window.location.replace(LOGIN_URL);
