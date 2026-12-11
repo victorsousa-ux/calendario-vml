@@ -1,4 +1,4 @@
-<html data-type="html" data-identifier="f4275ccc-1db6-4035-8dff-56fd3740645a" data-title="Acesso ao Calendário Martech" data-version="4" width="1200" height="700" lang="pt-BR">
+<html data-type="html" data-identifier="f4275ccc-1db6-4035-8dff-56fd3740645a" data-title="Acesso ao Calendário Martech" data-version="5" width="1200" height="700" lang="pt-BR">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -48,8 +48,8 @@ a:hover{color:var(--text)}
   </form>
 
   <nav class="links" aria-label="Opções de acesso">
-    <a id="recovery-link" href="recuperar-senha.html">Esqueci minha senha</a>
-    <a id="request-link" href="solicitar-acesso.html">Solicitar acesso</a>
+    <a id="recovery-link" href="./recuperar-senha.html">Esqueci minha senha</a>
+    <a id="request-link" href="./cadastro.html">Solicitar acesso</a>
   </nav>
 </main>
 
@@ -60,7 +60,7 @@ a:hover{color:var(--text)}
 
   const SUPABASE_URL = "https://iwkgjtbhazwhtsagdwnr.supabase.co";
   const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_tuW0m6RCz6p4NJfyhr_kGw_iBzG8hpE";
-  const CALENDAR_PATH = "calendario.html";
+  const CALENDAR_PATH = "./calendario.html";
   const THEME_KEY = "martech-tema";
 
   const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
@@ -103,7 +103,8 @@ a:hover{color:var(--text)}
       message.textContent = "Login confirmado. Abrindo o calendário…";
       message.className = "success";
       window.location.href = CALENDAR_PATH;
-    } catch (_) {
+    } catch (error) {
+      console.error("Falha no login:", error);
       message.textContent = "Não foi possível entrar. Confira o e-mail e a senha.";
       message.className = "error";
       loginButton.disabled = false;
