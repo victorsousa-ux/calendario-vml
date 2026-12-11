@@ -1,4 +1,4 @@
-<html data-type="html" data-identifier="7e2b5a91-3c4d-4f60-9a18-b5d2c8e14f73" data-title="Calendário Martech" data-version="78" width="1250" height="1300" lang="pt-BR">
+<html data-type="html" data-identifier="7e2b5a91-3c4d-4f60-9a18-b5d2c8e14f73" data-title="Calendário Martech" data-version="79" width="1250" height="1300" lang="pt-BR">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -13,14 +13,14 @@ html[data-theme="light"]{--bg:#eef0f3;--panel:#ffffff;--card:#ffffff;--cal:#f7f8
 html,body{background:var(--bg)}
 body{
   margin:0;
-  padding:0;
+  padding:20px 36px; /* Distância de 36px nas laterais esquerda e direita */
   font-family:var(--font);
   color:var(--txt);
 }
 
 .app{
-  max-width:none;
-  margin:0;
+  max-width:1680px; /* Mantém o layout centralizado e proporcional */
+  margin:0 auto;
 }
 h1{font-size:22px;margin:0 0 4px;color:var(--laranja)}
 .sub{margin:0 0 14px;color:var(--txt2);font-size:13px}
@@ -51,7 +51,7 @@ h1{font-size:22px;margin:0 0 4px;color:var(--laranja)}
 .status.err{color:#ff9a9a;font-weight:600}
 html[data-theme="light"] .status.err{color:#b00020}
 .lida{font-size:12px;color:var(--txt);margin:6px 0 0;font-weight:600}
-.layout{display:flex;gap:20px;align-items:flex-start;margin-bottom:16px}
+.layout{display:flex;gap:24px;align-items:flex-start;margin-bottom:16px}
 .layout>div:first-child{flex:1 1 calc(100% - 390px);min-width:0}
 .side{flex:0 0 370px;min-width:330px;max-width:440px}
 .cal{background:var(--cal);border:1px solid var(--line);border-radius:10px;padding:14px;box-shadow:0 6px 20px rgba(0,0,0,.25)}
@@ -212,10 +212,10 @@ tr.cancelada td.riscar{text-decoration:line-through}
 .pizza-vazio{color:var(--txt2)}
 @media (max-width:1180px){.layout{flex-wrap:wrap}.layout>div:first-child,.side{flex:1 1 100%;max-width:100%}.dev-trilha{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:22px}.dev-base{display:none}}
 @media (max-width:760px){
-  body{padding:0 8px}
+  body{padding:12px 16px}
   .app{max-width:none}
-  /* mantenha aqui as outras regras móveis que já existem */
-}</style>
+}
+</style>
 </head>
 <body>
 <div class="app">
