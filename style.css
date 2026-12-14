@@ -88,7 +88,8 @@ body {
   padding-bottom: 6px;
 }
 
-.tema-btn {
+/* Botão de Tema e Botão de Editar (Padronizados) */
+.tema-btn, .btn-editar {
   border: 1px solid var(--line2);
   background: var(--card);
   color: var(--text);
@@ -97,6 +98,17 @@ body {
   height: 32px;
   font: 600 12px var(--font);
   cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  text-decoration: none;
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+
+.tema-btn:hover, .btn-editar:hover, .config-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
 }
 
 /* Engrenagem e Menu Suspenso */
@@ -114,7 +126,6 @@ body {
   justify-content: center;
   cursor: pointer;
 }
-.config-btn:hover, .tema-btn:hover { border-color: var(--accent); }
 
 .config-menu {
   position: absolute;
