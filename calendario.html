@@ -28,7 +28,7 @@ html,body{background:var(--bg)}
 body{margin:0;padding:20px 36px;font-family:var(--font);color:var(--txt)}
 .app{max-width:1680px;margin:0 auto}
 h1{font-size:22px;margin:0 0 4px;color:var(--laranja)}
-.sub{margin:0 0 14px;color:var(--txt2);font-size:13px}
+.sub{margin:0 0 16px;color:var(--txt2);font-size:13px}
 .flabel{font-size:12px;color:var(--muted)}
 
 /* Topo e Abas */
@@ -43,25 +43,20 @@ h1{font-size:22px;margin:0 0 4px;color:var(--laranja)}
 
 .config-wrap{position:relative}
 .config-btn{border:1px solid var(--line2);background:var(--ctl);color:var(--txt);border-radius:6px;width:32px;height:32px;font-size:15px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
-.config-menu{position:absolute;top:calc(100% + 8px);right:0;z-index:30;min-width:180px;padding:8px;border:1px solid var(--line2);border-radius:8px;background:var(--ctl);box-shadow:0 8px 24px #0005;display:grid;gap:6px}
+.config-menu{position:absolute;top:calc(100% + 8px);right:0;z-index:50;min-width:180px;padding:8px;border:1px solid var(--line2);border-radius:8px;background:var(--ctl);box-shadow:0 8px 24px #0005;display:grid;gap:6px}
 .config-menu a,.config-menu button{width:100%;padding:8px 10px;border:1px solid var(--line2);border-radius:6px;background:var(--card);color:var(--txt);font:13px var(--font);text-align:left;text-decoration:none;cursor:pointer;display:block}
 
-/* Menus de Filtros Estilo Excel (Checkboxes) */
+/* Menus de Filtros Estilo Excel */
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .menu-wrap{position:relative}
 .uf-btn{border:1px solid var(--line2);background:var(--ctl);color:var(--txt);border-radius:6px;padding:5px 10px;font:12px var(--font);cursor:pointer}
 .uf-btn:hover{background:var(--hover)}
-.uf-menu{position:absolute;top:calc(100% + 6px);left:0;background:var(--ctl);border:1px solid var(--line2);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.35);padding:10px 12px;width:280px;max-height:340px;overflow:auto;z-index:40;color:var(--txt)}
+.uf-menu{position:absolute;top:calc(100% + 6px);left:0;background:var(--ctl);border:1px solid var(--line2);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.35);padding:10px 12px;width:280px;max-height:340px;overflow:auto;z-index:50;color:var(--txt)}
 .uf-info{font-size:11px;color:var(--txt2);margin-bottom:6px;padding-bottom:6px;border-bottom:1px solid var(--line)}
 .uf-acoes{display:flex;gap:6px;margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}
 .uf-acoes button{border:0;background:var(--ctl2);color:var(--txt);border-radius:4px;padding:5px 10px;font:12px var(--font);cursor:pointer}
 
 .ev-menu{width:340px}
-.ev-cat{margin:2px 0}
-.ev-cat-head{display:flex;align-items:center;gap:6px;font-size:13px;padding:3px 0;color:var(--txt)}
-.ev-cat-toggle{background:none;border:0;padding:0;font:inherit;color:var(--txt);cursor:pointer;text-align:left}
-.ev-cat-toggle:hover{color:var(--laranja)}
-.ev-filhos{padding:2px 0 4px 26px}
 .ev-item{display:flex;align-items:center;gap:6px;cursor:pointer;font-size:12px;padding:3px 0;color:var(--txt)}
 .ev-item input{width:15px;height:15px;accent-color:var(--laranja)}
 
@@ -82,11 +77,11 @@ h1{font-size:22px;margin:0 0 4px;color:var(--laranja)}
 .wd{text-align:center;font-weight:700;font-size:12px;padding:6px 0;color:var(--muted)}
 .wd.dom{color:var(--dom)}
 
-/* CÉLULA DO DIA CENTRALIZADA */
+/* CÉLULA DO DIA */
 .day{
   border:1px solid var(--line);background:var(--day);min-height:96px;border-radius:6px;
   cursor:pointer;font-family:inherit;color:var(--txt);padding:6px 4px;
-  display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:4px;
+  display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:3px;
   min-width:0;overflow:hidden;text-align:center;
 }
 .day:hover{background:var(--hover);border-color:var(--laranja)}
@@ -94,6 +89,8 @@ h1{font-size:22px;margin:0 0 4px;color:var(--laranja)}
 
 /* NÚMEROS DO DOMINGO EM VERMELHO */
 .day.dom:not(.today) .num{color:var(--dom) !important;font-weight:700}
+.day.fer-nac:not(.today) .num{color:var(--ok);font-weight:700}
+.day.fer-est:not(.today) .num{color:var(--roxo);font-weight:700}
 
 .day.out{background:var(--day-out);color:var(--day-out-txt)}
 .day.has{background:var(--day-has);border-color:var(--day-has-line)}
@@ -103,17 +100,25 @@ h1{font-size:22px;margin:0 0 4px;color:var(--laranja)}
 .day.today .num{color:#0c0c0e !important;font-weight:700}
 .day.sel{outline:2px solid var(--txt);outline-offset:-2px}
 
-/* Pílulas centralizadas */
 .evn{display:block;width:100%;font-size:10px;font-weight:700;color:#fff !important;border-radius:3px;padding:2px 4px;line-height:13px;overflow:hidden;text-align:center}
 .ev{display:flex;flex-wrap:nowrap;align-items:center;justify-content:center;gap:4px;min-width:0;width:100%}
 .pill{color:#ffffff !important;font-size:10px;font-weight:600;padding:2px 8px;border-radius:10px;white-space:nowrap;line-height:16px;display:inline-block;margin:0 auto}
 .pill.cx{text-decoration:line-through;opacity:.7}
 .spill{display:block;width:100%;font-size:10px;font-weight:700;color:#fff !important;border-radius:3px;padding:2px 4px;line-height:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
 
-.fer{font-size:9px;font-weight:700;line-height:11px;text-align:center;overflow:hidden}
+/* TAGS DOS FERIADOS NAS CÉLULAS */
+.fer{font-size:9px;font-weight:700;line-height:11px;text-align:center;overflow:hidden;width:100%;display:block;padding:1px 0}
 .fer.nac{color:var(--ok)}
 .fer.est{color:var(--roxo)}
 .fer.ext{color:#facc15}
+
+/* AVISO DO FERIADO NO PAINEL LATERAL */
+.feriado-aviso{background:#0f2a1a;color:#4ade80;border:1px solid #1f5a36;border-radius:6px;padding:8px 10px;font-size:12px;font-weight:600;margin-bottom:10px;text-align:left}
+.feriado-aviso.est{background:#241131;color:#d8b4fe;border-color:#4b2a6b}
+.feriado-aviso.ext{background:#3a3008;color:#fde68a;border-color:#6b5a10}
+html[data-theme="light"] .feriado-aviso{background:#e9f7ef;color:#15803d;border-color:#9fd8b5}
+html[data-theme="light"] .feriado-aviso.est{background:#f5ecfc;color:#7e22ce;border-color:#d7b5f0}
+html[data-theme="light"] .feriado-aviso.ext{background:#fef9c3;color:#713f12;border-color:#facc15}
 
 .legend{margin-top:10px;font-size:12px;color:var(--txt2);display:flex;gap:14px;flex-wrap:wrap;align-items:center}
 .sw{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:middle}
@@ -167,7 +172,7 @@ tr:nth-child(even) td{background:var(--zebra)}
 .check-grupo>b{font-size:12px;color:var(--muted);min-width:70px}
 .check-grupo label{display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer;color:var(--txt)}
 
-/* ESTEIRA DE LEAD TIME COMPLETA COM A LINHA LARANJA */
+/* ESTEIRA DE LEAD TIME COMPLETA */
 .dev-scroll{padding:18px 0 6px;margin-top:14px}
 .dev-trilha{position:relative;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));align-items:stretch}
 .dev-base{position:absolute;top:25px;height:3px;background:var(--laranja);border-radius:2px;left:7%;right:7%;z-index:0}
@@ -221,7 +226,7 @@ tr:nth-child(even) td{background:var(--zebra)}
   </div>
 
   <h1 id="app-titulo">Portal Martech</h1>
-  <p class="sub" id="lida">Conectando ao banco de dados...</p>
+  <p class="sub" id="lida">Painel operacional integrado e acompanhamento de limites.</p>
 
   <!-- ================= ABA 1: CRM MARTECH ================= -->
   <section id="view-crm">
@@ -483,10 +488,9 @@ tr:nth-child(even) td{background:var(--zebra)}
 
   let evOff = new Set();
   let anosOff = new Set();
-  let ufsSel = ["SP"];
+  let ufsSel = ["SP"]; // SP COMO PADRÃO
   let paisesSel = new Set();
 
-  // Estados dos filtros estilo Excel
   let filtrosCRM = { canal: new Set(), status: new Set(), campanha: new Set() };
   let filtrosSite = { site: new Set(), categoria: new Set(), status: new Set(), prioridade: new Set() };
 
@@ -509,7 +513,7 @@ tr:nth-child(even) td{background:var(--zebra)}
     return Math.round((new Date(d2) - new Date(d1)) / 86400000);
   }
 
-  // ================= FERIADOS (BRASIL, ESTADUAIS SP, MÉXICO, ARGENTINA) =================
+  // ================= FERIADOS COMPLETOS =================
   const ESTADUAIS = [
     ["AL",16,9,"Emancipação de AL"],["AM",5,9,"Elevação do AM"],["AP",13,9,"Criação do AP"],["BA",2,7,"Independência da BA"],
     ["CE",25,3,"Data Magna do CE"],["DF",30,11,"Dia do Evangélico (DF)"],["ES",23,10,"Dia do Servidor (ES)"],
@@ -535,7 +539,9 @@ tr:nth-child(even) td{background:var(--zebra)}
     return {
       doDia(ano, mes, dia, ufs, paises) {
         const out = [];
-        const iso = `${ano}-${String(mes+1).padStart(2,'0')}-${String(dia).padStart(2,'0')}`;
+        const p = pascoa(ano);
+        const dataAtual = new Date(ano, mes, dia);
+
         // Nacionais BR
         if (mes===0&&dia===1) out.push({ nome: "Confraternização", tipo: "nac" });
         if (mes===3&&dia===21) out.push({ nome: "Tiradentes", tipo: "nac" });
@@ -547,26 +553,34 @@ tr:nth-child(even) td{background:var(--zebra)}
         if (mes===10&&dia===20) out.push({ nome: "Consciência Negra", tipo: "nac" });
         if (mes===11&&dia===25) out.push({ nome: "Natal", tipo: "nac" });
 
-        // Estaduais (SP default)
+        // Feriados móveis BR
+        const diffP = Math.round((dataAtual - p) / 86400000);
+        if (diffP === -48 || diffP === -47) out.push({ nome: "Carnaval", tipo: "nac" });
+        if (diffP === -2) out.push({ nome: "Sexta-feira Santa", tipo: "nac" });
+        if (diffP === 60) out.push({ nome: "Corpus Christi", tipo: "nac" });
+
+        // Estaduais (SP padrão)
         ESTADUAIS.filter(e => ufs.includes(e[0])).forEach(e => {
           if (mes === e[2]-1 && dia === e[1]) out.push({ nome: e[3], tipo: "est" });
         });
 
         // México e Argentina
-        if (paises.has("MX")) {
-          if (mes===0&&dia===1) out.push({ nome: "MX: Año Nuevo", tipo: "ext" });
-          if (mes===8&&dia===16) out.push({ nome: "MX: Independencia", tipo: "ext" });
+        if (paises && paises.has("MX")) {
+          if (mes===0&&dia===1) out.push({ nome: "México: Año Nuevo", tipo: "ext" });
+          if (mes===8&&dia===16) out.push({ nome: "México: Independencia", tipo: "ext" });
+          if (mes===11&&dia===25) out.push({ nome: "México: Navidad", tipo: "ext" });
         }
-        if (paises.has("AR")) {
-          if (mes===4&&dia===25) out.push({ nome: "AR: Revolución de Mayo", tipo: "ext" });
-          if (mes===6&&dia===9) out.push({ nome: "AR: Día de la Independencia", tipo: "ext" });
+        if (paises && paises.has("AR")) {
+          if (mes===0&&dia===1) out.push({ nome: "Argentina: Año Nuevo", tipo: "ext" });
+          if (mes===4&&dia===25) out.push({ nome: "Argentina: Revolución de Mayo", tipo: "ext" });
+          if (mes===6&&dia===9) out.push({ nome: "Argentina: Independencia", tipo: "ext" });
+          if (mes===11&&dia===25) out.push({ nome: "Argentina: Navidad", tipo: "ext" });
         }
         return out;
       }
     };
   })();
 
-  // ================= CORES DE STATUS DE SITE (LETRAS BRANCAS) =================
   function obterEstiloStatusSite(statusTxt) {
     const s = norm(statusTxt);
     if (s.includes("analise")) return { bg: "#4a4a4a" };
@@ -588,7 +602,6 @@ tr:nth-child(even) td{background:var(--zebra)}
     return { bg: "#2e7d32" };
   }
 
-  // ================= NAVEGAÇÃO AUTOMÁTICA =================
   function irParaMesComDados() {
     if (DADOS.disparos.length > 0) {
       const d = new Date(DADOS.disparos[0].data + "T12:00:00");
@@ -616,7 +629,7 @@ tr:nth-child(even) td{background:var(--zebra)}
       ]);
 
       DADOS.disparos = rDisp.data || [];
-      // Se o evento não tiver data de término, assume que termina no mesmo dia
+      // Se não tiver data de término, assume que termina no mesmo dia
       DADOS.eventos = (rEvt.data || []).map(e => ({
         ...e,
         data_termino: e.data_termino || e.data_inicio
@@ -639,7 +652,7 @@ tr:nth-child(even) td{background:var(--zebra)}
   }
 
   // ================= FILTROS ESTILO EXCEL (DROPDOWNS COM CHECKBOX) =================
-  function criarFiltroDropdown(nome, id, valores, setRef, callback) {
+  function criarFiltroDropdown(nome, valores, setRef, callback) {
     const wrap = document.createElement("div");
     wrap.className = "menu-wrap";
 
@@ -708,9 +721,9 @@ tr:nth-child(even) td{background:var(--zebra)}
     const status = [...new Set(DADOS.disparos.map(d => d.status).filter(Boolean))];
     const campanhas = [...new Set(DADOS.disparos.map(d => d.campanha).filter(Boolean))];
 
-    c.appendChild(criarFiltroDropdown("Canal", "canal", canais, filtrosCRM.canal, renderCRM));
-    c.appendChild(criarFiltroDropdown("Status", "status", status, filtrosCRM.status, renderCRM));
-    c.appendChild(criarFiltroDropdown("Campanha", "campanha", campanhas, filtrosCRM.campanha, renderCRM));
+    c.appendChild(criarFiltroDropdown("Canal", canais, filtrosCRM.canal, renderCRM));
+    c.appendChild(criarFiltroDropdown("Status", status, status.filter(s=>s==="CANCELADO").forEach(s=>filtrosCRM.status.add(s)) || filtrosCRM.status, renderCRM));
+    c.appendChild(criarFiltroDropdown("Campanha", campanhas, filtrosCRM.campanha, renderCRM));
   }
 
   function montarFiltrosExcelSite() {
@@ -721,13 +734,13 @@ tr:nth-child(even) td{background:var(--zebra)}
     const status = [...new Set(DADOS.site.map(s => s.status).filter(Boolean))];
     const prioridades = [...new Set(DADOS.site.map(s => s.prioridade).filter(Boolean))];
 
-    c.appendChild(criarFiltroDropdown("Site", "site", sites, filtrosSite.site, renderSite));
-    c.appendChild(criarFiltroDropdown("Categoria", "cat", categorias, filtrosSite.categoria, renderSite));
-    c.appendChild(criarFiltroDropdown("Status", "st", status, filtrosSite.status, renderSite));
-    c.appendChild(criarFiltroDropdown("Prioridade", "prio", prioridades, filtrosSite.prioridade, renderSite));
+    c.appendChild(criarFiltroDropdown("Site", sites, filtrosSite.site, renderSite));
+    c.appendChild(criarFiltroDropdown("Categoria", categorias, filtrosSite.categoria, renderSite));
+    c.appendChild(criarFiltroDropdown("Status", status, filtrosSite.status, renderSite));
+    c.appendChild(criarFiltroDropdown("Prioridade", prioridades, filtrosSite.prioridade, renderSite));
   }
 
-  // ================= FERIADOS MENUS =================
+  // ================= MENUS DE FERIADOS INTERATIVOS =================
   function montarFeriadosUF() {
     const list = document.getElementById("uf-lista");
     list.innerHTML = UFS_ORDEM.map(uf => `
@@ -736,13 +749,25 @@ tr:nth-child(even) td{background:var(--zebra)}
         <span>${uf}</span>
       </label>
     `).join("");
+
+    const btn = document.getElementById("uf-btn");
+    const menu = document.getElementById("uf-menu");
+    btn.onclick = (e) => {
+      e.stopPropagation();
+      const h = menu.hidden;
+      document.querySelectorAll(".uf-menu").forEach(m => m.hidden = true);
+      menu.hidden = !h;
+    };
+    menu.onclick = (e) => e.stopPropagation();
   }
+
   window.toggleUF = (uf, checked) => {
     if (checked) { if(!ufsSel.includes(uf)) ufsSel.push(uf); }
     else { ufsSel = ufsSel.filter(u => u !== uf); }
     document.getElementById("uf-btn").textContent = `Feriados estaduais: ${ufsSel.length ? ufsSel.join(', ') : 'nenhum'} ▾`;
     renderCRM();
   };
+
   window.marcarTodasUFs = (m) => {
     ufsSel = m ? [...UFS_ORDEM] : [];
     document.querySelectorAll("#uf-lista input").forEach(i => i.checked = m);
@@ -756,14 +781,24 @@ tr:nth-child(even) td{background:var(--zebra)}
       <label class="ev-item"><input type="checkbox" onchange="togglePais('MX', this.checked)"> México (MX)</label>
       <label class="ev-item"><input type="checkbox" onchange="togglePais('AR', this.checked)"> Argentina (AR)</label>
     `;
+
+    const btn = document.getElementById("s-pais-btn");
+    const menu = document.getElementById("s-pais-menu");
+    btn.onclick = (e) => {
+      e.stopPropagation();
+      const h = menu.hidden;
+      document.querySelectorAll(".uf-menu").forEach(m => m.hidden = true);
+      menu.hidden = !h;
+    };
+    menu.onclick = (e) => e.stopPropagation();
   }
+
   window.togglePais = (p, c) => {
     if (c) paisesSel.add(p); else paisesSel.delete(p);
     document.getElementById("s-pais-btn").textContent = `Feriados México/Argentina: ${paisesSel.size ? [...paisesSel].join(', ') : 'nenhum'} ▾`;
     renderSite();
   };
 
-  // ================= EVENTOS ÁRVORE =================
   function montarArvoreEventos() {
     const container = document.getElementById("ev-arvore");
     if (!DADOS.eventos.length) { container.innerHTML = `<p style="font-size:12px;color:var(--muted)">Nenhum evento registrado.</p>`; return; }
@@ -773,7 +808,18 @@ tr:nth-child(even) td{background:var(--zebra)}
         <span>${e.evento} (${e.vertical})</span>
       </label>
     `).join("");
+
+    const btn = document.getElementById("ev-btn");
+    const menu = document.getElementById("ev-menu");
+    btn.onclick = (e) => {
+      e.stopPropagation();
+      const h = menu.hidden;
+      document.querySelectorAll(".uf-menu").forEach(m => m.hidden = true);
+      menu.hidden = !h;
+    };
+    menu.onclick = (e) => e.stopPropagation();
   }
+
   window.toggleEvento = (id, c) => { if (c) evOff.delete(String(id)); else evOff.add(String(id)); renderCRM(); };
   window.marcarTodosEventos = (m) => {
     document.querySelectorAll("#ev-arvore input").forEach(cb => cb.checked = m);
@@ -843,7 +889,11 @@ tr:nth-child(even) td{background:var(--zebra)}
 
         const disparosDia = filtrados.filter(x => x.data === dataIso);
         const eventosDia = DADOS.eventos.filter(e => !evOff.has(String(e.id)) && dataIso >= e.data_inicio && (!e.data_termino || dataIso <= e.data_termino));
+        
+        // CÁLCULO DE FERIADOS DO DIA
         const feriadosDia = FER.doDia(ano, mes, d, ufsSel, paisesSel);
+        const ehFerNac = feriadosDia.some(f => f.tipo === "nac") ? "fer-nac" : "";
+        const ehFerEst = feriadosDia.some(f => f.tipo === "est") ? "fer-est" : "";
 
         const temDisp = disparosDia.length ? "has" : "";
         const todosCanc = disparosDia.length && disparosDia.every(x => x.status === "CANCELADO") ? "allcanc" : "";
@@ -861,7 +911,7 @@ tr:nth-child(even) td{background:var(--zebra)}
         let ferHtml = feriadosDia.map(f => `<span class="fer ${f.tipo}">${f.nome}</span>`).join("");
 
         grid.innerHTML += `
-          <div class="day ${ehHoje} ${ehSel} ${temDisp} ${todosCanc} ${ehDom}" onclick="selecionarDiaCRM('${dataIso}')">
+          <div class="day ${ehHoje} ${ehSel} ${temDisp} ${todosCanc} ${ehDom} ${ehFerNac} ${ehFerEst}" onclick="selecionarDiaCRM('${dataIso}')">
             <span class="num">${d}</span>
             ${itemsHtml}
             ${ferHtml}
@@ -889,6 +939,9 @@ tr:nth-child(even) td{background:var(--zebra)}
     const box = document.getElementById("crm-detalhe-lista");
     const disparos = DADOS.disparos.filter(d => d.data === dataIso);
     const eventos = DADOS.eventos.filter(e => !evOff.has(String(e.id)) && dataIso >= e.data_inicio && (!e.data_termino || dataIso <= e.data_termino));
+    
+    const [anoD, mesD, diaD] = dataIso.split("-").map(Number);
+    const feriados = FER.doDia(anoD, mesD - 1, diaD, ufsSel, paisesSel);
 
     const cardEvt = document.getElementById("crm-evento-conteudo");
     if (cardEvt) {
@@ -913,12 +966,24 @@ tr:nth-child(even) td{background:var(--zebra)}
     }
 
     if (!box) return;
+
+    let html = "";
+    // FAIXA DE FERIADO NO PAINEL LATERAL
+    if (feriados.length) {
+      html += feriados.map(f => `
+        <div class="feriado-aviso ${f.tipo}">
+          ${f.tipo === 'nac' ? 'Feriado nacional: ' : f.tipo === 'est' ? 'Feriado estadual: ' : ''}${f.nome}
+        </div>
+      `).join("");
+    }
+
     if (!disparos.length) {
-      box.innerHTML = `<p style="color:var(--muted); padding:10px;">Nenhum disparo neste dia.</p>`;
+      html += `<p style="color:var(--muted); padding:10px;">Nenhum disparo neste dia.</p>`;
+      box.innerHTML = html;
       return;
     }
 
-    box.innerHTML = disparos.map(d => `
+    html += disparos.map(d => `
       <div class="item ${d.status==='CANCELADO'?'cancelada':''}">
         <div class="topo">
           <span class="chip">${d.canal}</span>
@@ -932,6 +997,8 @@ tr:nth-child(even) td{background:var(--zebra)}
         </div>
       </div>
     `).join("");
+
+    box.innerHTML = html;
   }
 
   function renderTabelaCRM(doMes) {
@@ -1187,7 +1254,10 @@ tr:nth-child(even) td{background:var(--zebra)}
           return dataIso >= ini && dataIso <= fim;
         });
 
+        // FERIADOS DO DIA EM SITE (BRASIL, MÉXICO, ARGENTINA)
         const feriadosDia = FER.doDia(ano, mes, d, ufsSel, paisesSel);
+        const ehFerNac = feriadosDia.some(f => f.tipo === "nac") ? "fer-nac" : "";
+        const ehFerEst = feriadosDia.some(f => f.tipo === "est") ? "fer-est" : "";
 
         let itemsHtml = demandasDoDia.slice(0, 3).map(s => {
           const ehIni = s.inicio_da_implementacao === dataIso;
@@ -1200,7 +1270,7 @@ tr:nth-child(even) td{background:var(--zebra)}
         let ferHtml = feriadosDia.map(f => `<span class="fer ${f.tipo}">${f.nome}</span>`).join("");
 
         grid.innerHTML += `
-          <div class="day ${ehHoje} ${ehSel} ${demandasDoDia.length?'has':''} ${ehDom}" onclick="selecionarDiaSite('${dataIso}')">
+          <div class="day ${ehHoje} ${ehSel} ${demandasDoDia.length?'has':''} ${ehDom} ${ehFerNac} ${ehFerEst}" onclick="selecionarDiaSite('${dataIso}')">
             <span class="num">${d}</span>
             ${itemsHtml}
             ${ferHtml}
@@ -1238,12 +1308,25 @@ tr:nth-child(even) td{background:var(--zebra)}
       return dataIso >= ini && dataIso <= fim;
     });
 
+    const [anoD, mesD, diaD] = dataIso.split("-").map(Number);
+    const feriados = FER.doDia(anoD, mesD - 1, diaD, ufsSel, paisesSel);
+
+    let html = "";
+    if (feriados.length) {
+      html += feriados.map(f => `
+        <div class="feriado-aviso ${f.tipo}">
+          ${f.tipo === 'nac' ? 'Feriado nacional (Brasil): ' : f.tipo === 'ext' ? 'Feriado: ' : ''}${f.nome}
+        </div>
+      `).join("");
+    }
+
     if (!demandas.length) {
-      box.innerHTML = `<p style="color:var(--muted); padding:10px;">Nenhuma demanda neste dia.</p>`;
+      html += `<p style="color:var(--muted); padding:10px;">Nenhuma demanda neste dia.</p>`;
+      box.innerHTML = html;
       return;
     }
 
-    box.innerHTML = demandas.map(s => {
+    html += demandas.map(s => {
       const st = obterEstiloStatusSite(s.status);
       const pr = obterEstiloPrioridade(s.prioridade);
       return `
@@ -1272,6 +1355,8 @@ tr:nth-child(even) td{background:var(--zebra)}
         </div>
       `;
     }).join("");
+
+    box.innerHTML = html;
   }
 
   function renderTabelaSite(lista) {
@@ -1304,6 +1389,7 @@ tr:nth-child(even) td{background:var(--zebra)}
                 <td><b>${s.demanda}</b></td>
                 <td>${s.site}</td>
                 <td><span class="chip-forte" style="background:${pr.bg};">${s.prioridade || '—'}</span></td>
+                <!-- CATEGORIA SEM COR -->
                 <td style="color:var(--text); font-weight:500;">${s.categoria || '—'}</td>
                 <td><span class="chip-forte" style="background:${st.bg};">${s.status || '—'}</span></td>
               </tr>
