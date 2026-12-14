@@ -6,7 +6,7 @@ const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_ZhSlgfhBPnNFgd7w9Xuzxw_dHPj7cXO
 // 1. Inicialização Global Segura (acessível por qualquer tela)
 if (window.supabase) {
   window.db = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
-  window.sb = window.db; // Garante compatibilidade se algum script chamar 'sb'
+  window.sb = window.db; // Garante compatibilidade
 } else {
   console.error("Aviso: A biblioteca do Supabase ainda não foi carregada no HTML.");
 }
