@@ -3,39 +3,239 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Gestão de Dados | Portal Martech</title>
-  <link rel="stylesheet" href="style.css">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    [hidden] { display: none !important; }
+
+    :root {
+      --bg: #0a0a0c;
+      --card: #15151a;
+      --panel: #111115;
+      --line: #2a2a31;
+      --line2: #3a3a43;
+      --text: #ffffff;
+      --text-muted: #a1a1aa;
+      --accent: #ff8a1f;
+      --input-bg: #0c0c0e;
+      --tab-bg: #1a1a20;
+      --nav-bg: #050506;
+      --green: #22c55e;
+      --yellow: #eab308;
+      --red: #ef4444;
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    html[data-theme="light"] {
+      --bg: #f4f4f5;
+      --card: #ffffff;
+      --panel: #ffffff;
+      --line: #e4e4e7;
+      --line2: #d4d4d8;
+      --text: #09090b;
+      --text-muted: #71717a;
+      --accent: #ea580c;
+      --input-bg: #ffffff;
+      --tab-bg: #e4e4e7;
+      --nav-bg: #d4d4d8;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      min-height: 100vh;
+      padding: 20px 36px;
+    }
+
+    .app { max-width: 1400px; margin: 0 auto; }
+    h1 { font-size: 22px; color: var(--accent); margin-bottom: 4px; }
+    .sub { font-size: 13px; color: var(--text-muted); margin-bottom: 16px; }
+
+    /* Topo e Botões */
+    .btn-top {
+      border: 1px solid var(--line2);
+      background: var(--card);
+      color: var(--text);
+      border-radius: 6px;
+      padding: 0 12px;
+      height: 32px;
+      font: 600 12px var(--font);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      text-decoration: none;
+      transition: all 0.15s ease;
+    }
+    .btn-top:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* Navegador de Abas */
+    .navegador {
+      display: flex;
+      align-items: flex-end;
+      gap: 4px;
+      background: var(--nav-bg);
+      border: 1px solid var(--line);
+      border-bottom: 0;
+      border-radius: 10px 10px 0 0;
+      padding: 8px 10px 0;
+      margin-bottom: 16px;
+    }
+
+    .tab {
+      min-width: 160px;
+      padding: 10px 18px;
+      border: 0;
+      border-radius: 8px 8px 0 0;
+      background: var(--tab-bg);
+      color: var(--text-muted);
+      font: 600 13px var(--font);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .tab:hover { filter: brightness(1.08); color: var(--text); }
+    .tab.on { background: var(--card); color: var(--accent); font-weight: 700; }
+
+    /* Card Genérico */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+    .card h2 { font-size: 16px; color: var(--accent); margin-bottom: 14px; }
+
+    /* Formulário Grid */
     .form-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-      gap: 16px;
-      margin-bottom: 20px;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
     }
     .full-width { grid-column: 1 / -1; }
-    textarea {
-      width: 100%; min-height: 80px; padding: 10px;
-      background: var(--input-bg); border: 1px solid var(--line);
-      border-radius: 8px; color: var(--text); font-family: inherit; font-size: 14px;
-      resize: vertical;
+
+    label { display: block; font-size: 12px; font-weight: 600; color: var(--text-muted); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.3px; }
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      background: var(--input-bg);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      color: var(--text);
+      font: inherit;
+      font-size: 13px;
     }
-    textarea:focus, select:focus { outline: 2px solid var(--accent); }
-    select {
-      width: 100%; padding: 11px; background: var(--input-bg);
-      border: 1px solid var(--line); border-radius: 8px;
-      color: var(--text); font-size: 14px; margin-bottom: 14px;
+    input:focus, select:focus, textarea:focus { outline: 2px solid var(--accent); }
+    textarea { min-height: 75px; resize: vertical; }
+
+    .btn-salvar {
+      background: var(--accent);
+      color: #000;
+      border: none;
+      padding: 10px 22px;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
     }
-    .record-item {
-      background: var(--panel); border: 1px solid var(--line);
-      border-radius: 8px; padding: 14px; margin-bottom: 10px;
-      display: flex; justify-content: space-between; align-items: center; gap: 12px;
+    .btn-salvar:hover { opacity: 0.9; }
+
+    /* ================= BARRA DE FILTROS ================= */
+    .filter-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
       flex-wrap: wrap;
+      margin-bottom: 16px;
+      padding: 12px 14px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
     }
-    .record-info { flex: 1; min-width: 260px; }
-    .record-actions { display: flex; gap: 8px; }
-    .btn-sm { padding: 6px 12px; font-size: 12px; border-radius: 6px; }
-    .btn-danger { background: var(--red); color: #fff; border: 0; cursor: pointer; }
-    .btn-danger:hover { opacity: 0.9; }
+    .filter-bar select, .filter-bar input {
+      width: auto;
+      min-width: 130px;
+      height: 34px;
+      padding: 4px 10px;
+      font-size: 12px;
+    }
+    .filter-label { font-size: 12px; font-weight: 700; color: var(--accent); margin-right: 4px; }
+
+    /* ================= CARDS EXPANSÍVEIS (ACCORDION) ================= */
+    .records-list { display: grid; gap: 8px; }
+    
+    details.record-card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 12px 16px;
+      transition: border-color 0.15s ease;
+    }
+    details.record-card[open] { border-color: var(--accent); background: var(--card); }
+
+    summary.record-summary {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      cursor: pointer;
+      list-style: none;
+      user-select: none;
+    }
+    summary.record-summary::-webkit-details-marker { display: none; }
+
+    .summary-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+      min-width: 0;
+    }
+    .summary-left::before {
+      content: "▶";
+      font-size: 10px;
+      color: var(--accent);
+      transition: transform 0.15s ease;
+      display: inline-block;
+    }
+    details[open] .summary-left::before { transform: rotate(90deg); }
+
+    .summary-title { font-weight: 700; font-size: 14px; color: var(--text); }
+    .summary-sub { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+
+    .summary-actions { display: flex; gap: 6px; align-items: center; }
+
+    .btn-action {
+      padding: 5px 10px;
+      font-size: 11px;
+      font-weight: 600;
+      border-radius: 5px;
+      border: 1px solid var(--line2);
+      background: var(--card);
+      color: var(--text);
+      cursor: pointer;
+    }
+    .btn-action:hover { border-color: var(--accent); color: var(--accent); }
+    .btn-delete { background: var(--red); color: #fff; border-color: var(--red); }
+    .btn-delete:hover { opacity: 0.9; color: #fff; }
+
+    /* Conteúdo Completo Aberto */
+    .record-details {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--line);
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px 16px;
+      font-size: 13px;
+    }
+    .detail-item b { display: block; font-size: 11px; text-transform: uppercase; color: var(--text-muted); margin-bottom: 2px; }
+    .detail-item span { color: var(--text); word-break: break-word; }
+
+    .msg { font-size: 13px; }
+    .msg.err { color: var(--red); }
+    .msg.ok { color: var(--green); }
   </style>
 </head>
 <body>
@@ -44,46 +244,42 @@
   <header style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 14px;">
     <div>
       <h1>Gestão e Cadastro de Dados</h1>
-      <p class="sub">Adicione, altere ou remova registros operacionais de CRM e Site.</p>
+      <p class="sub">Adicione, filtre e visualize os detalhes de cada registro cadastrado.</p>
     </div>
     <div style="display: flex; gap: 8px; align-items: center;">
-      <a href="calendario.html" class="btn-editar">← Voltar ao Calendário</a>
-      <button type="button" class="tema-btn" id="btn-tema" onclick="alternarTema()">☀️ Claro</button>
+      <a href="calendario.html" class="btn-top">← Voltar ao Calendário</a>
+      <button type="button" class="btn-top" id="btn-tema" onclick="alternarTema()">☀️ Claro</button>
     </div>
   </header>
 
-  <p id="msg-bloqueio" class="msg err" style="font-size: 14px; text-align: left;" hidden>
-    ⛔ Acesso restrito a Administradores e Editores. Redirecionando...
-  </p>
+  <p id="msg-bloqueio" class="msg err" hidden>⛔ Acesso negado. Apenas Administradores e Editores podem acessar.</p>
 
   <div id="painel-gestao" hidden>
-    <!-- Navegador de Bases -->
-    <div class="navegador" style="margin-bottom: 16px;">
+    <!-- Abas de Navegação -->
+    <div class="navegador">
       <button type="button" class="tab on" id="tab-disparos" data-tabela="crm_disparos">Disparos CRM</button>
       <button type="button" class="tab" id="tab-eventos" data-tabela="crm_eventos">Eventos CRM</button>
       <button type="button" class="tab" id="tab-site" data-tabela="site_demandas">Demandas Site</button>
     </div>
 
-    <!-- FORMULÁRIO -->
+    <!-- FORMULÁRIO DE CADASTRO -->
     <div class="card">
       <h2 id="form-titulo">Novo Disparo CRM</h2>
       <form id="registro-form">
         <div id="form-campos" class="form-grid"></div>
         <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
-          <button type="submit" id="btn-salvar" class="btn-primary" style="width: auto; padding: 10px 24px;">Salvar Registro</button>
-          <button type="button" id="btn-cancelar" class="btn-editar" style="height: 38px;" hidden>Cancelar Edição</button>
-          <span id="form-feedback" class="msg" style="margin: 0;"></span>
+          <button type="submit" id="btn-salvar" class="btn-salvar">Salvar Registro</button>
+          <button type="button" id="btn-cancelar" class="btn-top" style="height: 38px;" hidden>Cancelar Edição</button>
+          <span id="form-feedback" class="msg"></span>
         </div>
       </form>
     </div>
 
-    <!-- LISTAGEM E PESQUISA -->
+    <!-- ÁREA DE REGISTROS COM FILTROS -->
     <div class="card">
-      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; flex-wrap: wrap; gap: 10px;">
-        <h2>Registros Cadastrados</h2>
-        <input type="text" id="filtro-busca" placeholder="🔍 Buscar registros..." style="max-width: 300px; margin-bottom: 0;">
-      </div>
-      <div id="lista-registros" class="scroll"></div>
+      <h2>Registros Cadastrados</h2>
+      <div id="filtros-container" class="filter-bar"></div>
+      <div id="lista-registros" class="records-list"></div>
     </div>
   </div>
 </div>
@@ -94,7 +290,7 @@
   let editandoId = null;
   let dadosCarregados = [];
 
-  // ================= DEFINIÇÃO DOS SCHEMAS DOS CAMPOS =================
+  // ================= SCHEMAS COMPLETOS =================
   const SCHEMAS = {
     crm_disparos: {
       titulo: "Disparo CRM",
@@ -108,11 +304,19 @@
         { id: "assunto", rotulo: "Assunto", tipo: "text", req: true },
         { id: "data", rotulo: "Data do Disparo", tipo: "date", req: true },
         { id: "status", rotulo: "Status", tipo: "select", opcoes: ["MANTEVE", "REMARCADO", "CANCELADO", "EM APROVAÇÃO"], req: true },
-        { id: "nova_data", rotulo: "Nova Data (se remarcado)", tipo: "date" },
+        { id: "nova_data", rotulo: "Nova Data", tipo: "date" },
         { id: "jornada_ativa", rotulo: "Jornada Ativa?", tipo: "select", opcoes: ["Sim", "Não"], req: true },
         { id: "segmentacao", rotulo: "Segmentação", tipo: "textarea", full: true }
       ],
-      tituloLinha: (r) => `${r.apelido || r.campanha || "Sem título"} — ${r.canal || "Canal"} (${formatarData(r.data)})`
+      filtros: [
+        { id: "canal", rotulo: "Canal", opcoes: ["E-mail", "Push", "Inapp", "WhatsApp"] },
+        { id: "vertical", rotulo: "Vertical", opcoes: ["CARS", "FCSD", "FORD PRO"] },
+        { id: "status", rotulo: "Status", opcoes: ["MANTEVE", "REMARCADO", "CANCELADO", "EM APROVAÇÃO"] },
+        { id: "data", rotulo: "Data", tipo: "date" },
+        { id: "busca", placeholder: "🔍 Buscar por Apelido ou Assunto..." }
+      ],
+      tituloLinha: (r) => r.apelido || r.campanha || "Sem Título",
+      subLinha: (r) => `${r.vertical || "—"} | ${r.canal || "—"} | ${formatarData(r.data)} | Status: ${r.status || "—"}`
     },
 
     crm_eventos: {
@@ -126,7 +330,15 @@
         { id: "status_do_evento", rotulo: "Status do Evento", tipo: "select", opcoes: ["Confirmado", "Cancelado", "Aguardando Liberação"], req: true },
         { id: "experiencias", rotulo: "Experiências", tipo: "textarea", full: true }
       ],
-      tituloLinha: (r) => `${r.evento} · ${r.categoria} (${formatarData(r.data_inicio)})`
+      filtros: [
+        { id: "vertical", rotulo: "Vertical", opcoes: ["CARS", "FCSD", "FORD PRO"] },
+        { id: "categoria", rotulo: "Categoria", opcoes: ["Ford Racing", "Agro", "Ford PRO", "Lançamento"] },
+        { id: "status_do_evento", rotulo: "Status", opcoes: ["Confirmado", "Cancelado", "Aguardando Liberação"] },
+        { id: "data_inicio", rotulo: "Data Início", tipo: "date" },
+        { id: "busca", placeholder: "🔍 Buscar Nome do Evento..." }
+      ],
+      tituloLinha: (r) => r.evento || "Sem Nome",
+      subLinha: (r) => `${r.vertical || "—"} | ${r.categoria || "—"} | ${formatarData(r.data_inicio)}${r.data_termino ? ' até ' + formatarData(r.data_termino) : ''} | ${r.status_do_evento || "—"}`
     },
 
     site_demandas: {
@@ -147,7 +359,16 @@
         { id: "descricao", rotulo: "Descrição", tipo: "textarea", full: true },
         { id: "obs", rotulo: "Observações", tipo: "textarea", full: true }
       ],
-      tituloLinha: (r) => `${r.site}: ${r.demanda} — [${r.status || "Status"}]`
+      filtros: [
+        { id: "site", rotulo: "Site", opcoes: ["Site Institucional", "Reparador Ford", "Ofertas Ford", "FordGO", "Caminhões"] },
+        { id: "prioridade", rotulo: "Prioridade", opcoes: ["Baixa", "Média", "Alta"] },
+        { id: "status", rotulo: "Status", opcoes: ["Em análise", "Ajuste", "Desenvolvimento", "Validação", "Em deploy", "Aguardando Materiais", "Fila Pubhub", "Publicado", "Assets em adaptação"] },
+        { id: "categoria", rotulo: "Categoria", opcoes: ["Lançamento", "Migração de stack", "Recall", "New Feature", "Integração", "Alteração de Imagens", "Implementação", "Correção", "Ofertas", "Alteração de textos", "Textos + Imagens", "Ficha Técnica/Ebook", "Upload", "Campanha", "Nova página", "Desativação"] },
+        { id: "solicitante", rotulo: "Solicitante", opcoes: ["Ford", "Beatriz Altafini", "Patricia Lucato", "Luisa Campos", "Bernardo Hipolito", "Gabriely Ferreira", "Guilherme Kern", "Luana Toledo"] },
+        { id: "busca", placeholder: "🔍 Buscar Demanda..." }
+      ],
+      tituloLinha: (r) => `${r.site}: ${r.demanda}`,
+      subLinha: (r) => `Status: ${r.status || "—"} | Prioridade: ${r.prioridade || "—"} | Solicitante: ${r.solicitante || "—"} | Pub: ${formatarData(r.data_publicacao)}`
     }
   };
 
@@ -157,7 +378,7 @@
     return `${d}/${m}/${y}`;
   }
 
-  // ================= RENDERIZAR FORMULÁRIO =================
+  // ================= FORMULÁRIO =================
   function montarFormulario() {
     const schema = SCHEMAS[tabelaAtual];
     document.getElementById("form-titulo").textContent = editandoId ? `Editar ${schema.titulo}` : `Novo ${schema.titulo}`;
@@ -196,7 +417,6 @@
       }
 
       input.id = `campo-${c.id}`;
-      input.name = c.id;
       if (c.req) input.required = true;
 
       wrap.appendChild(input);
@@ -204,51 +424,144 @@
     });
   }
 
-  // ================= CARREGAR E LISTAR REGISTROS =================
-  async function carregarRegistros() {
+  // ================= BARRA DE FILTROS =================
+  function montarFiltros() {
+    const container = document.getElementById("filtros-container");
+    container.innerHTML = `<span class="filter-label">Filtrar:</span>`;
+    const schema = SCHEMAS[tabelaAtual];
+
+    schema.filtros.forEach(f => {
+      if (f.placeholder) {
+        const inp = document.createElement("input");
+        inp.type = "text";
+        inp.id = `filtro-${f.id}`;
+        inp.placeholder = f.placeholder;
+        inp.style.minWidth = "220px";
+        inp.addEventListener("input", renderizarLista);
+        container.appendChild(inp);
+      } else if (f.tipo === "date") {
+        const inp = document.createElement("input");
+        inp.type = "date";
+        inp.id = `filtro-${f.id}`;
+        inp.title = f.rotulo;
+        inp.addEventListener("change", renderizarLista);
+        container.appendChild(inp);
+      } else {
+        const sel = document.createElement("select");
+        sel.id = `filtro-${f.id}`;
+        const optDef = document.createElement("option");
+        optDef.value = "";
+        optDef.textContent = `${f.rotulo}: Todos`;
+        sel.appendChild(optDef);
+        f.opcoes.forEach(op => {
+          const opt = document.createElement("option");
+          opt.value = op;
+          opt.textContent = op;
+          sel.appendChild(opt);
+        });
+        sel.addEventListener("change", renderizarLista);
+        container.appendChild(sel);
+      }
+    });
+
+    const btnLimpar = document.createElement("button");
+    btnLimpar.type = "button";
+    btnLimpar.className = "btn-top";
+    btnLimpar.textContent = "Limpar Filtros";
+    btnLimpar.addEventListener("click", () => {
+      montarFiltros();
+      renderizarLista();
+    });
+    container.appendChild(btnLimpar);
+  }
+
+  // ================= RENDERIZAR CARDS EXPANSÍVEIS (ACCORDION) =================
+  function renderizarLista() {
     const listContainer = document.getElementById("lista-registros");
-    listContainer.innerHTML = `<p style="color: var(--text-muted); font-size: 13px;">Carregando registros...</p>`;
+    const schema = SCHEMAS[tabelaAtual];
 
-    const { data, error } = await db.from(tabelaAtual).select("*").order("id", { ascending: false });
+    // Leitura dos valores dos filtros
+    const valoresFiltro = {};
+    schema.filtros.forEach(f => {
+      const el = document.getElementById(`filtro-${f.id}`);
+      if (el) valoresFiltro[f.id] = el.value.trim().toLowerCase();
+    });
 
-    if (error) {
-      listContainer.innerHTML = `<p class="msg err">Erro ao carregar dados: ${error.message}</p>`;
+    // Filtra os dados em tempo real
+    const filtrados = dadosCarregados.filter(item => {
+      for (const [campo, val] of Object.entries(valoresFiltro)) {
+        if (!val) continue;
+        if (campo === "busca") {
+          const textoGeral = Object.values(item).join(" ").toLowerCase();
+          if (!textoGeral.includes(val)) return false;
+        } else {
+          const itemVal = String(item[campo] ?? "").toLowerCase();
+          if (val.includes("-")) {
+            // Comparação de data
+            if (!itemVal.startsWith(val)) return false;
+          } else if (itemVal !== val) {
+            return false;
+          }
+        }
+      }
+      return true;
+    });
+
+    if (filtrados.length === 0) {
+      listContainer.innerHTML = `<p style="color: var(--text-muted); font-size: 13px; padding: 12px;">Nenhum registro encontrado com os filtros selecionados.</p>`;
       return;
     }
 
+    // Renderiza cada registro como um <details> expansível
+    listContainer.innerHTML = filtrados.map(r => {
+      const detalhesCampos = schema.campos.map(c => {
+        let val = r[c.id];
+        if (c.tipo === "date") val = formatarData(val);
+        else if (c.id === "jornada_ativa") val = val ? "Sim" : "Não";
+        return `
+          <div class="detail-item">
+            <b>${c.rotulo}</b>
+            <span>${val || "—"}</span>
+          </div>
+        `;
+      }).join("");
+
+      return `
+        <details class="record-card">
+          <summary class="record-summary">
+            <div class="summary-left">
+              <div>
+                <div class="summary-title">${schema.tituloLinha(r)}</div>
+                <div class="summary-sub">${schema.subLinha(r)}</div>
+              </div>
+            </div>
+            <div class="summary-actions" onclick="event.stopPropagation()">
+              <button class="btn-action" onclick="iniciarEdicao(${r.id})">✏️ Editar</button>
+              <button class="btn-action btn-delete" onclick="excluirRegistro(${r.id})">🗑️ Excluir</button>
+            </div>
+          </summary>
+          <div class="record-details">
+            ${detalhesCampos}
+          </div>
+        </details>
+      `;
+    }).join("");
+  }
+
+  // ================= AÇÕES DO BANCO =================
+  async function carregarRegistros() {
+    const listContainer = document.getElementById("lista-registros");
+    listContainer.innerHTML = `<p style="color: var(--text-muted); font-size: 13px; padding: 12px;">Carregando registros...</p>`;
+
+    const { data, error } = await db.from(tabelaAtual).select("*").order("id", { ascending: false });
+    if (error) {
+      listContainer.innerHTML = `<p class="msg err">Erro: ${error.message}</p>`;
+      return;
+    }
     dadosCarregados = data || [];
     renderizarLista();
   }
 
-  function renderizarLista() {
-    const listContainer = document.getElementById("lista-registros");
-    const busca = document.getElementById("filtro-busca").value.toLowerCase();
-    const schema = SCHEMAS[tabelaAtual];
-
-    const filtrados = dadosCarregados.filter(item => {
-      return Object.values(item).some(val => String(val).toLowerCase().includes(busca));
-    });
-
-    if (filtrados.length === 0) {
-      listContainer.innerHTML = `<p style="color: var(--text-muted); font-size: 13px;">Nenhum registro encontrado.</p>`;
-      return;
-    }
-
-    listContainer.innerHTML = filtrados.map(r => `
-      <div class="record-item">
-        <div class="record-info">
-          <b style="color: var(--text); font-size: 14px;">${schema.tituloLinha(r)}</b>
-          <div style="color: var(--text-muted); font-size: 12px; margin-top: 4px;">ID #${r.id}</div>
-        </div>
-        <div class="record-actions">
-          <button class="btn-editar btn-sm" onclick="iniciarEdicao(${r.id})">✏️ Editar</button>
-          <button class="btn-danger btn-sm" onclick="excluirRegistro(${r.id})">🗑️ Excluir</button>
-        </div>
-      </div>
-    `).join("");
-  }
-
-  // ================= AÇÕES: SALVAR / EDITAR / EXCLUIR =================
   document.getElementById("registro-form").addEventListener("submit", async (e) => {
     e.preventDefault();
     const feedback = document.getElementById("form-feedback");
@@ -261,27 +574,20 @@
     schema.campos.forEach(c => {
       const el = document.getElementById(`campo-${c.id}`);
       let val = el.value.trim();
-      if (c.id === "jornada_ativa") {
-        payload[c.id] = val === "Sim";
-      } else {
-        payload[c.id] = val === "" ? null : val;
-      }
+      if (c.id === "jornada_ativa") payload[c.id] = val === "Sim";
+      else payload[c.id] = val === "" ? null : val;
     });
 
-    let query;
-    if (editandoId) {
-      query = db.from(tabelaAtual).update(payload).eq("id", editandoId);
-    } else {
-      query = db.from(tabelaAtual).insert(payload);
-    }
+    let query = editandoId 
+      ? db.from(tabelaAtual).update(payload).eq("id", editandoId)
+      : db.from(tabelaAtual).insert(payload);
 
     const { error } = await query;
-
     if (error) {
-      feedback.textContent = "Erro ao salvar: " + error.message;
+      feedback.textContent = "Erro: " + error.message;
       feedback.className = "msg err";
     } else {
-      feedback.textContent = "Registro salvo com sucesso!";
+      feedback.textContent = "Salvo com sucesso!";
       feedback.className = "msg ok";
       cancelarEdicao();
       carregarRegistros();
@@ -289,32 +595,25 @@
   });
 
   window.iniciarEdicao = (id) => {
-    const registro = dadosCarregados.find(r => r.id === id);
-    if (!registro) return;
-
+    const r = dadosCarregados.find(item => item.id === id);
+    if (!r) return;
     editandoId = id;
     montarFormulario();
 
     const schema = SCHEMAS[tabelaAtual];
     schema.campos.forEach(c => {
       const el = document.getElementById(`campo-${c.id}`);
-      if (c.id === "jornada_ativa") {
-        el.value = registro[c.id] === false ? "Não" : "Sim";
-      } else {
-        el.value = registro[c.id] ?? "";
-      }
+      if (c.id === "jornada_ativa") el.value = r[c.id] === false ? "Não" : "Sim";
+      else el.value = r[c.id] ?? "";
     });
-
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   window.excluirRegistro = async (id) => {
-    if (!confirm(`Tem certeza que deseja excluir o registro #${id}?`)) return;
-
+    if (!confirm(`Deseja excluir este registro?`)) return;
     const { error } = await db.from(tabelaAtual).delete().eq("id", id);
-    if (error) {
-      alert("Erro ao excluir: " + error.message);
-    } else {
+    if (error) alert("Erro ao excluir: " + error.message);
+    else {
       if (editandoId === id) cancelarEdicao();
       carregarRegistros();
     }
@@ -325,9 +624,7 @@
     document.getElementById("registro-form").reset();
     montarFormulario();
   }
-
   document.getElementById("btn-cancelar").addEventListener("click", cancelarEdicao);
-  document.getElementById("filtro-busca").addEventListener("input", renderizarLista);
 
   // Troca de Abas
   document.querySelectorAll(".tab[data-tabela]").forEach(tab => {
@@ -336,11 +633,12 @@
       tab.classList.add("on");
       tabelaAtual = tab.dataset.tabela;
       cancelarEdicao();
+      montarFiltros();
       carregarRegistros();
     });
   });
 
-  // ================= SEGURANÇA E ACESSO =================
+  // ================= INICIALIZAÇÃO =================
   async function verificarAcesso() {
     const { data: { session }, error } = await db.auth.getSession();
     if (error || !session) {
@@ -348,12 +646,7 @@
       return;
     }
 
-    const { data: perfil } = await db
-      .from("acessos")
-      .select("papel")
-      .eq("user_id", session.user.id)
-      .maybeSingle();
-
+    const { data: perfil } = await db.from("acessos").select("papel").eq("user_id", session.user.id).maybeSingle();
     if (!perfil || (perfil.papel !== "admin" && perfil.papel !== "editor")) {
       document.getElementById("msg-bloqueio").hidden = false;
       setTimeout(() => window.location.replace("calendario.html"), 2000);
@@ -362,6 +655,7 @@
 
     document.getElementById("painel-gestao").hidden = false;
     montarFormulario();
+    montarFiltros();
     carregarRegistros();
   }
 
