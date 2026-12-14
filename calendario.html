@@ -28,7 +28,7 @@ html,body{background:var(--bg)}
 body{margin:0;padding:20px 36px;font-family:var(--font);color:var(--txt)}
 .app{max-width:1680px;margin:0 auto}
 h1{font-size:22px;margin:0 0 4px;color:var(--laranja)}
-.sub{margin:0 0 16px;color:var(--txt2);font-size:13px}
+.sub{margin:0 0 14px;color:var(--txt2);font-size:13px}
 .flabel{font-size:12px;color:var(--muted)}
 
 /* Topo e Abas */
@@ -46,13 +46,26 @@ h1{font-size:22px;margin:0 0 4px;color:var(--laranja)}
 .config-menu{position:absolute;top:calc(100% + 8px);right:0;z-index:30;min-width:180px;padding:8px;border:1px solid var(--line2);border-radius:8px;background:var(--ctl);box-shadow:0 8px 24px #0005;display:grid;gap:6px}
 .config-menu a,.config-menu button{width:100%;padding:8px 10px;border:1px solid var(--line2);border-radius:6px;background:var(--card);color:var(--txt);font:13px var(--font);text-align:left;text-decoration:none;cursor:pointer;display:block}
 
-/* Filtros */
+/* Menus de Filtros Estilo Excel (Checkboxes) */
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .menu-wrap{position:relative}
 .uf-btn{border:1px solid var(--line2);background:var(--ctl);color:var(--txt);border-radius:6px;padding:5px 10px;font:12px var(--font);cursor:pointer}
 .uf-btn:hover{background:var(--hover)}
+.uf-menu{position:absolute;top:calc(100% + 6px);left:0;background:var(--ctl);border:1px solid var(--line2);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.35);padding:10px 12px;width:280px;max-height:340px;overflow:auto;z-index:40;color:var(--txt)}
+.uf-info{font-size:11px;color:var(--txt2);margin-bottom:6px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+.uf-acoes{display:flex;gap:6px;margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}
+.uf-acoes button{border:0;background:var(--ctl2);color:var(--txt);border-radius:4px;padding:5px 10px;font:12px var(--font);cursor:pointer}
 
-/* Grade e Calendário */
+.ev-menu{width:340px}
+.ev-cat{margin:2px 0}
+.ev-cat-head{display:flex;align-items:center;gap:6px;font-size:13px;padding:3px 0;color:var(--txt)}
+.ev-cat-toggle{background:none;border:0;padding:0;font:inherit;color:var(--txt);cursor:pointer;text-align:left}
+.ev-cat-toggle:hover{color:var(--laranja)}
+.ev-filhos{padding:2px 0 4px 26px}
+.ev-item{display:flex;align-items:center;gap:6px;cursor:pointer;font-size:12px;padding:3px 0;color:var(--txt)}
+.ev-item input{width:15px;height:15px;accent-color:var(--laranja)}
+
+/* Grade do Calendário (CENTRALIZADA) */
 .layout{display:flex;gap:24px;align-items:flex-start;margin-bottom:16px}
 .layout>div:first-child{flex:1 1 calc(100% - 390px);min-width:0}
 .side{flex:0 0 370px;min-width:330px;max-width:440px}
@@ -68,21 +81,39 @@ h1{font-size:22px;margin:0 0 4px;color:var(--laranja)}
 .grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));grid-auto-rows:minmax(96px,auto);gap:3px}
 .wd{text-align:center;font-weight:700;font-size:12px;padding:6px 0;color:var(--muted)}
 .wd.dom{color:var(--dom)}
-.day{border:1px solid var(--line);background:var(--day);min-height:96px;border-radius:6px;cursor:pointer;font-family:inherit;color:var(--txt);padding:5px 3px;display:flex;flex-direction:column;align-items:stretch;gap:3px;min-width:0;overflow:hidden}
+
+/* CÉLULA DO DIA CENTRALIZADA */
+.day{
+  border:1px solid var(--line);background:var(--day);min-height:96px;border-radius:6px;
+  cursor:pointer;font-family:inherit;color:var(--txt);padding:6px 4px;
+  display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:4px;
+  min-width:0;overflow:hidden;text-align:center;
+}
 .day:hover{background:var(--hover);border-color:var(--laranja)}
 .day .num{font-size:14px;align-self:center;color:var(--txt)}
+
+/* NÚMEROS DO DOMINGO EM VERMELHO */
+.day.dom:not(.today) .num{color:var(--dom) !important;font-weight:700}
+
 .day.out{background:var(--day-out);color:var(--day-out-txt)}
 .day.has{background:var(--day-has);border-color:var(--day-has-line)}
 .day.has .num{color:var(--laranja2);font-weight:700}
 .day.allcanc{background:var(--day-canc)}
 .day.today{background:var(--laranja);border-color:var(--laranja)}
-.day.today .num{color:#0c0c0e;font-weight:700}
+.day.today .num{color:#0c0c0e !important;font-weight:700}
 .day.sel{outline:2px solid var(--txt);outline-offset:-2px}
 
-.evn{display:block;width:100%;font-size:10px;font-weight:700;color:#fff;border-radius:3px;padding:2px 4px;line-height:13px;overflow:hidden;text-align:left}
-.pill{color:#fff;font-size:10px;font-weight:600;padding:1px 6px;border-radius:10px;white-space:nowrap;line-height:16px}
+/* Pílulas centralizadas */
+.evn{display:block;width:100%;font-size:10px;font-weight:700;color:#fff !important;border-radius:3px;padding:2px 4px;line-height:13px;overflow:hidden;text-align:center}
+.ev{display:flex;flex-wrap:nowrap;align-items:center;justify-content:center;gap:4px;min-width:0;width:100%}
+.pill{color:#ffffff !important;font-size:10px;font-weight:600;padding:2px 8px;border-radius:10px;white-space:nowrap;line-height:16px;display:inline-block;margin:0 auto}
 .pill.cx{text-decoration:line-through;opacity:.7}
-.spill{display:block;width:100%;font-size:10px;font-weight:700;color:#fff;border-radius:3px;padding:2px 4px;line-height:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left}
+.spill{display:block;width:100%;font-size:10px;font-weight:700;color:#fff !important;border-radius:3px;padding:2px 4px;line-height:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
+
+.fer{font-size:9px;font-weight:700;line-height:11px;text-align:center;overflow:hidden}
+.fer.nac{color:var(--ok)}
+.fer.est{color:var(--roxo)}
+.fer.ext{color:#facc15}
 
 .legend{margin-top:10px;font-size:12px;color:var(--txt2);display:flex;gap:14px;flex-wrap:wrap;align-items:center}
 .sw{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:middle}
@@ -95,13 +126,13 @@ th{background:var(--th);color:var(--laranja);text-align:left;padding:8px 12px;po
 td{padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
 tr:nth-child(even) td{background:var(--zebra)}
 
-/* Badges e Chips */
-.chip{display:inline-block;padding:1px 8px;border-radius:10px;font-size:11px;font-weight:600;background:var(--ctl2);color:var(--txt);white-space:nowrap}
-.chip-forte{display:inline-block;padding:2px 9px;border-radius:4px;font-size:11px;font-weight:700;white-space:nowrap}
-.st{display:inline-block;padding:1px 8px;border-radius:10px;font-size:11px;font-weight:600;white-space:nowrap}
-.st.prazo{background:#123524;color:#6ee7a0}
-.st.alt{background:#2c1d4a;color:#d8b4fe}
-.st.canc{background:#2a2a31;color:#d6d6de}
+/* Badges com LETRAS BRANCAS */
+.chip{display:inline-block;padding:1px 8px;border-radius:10px;font-size:11px;font-weight:600;background:var(--ctl2);color:#ffffff !important;white-space:nowrap}
+.chip-forte{display:inline-block;padding:2px 9px;border-radius:4px;font-size:11px;font-weight:700;white-space:nowrap;color:#ffffff !important}
+.st{display:inline-block;padding:1px 8px;border-radius:10px;font-size:11px;font-weight:600;white-space:nowrap;color:#ffffff !important}
+.st.prazo{background:#123524}
+.st.alt{background:#2c1d4a}
+.st.canc{background:#2a2a31}
 
 /* Cards da Lateral */
 .item{border:1px solid var(--line);border-left:4px solid var(--laranja);border-radius:8px;padding:10px 12px;margin-bottom:10px;background:var(--item)}
@@ -190,10 +221,11 @@ tr:nth-child(even) td{background:var(--zebra)}
   </div>
 
   <h1 id="app-titulo">Portal Martech</h1>
-  <p class="sub" id="lida">Painel operacional integrado e acompanhamento de limites.</p>
+  <p class="sub" id="lida">Conectando ao banco de dados...</p>
 
   <!-- ================= ABA 1: CRM MARTECH ================= -->
   <section id="view-crm">
+    <!-- FILTROS ESTILO EXCEL (CHECKBOXES SUSPENSOS) -->
     <div class="row" style="margin-bottom:10px">
       <span class="flabel">Filtrar disparos:</span>
       <select id="crm-f-vert" style="border:1px solid var(--line2);border-radius:6px;padding:6px 8px;background:var(--ctl);color:var(--txt);font:13px var(--font)" onchange="renderCRM()">
@@ -202,27 +234,37 @@ tr:nth-child(even) td{background:var(--zebra)}
         <option value="FCSD">FCSD</option>
         <option value="FORD PRO">FORD PRO</option>
       </select>
-      <select id="crm-f-canal" style="border:1px solid var(--line2);border-radius:6px;padding:6px 8px;background:var(--ctl);color:var(--txt);font:13px var(--font)" onchange="renderCRM()">
-        <option value="">Canal: todos</option>
-        <option value="E-mail">E-mail</option>
-        <option value="Push">Push</option>
-        <option value="Inapp">Inapp</option>
-        <option value="WhatsApp">WhatsApp</option>
-      </select>
-      <select id="crm-f-status" style="border:1px solid var(--line2);border-radius:6px;padding:6px 8px;background:var(--ctl);color:var(--txt);font:13px var(--font)" onchange="renderCRM()">
-        <option value="">Status: todos</option>
-        <option value="MANTEVE">MANTEVE</option>
-        <option value="REMARCADO">REMARCADO</option>
-        <option value="CANCELADO">CANCELADO</option>
-        <option value="EM APROVAÇÃO">EM APROVAÇÃO</option>
-      </select>
+      <div class="row" id="crm-filtros-dropdowns"></div>
+      <div class="menu-wrap" id="ev-wrap">
+        <button type="button" class="uf-btn" id="ev-btn">Eventos: todos ▾</button>
+        <div class="uf-menu ev-menu" id="ev-menu" hidden>
+          <div id="ev-arvore"></div>
+          <div class="uf-acoes">
+            <button type="button" onclick="marcarTodosEventos(true)">Marcar todos</button>
+            <button type="button" onclick="marcarTodosEventos(false)">Limpar</button>
+          </div>
+        </div>
+      </div>
     </div>
 
     <div class="layout">
       <div>
         <div class="cal">
           <div class="cal-head">
-            <h2 id="crm-mes-rotulo">Mês</h2>
+            <div class="cal-head-esq">
+              <h2 id="crm-mes-rotulo">Mês</h2>
+              <div class="menu-wrap" id="uf-wrap">
+                <button type="button" class="uf-btn" id="uf-btn">Feriados estaduais: SP ▾</button>
+                <div class="uf-menu" id="uf-menu" hidden>
+                  <div class="uf-info">Feriados nacionais: sempre ativos.</div>
+                  <div id="uf-lista"></div>
+                  <div class="uf-acoes">
+                    <button type="button" onclick="marcarTodasUFs(true)">Marcar todos</button>
+                    <button type="button" onclick="marcarTodasUFs(false)">Limpar</button>
+                  </div>
+                </div>
+              </div>
+            </div>
             <div class="nav">
               <button type="button" onclick="irHojeCRM()">Hoje</button>
               <button type="button" onclick="mudarMesCRM(-1)">▲</button>
@@ -234,8 +276,11 @@ tr:nth-child(even) td{background:var(--zebra)}
         </div>
         <div class="legend">
           <span><i class="sw" style="background:var(--laranja)"></i>Hoje</span>
+          <span><i class="sw" style="background:var(--dom)"></i>Domingo</span>
           <span><i class="sw" style="background:var(--day-has)"></i>Dia com disparos</span>
           <span><i class="sw" style="background:var(--day-canc)"></i>Todos cancelados</span>
+          <span><i class="sw" style="background:var(--ok)"></i>Feriado nacional</span>
+          <span><i class="sw" style="background:var(--roxo)"></i>Feriado estadual</span>
         </div>
       </div>
       <div class="side">
@@ -332,45 +377,17 @@ tr:nth-child(even) td{background:var(--zebra)}
 
   <!-- ================= ABA 3: SITE ================= -->
   <section id="view-site" hidden>
-    <!-- Legenda de Cores -->
-    <div class="card" style="padding:12px; margin-bottom:12px;">
-      <div style="font-size:12px; display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:8px;">
-        <b style="color:var(--muted)">Status:</b>
-        <span class="chip-forte" style="background:#4a4a4a; color:#fff;">Em análise</span>
-        <span class="chip-forte" style="background:#d32f2f; color:#fff;">Ajuste</span>
-        <span class="chip-forte" style="background:#1565c0; color:#fff;">Desenvolvimento</span>
-        <span class="chip-forte" style="background:#fdd835; color:#15151a;">Validação</span>
-        <span class="chip-forte" style="background:#9ccc65; color:#15151a;">Em deploy</span>
-        <span class="chip-forte" style="background:#d0d0d0; color:#15151a;">Aguardando Materiais</span>
-        <span class="chip-forte" style="background:#7b1fa2; color:#fff;">Fila Pubhub</span>
-        <span class="chip-forte" style="background:#1b5e20; color:#fff;">Publicado</span>
-        <span class="chip-forte" style="background:#ef6c00; color:#fff;">Assets em adaptação</span>
-      </div>
-      <div style="font-size:12px; display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-        <b style="color:var(--muted)">Prioridade:</b>
-        <span class="chip-forte" style="background:#d32f2f; color:#fff;">Alta</span>
-        <span class="chip-forte" style="background:#f9a825; color:#15151a;">Média</span>
-        <span class="chip-forte" style="background:#2e7d32; color:#fff;">Baixa</span>
-      </div>
-    </div>
-
-    <!-- Filtros de Site -->
+    <!-- FILTROS DE SITE ESTILO EXCEL (CHECKBOXES SUSPENSOS) -->
     <div class="row" style="margin-bottom:10px">
       <span class="flabel">Filtrar demandas:</span>
-      <select id="site-f-site" style="border:1px solid var(--line2);border-radius:6px;padding:6px 8px;background:var(--ctl);color:var(--txt);font:13px var(--font)" onchange="renderSite()">
-        <option value="">Site: todos</option>
-        <option value="Site Institucional">Site Institucional</option>
-        <option value="Reparador Ford">Reparador Ford</option>
-        <option value="Ofertas Ford">Ofertas Ford</option>
-        <option value="FordGO">FordGO</option>
-        <option value="Caminhões">Caminhões</option>
-      </select>
-      <select id="site-f-prio" style="border:1px solid var(--line2);border-radius:6px;padding:6px 8px;background:var(--ctl);color:var(--txt);font:13px var(--font)" onchange="renderSite()">
-        <option value="">Prioridade: todos</option>
-        <option value="Alta">Alta</option>
-        <option value="Média">Média</option>
-        <option value="Baixa">Baixa</option>
-      </select>
+      <div class="row" id="site-filtros-dropdowns"></div>
+      <div class="menu-wrap" id="s-pais-wrap">
+        <button type="button" class="uf-btn" id="s-pais-btn">Feriados México/Argentina: nenhum ▾</button>
+        <div class="uf-menu" id="s-pais-menu" hidden>
+          <div class="uf-info">Feriados de México e Argentina</div>
+          <div id="s-pais-lista"></div>
+        </div>
+      </div>
     </div>
 
     <div class="layout">
@@ -387,13 +404,41 @@ tr:nth-child(even) td{background:var(--zebra)}
           <p class="total" id="site-total">Carregando demandas...</p>
           <div class="grid" id="site-grid-dias"></div>
         </div>
-        <div class="legend">
+
+        <!-- LEGENDA DO SITE MOVIDA PARA BAIXO DO CALENDÁRIO -->
+        <div class="legend" style="margin-top:12px;">
           <span><i class="sw" style="background:var(--laranja)"></i>Hoje</span>
+          <span><i class="sw" style="background:var(--dom)"></i>Domingo</span>
+          <span><i class="sw" style="background:var(--ok)"></i>Feriado nacional (Brasil)</span>
+          <span><i class="sw" style="background:#facc15"></i>Feriado México/Argentina</span>
           <span>▶ início</span>
           <span>→ em andamento</span>
           <span>■ publicação</span>
         </div>
+
+        <!-- LEGENDA DE CORES DOS STATUS E PRIORIDADES -->
+        <div class="card" style="padding:12px; margin-top:12px; margin-bottom:0;">
+          <div style="font-size:12px; display:flex; gap:6px; flex-wrap:wrap; align-items:center; margin-bottom:8px;">
+            <b style="color:var(--muted)">Status:</b>
+            <span class="chip-forte" style="background:#4a4a4a;">Em análise</span>
+            <span class="chip-forte" style="background:#d32f2f;">Ajuste</span>
+            <span class="chip-forte" style="background:#1565c0;">Desenvolvimento</span>
+            <span class="chip-forte" style="background:#fdd835;">Validação</span>
+            <span class="chip-forte" style="background:#9ccc65;">Em deploy</span>
+            <span class="chip-forte" style="background:#71717a;">Aguardando Materiais</span>
+            <span class="chip-forte" style="background:#7b1fa2;">Fila Pubhub</span>
+            <span class="chip-forte" style="background:#1b5e20;">Publicado</span>
+            <span class="chip-forte" style="background:#ef6c00;">Assets em adaptação</span>
+          </div>
+          <div style="font-size:12px; display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+            <b style="color:var(--muted)">Prioridade:</b>
+            <span class="chip-forte" style="background:#d32f2f;">Alta</span>
+            <span class="chip-forte" style="background:#f9a825;">Média</span>
+            <span class="chip-forte" style="background:#2e7d32;">Baixa</span>
+          </div>
+        </div>
       </div>
+
       <div class="side">
         <div class="card">
           <h3 id="site-detalhe-titulo">Dia selecionado</h3>
@@ -436,7 +481,14 @@ tr:nth-child(even) td{background:var(--zebra)}
   let siteViewDate = new Date();
   let siteDiaSel = new Date();
 
+  let evOff = new Set();
   let anosOff = new Set();
+  let ufsSel = ["SP"];
+  let paisesSel = new Set();
+
+  // Estados dos filtros estilo Excel
+  let filtrosCRM = { canal: new Set(), status: new Set(), campanha: new Set() };
+  let filtrosSite = { site: new Set(), categoria: new Set(), status: new Set(), prioridade: new Set() };
 
   const MESES = ["Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"];
   const MESES_CURTO = ["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"];
@@ -457,29 +509,86 @@ tr:nth-child(even) td{background:var(--zebra)}
     return Math.round((new Date(d2) - new Date(d1)) / 86400000);
   }
 
-  // ================= CORES DE STATUS DE SITE (EXATAS) =================
+  // ================= FERIADOS (BRASIL, ESTADUAIS SP, MÉXICO, ARGENTINA) =================
+  const ESTADUAIS = [
+    ["AL",16,9,"Emancipação de AL"],["AM",5,9,"Elevação do AM"],["AP",13,9,"Criação do AP"],["BA",2,7,"Independência da BA"],
+    ["CE",25,3,"Data Magna do CE"],["DF",30,11,"Dia do Evangélico (DF)"],["ES",23,10,"Dia do Servidor (ES)"],
+    ["GO",28,10,"Dia do Servidor Público (GO)"],["MA",28,7,"Adesão do MA"],["MS",11,10,"Criação do MS"],
+    ["MT",10,11,"Dia da Consciência Mato-grossense"],["PA",15,8,"Adesão do PA"],["PB",5,8,"Fundação da PB"],
+    ["PE",6,3,"Revolução Pernambucana"],["PI",19,10,"Dia do Piauí"],["PR",19,12,"Emancipação do PR"],
+    ["RJ",23,4,"São Jorge (RJ)"],["RN",3,10,"Mártires de Cunhaú e Uruaçu (RN)"],["RO",4,1,"Criação do RO"],
+    ["RR",5,10,"Criação de RR"],["RS",20,9,"Revolução Farroupilha"],["SE",8,7,"Emancipação de SE"],
+    ["SP",9,7,"Revolução Constitucionalista"],["TO",5,10,"Criação do TO"]
+  ];
+  const UFS_ORDEM = [...new Set(ESTADUAIS.map(x => x[0]))].sort();
+
+  const FER = (() => {
+    function pascoa(ano) {
+      const a = ano % 19, b = Math.floor(ano / 100), c = ano % 100, d = Math.floor(b / 4), e = b % 4;
+      const f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3);
+      const h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4;
+      const l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451);
+      const mes = Math.floor((h + l - 7 * m + 114) / 31);
+      const dia = ((h + l - 7 * m + 114) % 31) + 1;
+      return new Date(ano, mes - 1, dia);
+    }
+    return {
+      doDia(ano, mes, dia, ufs, paises) {
+        const out = [];
+        const iso = `${ano}-${String(mes+1).padStart(2,'0')}-${String(dia).padStart(2,'0')}`;
+        // Nacionais BR
+        if (mes===0&&dia===1) out.push({ nome: "Confraternização", tipo: "nac" });
+        if (mes===3&&dia===21) out.push({ nome: "Tiradentes", tipo: "nac" });
+        if (mes===4&&dia===1) out.push({ nome: "Dia do Trabalho", tipo: "nac" });
+        if (mes===8&&dia===7) out.push({ nome: "Independência", tipo: "nac" });
+        if (mes===9&&dia===12) out.push({ nome: "N. Sra. Aparecida", tipo: "nac" });
+        if (mes===10&&dia===2) out.push({ nome: "Finados", tipo: "nac" });
+        if (mes===10&&dia===15) out.push({ nome: "Proclamação da República", tipo: "nac" });
+        if (mes===10&&dia===20) out.push({ nome: "Consciência Negra", tipo: "nac" });
+        if (mes===11&&dia===25) out.push({ nome: "Natal", tipo: "nac" });
+
+        // Estaduais (SP default)
+        ESTADUAIS.filter(e => ufs.includes(e[0])).forEach(e => {
+          if (mes === e[2]-1 && dia === e[1]) out.push({ nome: e[3], tipo: "est" });
+        });
+
+        // México e Argentina
+        if (paises.has("MX")) {
+          if (mes===0&&dia===1) out.push({ nome: "MX: Año Nuevo", tipo: "ext" });
+          if (mes===8&&dia===16) out.push({ nome: "MX: Independencia", tipo: "ext" });
+        }
+        if (paises.has("AR")) {
+          if (mes===4&&dia===25) out.push({ nome: "AR: Revolución de Mayo", tipo: "ext" });
+          if (mes===6&&dia===9) out.push({ nome: "AR: Día de la Independencia", tipo: "ext" });
+        }
+        return out;
+      }
+    };
+  })();
+
+  // ================= CORES DE STATUS DE SITE (LETRAS BRANCAS) =================
   function obterEstiloStatusSite(statusTxt) {
     const s = norm(statusTxt);
-    if (s.includes("analise")) return { bg: "#4a4a4a", fg: "#ffffff" };
-    if (s.includes("ajust")) return { bg: "#d32f2f", fg: "#ffffff" };
-    if (s.includes("desenvolv")) return { bg: "#1565c0", fg: "#ffffff" };
-    if (s.includes("valid")) return { bg: "#fdd835", fg: "#15151a" };
-    if (s.includes("deploy")) return { bg: "#9ccc65", fg: "#15151a" };
-    if (s.includes("material")) return { bg: "#d0d0d0", fg: "#15151a" };
-    if (s.includes("pubhub")) return { bg: "#7b1fa2", fg: "#ffffff" };
-    if (s.includes("publicad")) return { bg: "#1b5e20", fg: "#ffffff" };
-    if (s.includes("assets") || s.includes("adaptac")) return { bg: "#ef6c00", fg: "#ffffff" };
-    return { bg: "#757575", fg: "#ffffff" };
+    if (s.includes("analise")) return { bg: "#4a4a4a" };
+    if (s.includes("ajust")) return { bg: "#d32f2f" };
+    if (s.includes("desenvolv")) return { bg: "#1565c0" };
+    if (s.includes("valid")) return { bg: "#fdd835" };
+    if (s.includes("deploy")) return { bg: "#9ccc65" };
+    if (s.includes("material")) return { bg: "#71717a" };
+    if (s.includes("pubhub")) return { bg: "#7b1fa2" };
+    if (s.includes("publicad")) return { bg: "#1b5e20" };
+    if (s.includes("assets") || s.includes("adaptac")) return { bg: "#ef6c00" };
+    return { bg: "#757575" };
   }
 
   function obterEstiloPrioridade(prio) {
     const p = norm(prio);
-    if (p.includes("alta")) return { bg: "#d32f2f", fg: "#ffffff" };
-    if (p.includes("media")) return { bg: "#f9a825", fg: "#15151a" };
-    return { bg: "#2e7d32", fg: "#ffffff" };
+    if (p.includes("alta")) return { bg: "#d32f2f" };
+    if (p.includes("media")) return { bg: "#f9a825" };
+    return { bg: "#2e7d32" };
   }
 
-  // ================= NAVEGAÇÃO AUTOMÁTICA PARA MÊS COM DADOS =================
+  // ================= NAVEGAÇÃO AUTOMÁTICA =================
   function irParaMesComDados() {
     if (DADOS.disparos.length > 0) {
       const d = new Date(DADOS.disparos[0].data + "T12:00:00");
@@ -496,7 +605,7 @@ tr:nth-child(even) td{background:var(--zebra)}
     }
   }
 
-  // ================= 1. CARREGAMENTO DOS DADOS DO SUPABASE =================
+  // ================= 1. CARREGAMENTO SUPABASE =================
   async function carregarBanco() {
     try {
       const [rDisp, rEvt, rSite, rBot] = await Promise.all([
@@ -507,11 +616,20 @@ tr:nth-child(even) td{background:var(--zebra)}
       ]);
 
       DADOS.disparos = rDisp.data || [];
-      DADOS.eventos = rEvt.data || [];
+      // Se o evento não tiver data de término, assume que termina no mesmo dia
+      DADOS.eventos = (rEvt.data || []).map(e => ({
+        ...e,
+        data_termino: e.data_termino || e.data_inicio
+      }));
       DADOS.site = rSite.data || [];
       DADOS.botmaker = rBot.data || [];
 
       irParaMesComDados();
+      montarFiltrosExcelCRM();
+      montarFiltrosExcelSite();
+      montarFeriadosUF();
+      montarFeriadosPaises();
+      montarArvoreEventos();
       renderCRM();
       renderBotmaker();
       renderSite();
@@ -519,6 +637,149 @@ tr:nth-child(even) td{background:var(--zebra)}
       console.error("Erro ao carregar dados:", err);
     }
   }
+
+  // ================= FILTROS ESTILO EXCEL (DROPDOWNS COM CHECKBOX) =================
+  function criarFiltroDropdown(nome, id, valores, setRef, callback) {
+    const wrap = document.createElement("div");
+    wrap.className = "menu-wrap";
+
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "uf-btn";
+    btn.textContent = `${nome}: todos ▾`;
+
+    const menu = document.createElement("div");
+    menu.className = "uf-menu";
+    menu.hidden = true;
+
+    const lista = document.createElement("div");
+
+    function atualizarBtn() {
+      const selCount = valores.filter(v => !setRef.has(v)).length;
+      btn.textContent = selCount === valores.length ? `${nome}: todos ▾` : `${nome}: ${selCount} de ${valores.length} ▾`;
+    }
+
+    valores.forEach(v => {
+      const lb = document.createElement("label");
+      lb.className = "ev-item";
+      const cb = document.createElement("input");
+      cb.type = "checkbox";
+      cb.checked = !setRef.has(v);
+      cb.addEventListener("change", () => {
+        if (cb.checked) setRef.delete(v); else setRef.add(v);
+        atualizarBtn();
+        callback();
+      });
+      lb.append(cb, document.createTextNode(v));
+      lista.appendChild(lb);
+    });
+
+    const acoes = document.createElement("div");
+    acoes.className = "uf-acoes";
+    const bTodos = document.createElement("button");
+    bTodos.type = "button";
+    bTodos.textContent = "Marcar todos";
+    bTodos.onclick = () => { setRef.clear(); lista.querySelectorAll("input").forEach(i=>i.checked=true); atualizarBtn(); callback(); };
+
+    const bLimpar = document.createElement("button");
+    bLimpar.type = "button";
+    bLimpar.textContent = "Limpar";
+    bLimpar.onclick = () => { valores.forEach(v=>setRef.add(v)); lista.querySelectorAll("input").forEach(i=>i.checked=false); atualizarBtn(); callback(); };
+
+    acoes.append(bTodos, bLimpar);
+    menu.append(lista, acoes);
+    wrap.append(btn, menu);
+
+    btn.onclick = (e) => {
+      e.stopPropagation();
+      const h = menu.hidden;
+      document.querySelectorAll(".uf-menu").forEach(m => m.hidden = true);
+      menu.hidden = !h;
+    };
+    menu.onclick = (e) => e.stopPropagation();
+
+    return wrap;
+  }
+
+  function montarFiltrosExcelCRM() {
+    const c = document.getElementById("crm-filtros-dropdowns");
+    c.innerHTML = "";
+    const canais = [...new Set(DADOS.disparos.map(d => d.canal).filter(Boolean))];
+    const status = [...new Set(DADOS.disparos.map(d => d.status).filter(Boolean))];
+    const campanhas = [...new Set(DADOS.disparos.map(d => d.campanha).filter(Boolean))];
+
+    c.appendChild(criarFiltroDropdown("Canal", "canal", canais, filtrosCRM.canal, renderCRM));
+    c.appendChild(criarFiltroDropdown("Status", "status", status, filtrosCRM.status, renderCRM));
+    c.appendChild(criarFiltroDropdown("Campanha", "campanha", campanhas, filtrosCRM.campanha, renderCRM));
+  }
+
+  function montarFiltrosExcelSite() {
+    const c = document.getElementById("site-filtros-dropdowns");
+    c.innerHTML = "";
+    const sites = [...new Set(DADOS.site.map(s => s.site).filter(Boolean))];
+    const categorias = [...new Set(DADOS.site.map(s => s.categoria).filter(Boolean))];
+    const status = [...new Set(DADOS.site.map(s => s.status).filter(Boolean))];
+    const prioridades = [...new Set(DADOS.site.map(s => s.prioridade).filter(Boolean))];
+
+    c.appendChild(criarFiltroDropdown("Site", "site", sites, filtrosSite.site, renderSite));
+    c.appendChild(criarFiltroDropdown("Categoria", "cat", categorias, filtrosSite.categoria, renderSite));
+    c.appendChild(criarFiltroDropdown("Status", "st", status, filtrosSite.status, renderSite));
+    c.appendChild(criarFiltroDropdown("Prioridade", "prio", prioridades, filtrosSite.prioridade, renderSite));
+  }
+
+  // ================= FERIADOS MENUS =================
+  function montarFeriadosUF() {
+    const list = document.getElementById("uf-lista");
+    list.innerHTML = UFS_ORDEM.map(uf => `
+      <label class="ev-item">
+        <input type="checkbox" value="${uf}" ${ufsSel.includes(uf)?'checked':''} onchange="toggleUF('${uf}', this.checked)">
+        <span>${uf}</span>
+      </label>
+    `).join("");
+  }
+  window.toggleUF = (uf, checked) => {
+    if (checked) { if(!ufsSel.includes(uf)) ufsSel.push(uf); }
+    else { ufsSel = ufsSel.filter(u => u !== uf); }
+    document.getElementById("uf-btn").textContent = `Feriados estaduais: ${ufsSel.length ? ufsSel.join(', ') : 'nenhum'} ▾`;
+    renderCRM();
+  };
+  window.marcarTodasUFs = (m) => {
+    ufsSel = m ? [...UFS_ORDEM] : [];
+    document.querySelectorAll("#uf-lista input").forEach(i => i.checked = m);
+    document.getElementById("uf-btn").textContent = `Feriados estaduais: ${m ? 'todos' : 'nenhum'} ▾`;
+    renderCRM();
+  };
+
+  function montarFeriadosPaises() {
+    const list = document.getElementById("s-pais-lista");
+    list.innerHTML = `
+      <label class="ev-item"><input type="checkbox" onchange="togglePais('MX', this.checked)"> México (MX)</label>
+      <label class="ev-item"><input type="checkbox" onchange="togglePais('AR', this.checked)"> Argentina (AR)</label>
+    `;
+  }
+  window.togglePais = (p, c) => {
+    if (c) paisesSel.add(p); else paisesSel.delete(p);
+    document.getElementById("s-pais-btn").textContent = `Feriados México/Argentina: ${paisesSel.size ? [...paisesSel].join(', ') : 'nenhum'} ▾`;
+    renderSite();
+  };
+
+  // ================= EVENTOS ÁRVORE =================
+  function montarArvoreEventos() {
+    const container = document.getElementById("ev-arvore");
+    if (!DADOS.eventos.length) { container.innerHTML = `<p style="font-size:12px;color:var(--muted)">Nenhum evento registrado.</p>`; return; }
+    container.innerHTML = DADOS.eventos.map(e => `
+      <label class="ev-item">
+        <input type="checkbox" checked onchange="toggleEvento('${e.id}', this.checked)">
+        <span>${e.evento} (${e.vertical})</span>
+      </label>
+    `).join("");
+  }
+  window.toggleEvento = (id, c) => { if (c) evOff.delete(String(id)); else evOff.add(String(id)); renderCRM(); };
+  window.marcarTodosEventos = (m) => {
+    document.querySelectorAll("#ev-arvore input").forEach(cb => cb.checked = m);
+    if (m) evOff.clear(); else DADOS.eventos.forEach(e => evOff.add(String(e.id)));
+    renderCRM();
+  };
 
   // ================= 2. ABA CRM =================
   function mudarMesCRM(delta) { crmViewDate.setMonth(crmViewDate.getMonth() + delta); renderCRM(); }
@@ -537,13 +798,12 @@ tr:nth-child(even) td{background:var(--zebra)}
     if (mesRotulo) mesRotulo.textContent = `${MESES[mes]} de ${ano}`;
 
     const fVert = document.getElementById("crm-f-vert") ? document.getElementById("crm-f-vert").value : "";
-    const fCanal = document.getElementById("crm-f-canal") ? document.getElementById("crm-f-canal").value : "";
-    const fStatus = document.getElementById("crm-f-status") ? document.getElementById("crm-f-status").value : "";
 
     const filtrados = DADOS.disparos.filter(d => {
       if (fVert && d.vertical !== fVert) return false;
-      if (fCanal && d.canal !== fCanal) return false;
-      if (fStatus && d.status !== fStatus) return false;
+      if (filtrosCRM.canal.has(d.canal)) return false;
+      if (filtrosCRM.status.has(d.status)) return false;
+      if (filtrosCRM.campanha.has(d.campanha)) return false;
       return true;
     });
 
@@ -573,12 +833,17 @@ tr:nth-child(even) td{background:var(--zebra)}
       const selStr = crmDiaSel.toISOString().slice(0, 10);
 
       for (let d = 1; d <= totalDiasMes; d++) {
+        const dataObj = new Date(ano, mes, d, 12);
         const dataIso = `${ano}-${String(mes + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
         const ehHoje = dataIso === hojeStr ? "today" : "";
         const ehSel = dataIso === selStr ? "sel" : "";
+        
+        // DOMINGO EM VERMELHO
+        const ehDom = dataObj.getDay() === 0 ? "dom" : "";
 
         const disparosDia = filtrados.filter(x => x.data === dataIso);
-        const eventosDia = DADOS.eventos.filter(e => dataIso >= e.data_inicio && (!e.data_termino || dataIso <= e.data_termino));
+        const eventosDia = DADOS.eventos.filter(e => !evOff.has(String(e.id)) && dataIso >= e.data_inicio && (!e.data_termino || dataIso <= e.data_termino));
+        const feriadosDia = FER.doDia(ano, mes, d, ufsSel, paisesSel);
 
         const temDisp = disparosDia.length ? "has" : "";
         const todosCanc = disparosDia.length && disparosDia.every(x => x.status === "CANCELADO") ? "allcanc" : "";
@@ -590,13 +855,16 @@ tr:nth-child(even) td{background:var(--zebra)}
         itemsHtml += disparosDia.slice(0, 3).map(x => {
           let cor = x.canal === "WhatsApp" ? "#22c55e" : x.canal === "Push" ? "#eab308" : x.canal === "Inapp" ? "#0b8a93" : "#1257b8";
           if (x.status === "CANCELADO") cor = "#757575";
-          return `<div class="ev" style="margin-bottom:2px;"><span class="pill ${x.status==='CANCELADO'?'cx':''}" style="background:${cor};">${x.vertical || ''} ${x.canal}</span></div>`;
+          return `<div class="ev"><span class="pill ${x.status==='CANCELADO'?'cx':''}" style="background:${cor};">${x.vertical || ''} ${x.canal}</span></div>`;
         }).join("");
 
+        let ferHtml = feriadosDia.map(f => `<span class="fer ${f.tipo}">${f.nome}</span>`).join("");
+
         grid.innerHTML += `
-          <div class="day ${ehHoje} ${ehSel} ${temDisp} ${todosCanc}" onclick="selecionarDiaCRM('${dataIso}')">
+          <div class="day ${ehHoje} ${ehSel} ${temDisp} ${todosCanc} ${ehDom}" onclick="selecionarDiaCRM('${dataIso}')">
             <span class="num">${d}</span>
             ${itemsHtml}
+            ${ferHtml}
           </div>
         `;
       }
@@ -620,7 +888,7 @@ tr:nth-child(even) td{background:var(--zebra)}
 
     const box = document.getElementById("crm-detalhe-lista");
     const disparos = DADOS.disparos.filter(d => d.data === dataIso);
-    const eventos = DADOS.eventos.filter(e => dataIso >= e.data_inicio && (!e.data_termino || dataIso <= e.data_termino));
+    const eventos = DADOS.eventos.filter(e => !evOff.has(String(e.id)) && dataIso >= e.data_inicio && (!e.data_termino || dataIso <= e.data_termino));
 
     const cardEvt = document.getElementById("crm-evento-conteudo");
     if (cardEvt) {
@@ -640,13 +908,13 @@ tr:nth-child(even) td{background:var(--zebra)}
         `).join("");
       } else {
         document.getElementById("crm-evento-titulo").textContent = "Nenhum evento";
-        cardEvt.innerHTML = `<p style="font-size:12px; color:var(--text-muted); padding:4px;">Nenhum evento ativo neste dia.</p>`;
+        cardEvt.innerHTML = `<p style="font-size:12px; color:var(--muted); padding:4px;">Nenhum evento ativo neste dia.</p>`;
       }
     }
 
     if (!box) return;
     if (!disparos.length) {
-      box.innerHTML = `<p style="color:var(--text-muted); padding:10px;">Nenhum disparo neste dia.</p>`;
+      box.innerHTML = `<p style="color:var(--muted); padding:10px;">Nenhum disparo neste dia.</p>`;
       return;
     }
 
@@ -670,7 +938,7 @@ tr:nth-child(even) td{background:var(--zebra)}
     const box = document.getElementById("crm-tabela-mes");
     if (!box) return;
     if (!doMes.length) {
-      box.innerHTML = `<p style="color:var(--text-muted); padding:10px;">Nenhum disparo neste mês.</p>`;
+      box.innerHTML = `<p style="color:var(--muted); padding:10px;">Nenhum disparo neste mês.</p>`;
       return;
     }
 
@@ -678,7 +946,7 @@ tr:nth-child(even) td{background:var(--zebra)}
       <table>
         <thead>
           <tr>
-            <th>Data do disparo</th><th>Vertical</th><th>Assunto</th><th>Canal</th><th>Jornada</th><th>Taxonomia</th><th>Status</th>
+            <th>Data do disparo</th><th>Vertical</th><th>Assunto</th><th>Canal</th><th>Campanha</th><th>Taxonomia</th><th>Status</th>
           </tr>
         </thead>
         <tbody>
@@ -689,7 +957,7 @@ tr:nth-child(even) td{background:var(--zebra)}
                 <td><b>${fmtDataBR(d.data)}</b></td>
                 <td><span class="chip">${d.vertical}</span></td>
                 <td>${d.assunto}</td>
-                <td><span class="chip-forte" style="background:${corCanal}; color:#fff;">${d.canal}</span></td>
+                <td><span class="chip-forte" style="background:${corCanal}; color:#ffffff !important;">${d.canal}</span></td>
                 <td>${d.campanha || '—'}</td>
                 <td>${d.taxonomia_disparo || '—'}</td>
                 <td><span class="st ${d.status==='CANCELADO'?'canc':d.status==='REMARCADO'?'alt':'prazo'}">${d.status}</span></td>
@@ -708,7 +976,6 @@ tr:nth-child(even) td{background:var(--zebra)}
     if (!svg || !leg) return;
 
     const canais = { "E-mail": 0, "WhatsApp": 0, "Push": 0, "Inapp": 0 };
-
     DADOS.disparos.filter(d => d.status !== "CANCELADO").forEach(d => {
       if (canais[d.canal] !== undefined) canais[d.canal]++;
     });
@@ -719,7 +986,7 @@ tr:nth-child(even) td{background:var(--zebra)}
 
     if (!tot) {
       svg.innerHTML = `<circle cx="100" cy="100" r="75" fill="none" stroke="var(--line2)" stroke-width="30"/>`;
-      leg.innerHTML = `<p style="color:var(--text-muted); font-size:12px;">Nenhum disparo ativo.</p>`;
+      leg.innerHTML = `<p style="color:var(--muted); font-size:12px;">Nenhum disparo ativo.</p>`;
       return;
     }
 
@@ -766,7 +1033,7 @@ tr:nth-child(even) td{background:var(--zebra)}
 
     const listaAnos = Object.keys(anos).sort();
     if (!listaAnos.length) {
-      box.innerHTML = `<p style="color:var(--text-muted); font-size:12px; text-align:center;">Nenhum evento registrado.</p>`;
+      box.innerHTML = `<p style="color:var(--muted); font-size:12px; text-align:center;">Nenhum evento registrado.</p>`;
       comp.innerHTML = "";
       return;
     }
@@ -798,7 +1065,7 @@ tr:nth-child(even) td{background:var(--zebra)}
     const box = document.getElementById("crm-linhas-container");
     const comp = document.getElementById("crm-linhas-comparativo");
     if (!box) return;
-    if (!listaAnos.length) { box.innerHTML = `<p style="color:var(--text-muted); text-align:center;">Nenhum ano selecionado.</p>`; if(comp) comp.innerHTML = ""; return; }
+    if (!listaAnos.length) { box.innerHTML = `<p style="color:var(--muted); text-align:center;">Nenhum ano selecionado.</p>`; if(comp) comp.innerHTML = ""; return; }
 
     const coresAnos = ["#60a5fa", "#ff8a1f", "#4ade80", "#c084fc"];
     const W = 780, H = 220, pl = 30, pr = 20, pt = 20, pb = 30;
@@ -864,7 +1131,7 @@ tr:nth-child(even) td{background:var(--zebra)}
           <td>${m.sessoes_outbound.toLocaleString("pt-BR")}</td>
           <td>${m.limite_diario_meta.toLocaleString("pt-BR")}</td>
           <td style="color:var(--green);">+${Math.max(0, m.limite_diario_meta - m.total_sessoes).toLocaleString("pt-BR")}</td>
-          <td><span class="chip-forte" style="background:#1b5e20; color:#fff;">${m.templates_ativos} aprovados</span></td>
+          <td><span class="chip-forte" style="background:#1b5e20;">${m.templates_ativos} aprovados</span></td>
         </tr>
       `).join("");
     }
@@ -880,19 +1147,18 @@ tr:nth-child(even) td{background:var(--zebra)}
     const siteMesEl = document.getElementById("site-mes-rotulo");
     if (siteMesEl) siteMesEl.textContent = `${MESES[mes]} de ${ano}`;
 
-    const fSite = document.getElementById("site-f-site") ? document.getElementById("site-f-site").value : "";
-    const fPrio = document.getElementById("site-f-prio") ? document.getElementById("site-f-prio").value : "";
-
     const filtrados = DADOS.site.filter(s => {
-      if (fSite && s.site !== fSite) return false;
-      if (fPrio && s.prioridade !== fPrio) return false;
+      if (filtrosSite.site.has(s.site)) return false;
+      if (filtrosSite.categoria.has(s.categoria)) return false;
+      if (filtrosSite.status.has(s.status)) return false;
+      if (filtrosSite.prioridade.has(s.prioridade)) return false;
       return true;
     });
 
     const siteTotEl = document.getElementById("site-total");
     if (siteTotEl) siteTotEl.innerHTML = `Total no mês: <b>${filtrados.length} demandas</b>`;
 
-    // Grade do Site com a Trilha Contínua
+    // Grade do Site (com Domingo em vermelho e centralizado)
     const grid = document.getElementById("site-grid-dias");
     if (grid) {
       grid.innerHTML = DIAS_SEMANA.map((d, i) => `<div class="wd ${i===0?'dom':''}">${d}</div>`).join("");
@@ -909,9 +1175,11 @@ tr:nth-child(even) td{background:var(--zebra)}
       const selStr = siteDiaSel.toISOString().slice(0, 10);
 
       for (let d = 1; d <= totalDiasMes; d++) {
+        const dataObj = new Date(ano, mes, d, 12);
         const dataIso = `${ano}-${String(mes + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
         const ehHoje = dataIso === hojeStr ? "today" : "";
         const ehSel = dataIso === selStr ? "sel" : "";
+        const ehDom = dataObj.getDay() === 0 ? "dom" : "";
 
         const demandasDoDia = filtrados.filter(s => {
           const ini = s.inicio_da_implementacao || s.data_recebimento_demanda;
@@ -919,18 +1187,23 @@ tr:nth-child(even) td{background:var(--zebra)}
           return dataIso >= ini && dataIso <= fim;
         });
 
+        const feriadosDia = FER.doDia(ano, mes, d, ufsSel, paisesSel);
+
         let itemsHtml = demandasDoDia.slice(0, 3).map(s => {
           const ehIni = s.inicio_da_implementacao === dataIso;
           const ehFim = s.data_publicacao === dataIso;
           const icone = ehIni ? "▶ " : ehFim ? "■ " : "→ ";
           const st = obterEstiloStatusSite(s.status);
-          return `<span class="spill" style="background:${st.bg}; color:${st.fg};">${icone}${s.demanda}</span>`;
+          return `<span class="spill" style="background:${st.bg};">${icone}${s.demanda}</span>`;
         }).join("");
 
+        let ferHtml = feriadosDia.map(f => `<span class="fer ${f.tipo}">${f.nome}</span>`).join("");
+
         grid.innerHTML += `
-          <div class="day ${ehHoje} ${ehSel} ${demandasDoDia.length?'has':''}" onclick="selecionarDiaSite('${dataIso}')">
+          <div class="day ${ehHoje} ${ehSel} ${demandasDoDia.length?'has':''} ${ehDom}" onclick="selecionarDiaSite('${dataIso}')">
             <span class="num">${d}</span>
             ${itemsHtml}
+            ${ferHtml}
           </div>
         `;
       }
@@ -966,7 +1239,7 @@ tr:nth-child(even) td{background:var(--zebra)}
     });
 
     if (!demandas.length) {
-      box.innerHTML = `<p style="color:var(--text-muted); padding:10px;">Nenhuma demanda neste dia.</p>`;
+      box.innerHTML = `<p style="color:var(--muted); padding:10px;">Nenhuma demanda neste dia.</p>`;
       return;
     }
 
@@ -977,11 +1250,11 @@ tr:nth-child(even) td{background:var(--zebra)}
         <div class="item" style="border-left-color: ${st.bg};">
           <div class="topo">
             <span class="chip">${s.site}</span>
-            <span class="chip-forte" style="background:${st.bg}; color:${st.fg};">${s.status || '—'}</span>
+            <span class="chip-forte" style="background:${st.bg};">${s.status || '—'}</span>
           </div>
           <div style="font-weight:700; font-size:14px; margin:6px 0;">${s.demanda}</div>
           <div style="font-size:12px; margin-bottom:6px;">
-            Prioridade: <span class="chip-forte" style="background:${pr.bg}; color:${pr.fg};">${s.prioridade || '—'}</span>
+            Prioridade: <span class="chip-forte" style="background:${pr.bg};">${s.prioridade || '—'}</span>
           </div>
           <!-- CATEGORIA 100% SEM COR -->
           <div style="font-size:12px; margin-bottom:8px; color:var(--text);">
@@ -1009,7 +1282,7 @@ tr:nth-child(even) td{background:var(--zebra)}
     if (tit) tit.textContent = `Demandas Cadastradas (${lista.length})`;
 
     if (!lista.length) {
-      box.innerHTML = `<p style="color:var(--text-muted); padding:10px;">Nenhuma demanda cadastrada.</p>`;
+      box.innerHTML = `<p style="color:var(--muted); padding:10px;">Nenhuma demanda cadastrada.</p>`;
       return;
     }
 
@@ -1030,10 +1303,9 @@ tr:nth-child(even) td{background:var(--zebra)}
                 <td><b>${fmtDataBR(s.data_publicacao)}</b></td>
                 <td><b>${s.demanda}</b></td>
                 <td>${s.site}</td>
-                <td><span class="chip-forte" style="background:${pr.bg}; color:${pr.fg};">${s.prioridade || '—'}</span></td>
-                <!-- CATEGORIA SEM COR -->
+                <td><span class="chip-forte" style="background:${pr.bg};">${s.prioridade || '—'}</span></td>
                 <td style="color:var(--text); font-weight:500;">${s.categoria || '—'}</td>
-                <td><span class="chip-forte" style="background:${st.bg}; color:${st.fg};">${s.status || '—'}</span></td>
+                <td><span class="chip-forte" style="background:${st.bg};">${s.status || '—'}</span></td>
               </tr>
             `;
           }).join("")}
@@ -1118,6 +1390,11 @@ tr:nth-child(even) td{background:var(--zebra)}
     cfgBtn.addEventListener("click", (e) => { e.stopPropagation(); cfgMenu.hidden = !cfgMenu.hidden; });
     document.addEventListener("click", () => { cfgMenu.hidden = true; });
   }
+
+  // Fecha menus ao clicar fora
+  document.addEventListener("click", () => {
+    document.querySelectorAll(".uf-menu").forEach(m => m.hidden = true);
+  });
 
   const btnSair = document.getElementById("btn-sair");
   if (btnSair) {
