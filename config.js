@@ -1,11 +1,17 @@
-// config.js - Configurações centrais do sistema
+// config.js - Configurações Centrais e Globais do Sistema
+
 const SUPABASE_URL = "https://dordchzijkxggdfhcmfa.supabase.co"; 
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_ZhSlgfhBPnNFgd7w9Xuzxw_dHPj7cXO";
 
-// Inicializa o cliente do Supabase
-const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+// 1. Inicialização Global Segura (acessível por qualquer tela)
+if (window.supabase) {
+  window.db = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+  window.sb = window.db; // Garante compatibilidade se algum script chamar 'sb'
+} else {
+  console.error("Aviso: A biblioteca do Supabase ainda não foi carregada no HTML.");
+}
 
-// Controle do Tema (Claro / Escuro)
+// 2. Controle de Tema Global (Claro / Escuro)
 const THEME_KEY = "martech-tema";
 
 function aplicarTema(tema) {
@@ -22,7 +28,7 @@ function alternarTema() {
   aplicarTema(atual);
 }
 
-// Carrega o tema salvo
+// Aplica o tema salvo assim que carregar
 let temaSalvo = "dark";
 try { 
   temaSalvo = localStorage.getItem(THEME_KEY) === "light" ? "light" : "dark"; 
