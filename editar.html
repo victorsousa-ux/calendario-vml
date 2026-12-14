@@ -52,7 +52,6 @@
     h1 { font-size: 22px; color: var(--accent); margin-bottom: 4px; }
     .sub { font-size: 13px; color: var(--text-muted); margin-bottom: 16px; }
 
-    /* Topo e Botões */
     .btn-top {
       border: 1px solid var(--line2);
       background: var(--card);
@@ -69,7 +68,6 @@
     }
     .btn-top:hover { border-color: var(--accent); color: var(--accent); }
 
-    /* Navegador de Abas */
     .navegador {
       display: flex;
       align-items: flex-end;
@@ -96,7 +94,6 @@
     .tab:hover { filter: brightness(1.08); color: var(--text); }
     .tab.on { background: var(--card); color: var(--accent); font-weight: 700; }
 
-    /* Card Genérico */
     .card {
       background: var(--card);
       border: 1px solid var(--line);
@@ -106,7 +103,6 @@
     }
     .card h2 { font-size: 16px; color: var(--accent); margin-bottom: 14px; }
 
-    /* Formulário Grid */
     .form-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
@@ -141,7 +137,6 @@
     }
     .btn-salvar:hover { opacity: 0.9; }
 
-    /* ================= BARRA DE FILTROS ================= */
     .filter-bar {
       display: flex;
       align-items: center;
@@ -162,7 +157,6 @@
     }
     .filter-label { font-size: 12px; font-weight: 700; color: var(--accent); margin-right: 4px; }
 
-    /* ================= CARDS EXPANSÍVEIS (ACCORDION) ================= */
     .records-list { display: grid; gap: 8px; }
     
     details.record-card {
@@ -220,7 +214,6 @@
     .btn-delete { background: var(--red); color: #fff; border-color: var(--red); }
     .btn-delete:hover { opacity: 0.9; color: #fff; }
 
-    /* Conteúdo Completo Aberto */
     .record-details {
       margin-top: 14px;
       padding-top: 12px;
@@ -255,7 +248,6 @@
   <p id="msg-bloqueio" class="msg err" hidden>⛔ Acesso negado. Apenas Administradores e Editores podem acessar.</p>
 
   <div id="painel-gestao" hidden>
-    <!-- Abas de Navegação -->
     <div class="navegador">
       <button type="button" class="tab on" id="tab-disparos" data-tabela="crm_disparos">Disparos CRM</button>
       <button type="button" class="tab" id="tab-eventos" data-tabela="crm_eventos">Eventos CRM</button>
@@ -286,11 +278,20 @@
 
 <script src="config.js"></script>
 <script>
+  function esc(str) {
+    if (str === null || str === undefined) return "";
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
   let tabelaAtual = "crm_disparos";
   let editandoId = null;
   let dadosCarregados = [];
 
-  // ================= SCHEMAS COMPLETOS =================
   const SCHEMAS = {
     crm_disparos: {
       titulo: "Disparo CRM",
@@ -374,11 +375,12 @@
 
   function formatarData(val) {
     if (!val) return "—";
-    const [y, m, d] = String(val).slice(0, 10).split("-");
+    const parts = String(val).slice(0, 10).split("-");
+    if (parts.length < 3) return "—";
+    const [y, m, d] = parts;
     return `${d}/${m}/${y}`;
   }
 
-  // ================= FORMULÁRIO =================
   function montarFormulario() {
     const schema = SCHEMAS[tabelaAtual];
     document.getElementById("form-titulo").textContent = editandoId ? `Editar ${schema.titulo}` : `Novo ${schema.titulo}`;
@@ -424,7 +426,6 @@
     });
   }
 
-  // ================= BARRA DE FILTROS =================
   function montarFiltros() {
     const container = document.getElementById("filtros-container");
     container.innerHTML = `<span class="filter-label">Filtrar:</span>`;
@@ -475,19 +476,16 @@
     container.appendChild(btnLimpar);
   }
 
-  // ================= RENDERIZAR CARDS EXPANSÍVEIS (ACCORDION) =================
   function renderizarLista() {
     const listContainer = document.getElementById("lista-registros");
     const schema = SCHEMAS[tabelaAtual];
 
-    // Leitura dos valores dos filtros
     const valoresFiltro = {};
     schema.filtros.forEach(f => {
       const el = document.getElementById(`filtro-${f.id}`);
       if (el) valoresFiltro[f.id] = el.value.trim().toLowerCase();
     });
 
-    // Filtra os dados em tempo real
     const filtrados = dadosCarregados.filter(item => {
       for (const [campo, val] of Object.entries(valoresFiltro)) {
         if (!val) continue;
@@ -497,7 +495,6 @@
         } else {
           const itemVal = String(item[campo] ?? "").toLowerCase();
           if (val.includes("-")) {
-            // Comparação de data
             if (!itemVal.startsWith(val)) return false;
           } else if (itemVal !== val) {
             return false;
@@ -512,7 +509,6 @@
       return;
     }
 
-    // Renderiza cada registro como um <details> expansível
     listContainer.innerHTML = filtrados.map(r => {
       const detalhesCampos = schema.campos.map(c => {
         let val = r[c.id];
@@ -520,8 +516,8 @@
         else if (c.id === "jornada_ativa") val = val ? "Sim" : "Não";
         return `
           <div class="detail-item">
-            <b>${c.rotulo}</b>
-            <span>${val || "—"}</span>
+            <b>${esc(c.rotulo)}</b>
+            <span>${esc(val || "—")}</span>
           </div>
         `;
       }).join("");
@@ -531,8 +527,8 @@
           <summary class="record-summary">
             <div class="summary-left">
               <div>
-                <div class="summary-title">${schema.tituloLinha(r)}</div>
-                <div class="summary-sub">${schema.subLinha(r)}</div>
+                <div class="summary-title">${esc(schema.tituloLinha(r))}</div>
+                <div class="summary-sub">${esc(schema.subLinha(r))}</div>
               </div>
             </div>
             <div class="summary-actions" onclick="event.stopPropagation()">
@@ -548,14 +544,13 @@
     }).join("");
   }
 
-  // ================= AÇÕES DO BANCO =================
   async function carregarRegistros() {
     const listContainer = document.getElementById("lista-registros");
     listContainer.innerHTML = `<p style="color: var(--text-muted); font-size: 13px; padding: 12px;">Carregando registros...</p>`;
 
     const { data, error } = await db.from(tabelaAtual).select("*").order("id", { ascending: false });
     if (error) {
-      listContainer.innerHTML = `<p class="msg err">Erro: ${error.message}</p>`;
+      listContainer.innerHTML = `<p class="msg err">Erro: ${esc(error.message)}</p>`;
       return;
     }
     dadosCarregados = data || [];
@@ -626,7 +621,6 @@
   }
   document.getElementById("btn-cancelar").addEventListener("click", cancelarEdicao);
 
-  // Troca de Abas
   document.querySelectorAll(".tab[data-tabela]").forEach(tab => {
     tab.addEventListener("click", () => {
       document.querySelectorAll(".tab[data-tabela]").forEach(t => t.classList.remove("on"));
@@ -638,7 +632,6 @@
     });
   });
 
-  // ================= INICIALIZAÇÃO =================
   async function verificarAcesso() {
     const { data: { session }, error } = await db.auth.getSession();
     if (error || !session) {
