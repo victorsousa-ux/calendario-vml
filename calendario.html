@@ -20,6 +20,11 @@
     <button type="button" class="tab" data-aba="site">Site</button>
 
     <div class="nav-acoes">
+      <!-- Botão que SÓ APARECE para Admin/Editor -->
+      <a href="editar.html" id="btn-editar" class="btn" style="background: var(--line2); color: var(--text); border: 1px solid var(--line); font-size: 12px; padding: 6px 12px; border-radius: 6px; text-decoration: none;" hidden>
+        ✏️ Adicionar / Editar Dados
+      </a>
+
       <button type="button" class="tema-btn" id="btn-tema" onclick="alternarTema()">☀️ Claro</button>
 
       <!-- Engrenagem com Menu Suspenso -->
@@ -108,7 +113,7 @@
 
 <script src="config.js"></script>
 <script>
-  // 1. Controle de Abas
+  // 1. Controle das Abas
   function ativarAba(nome) {
     document.querySelectorAll(".tab").forEach(t => {
       const on = t.dataset.aba === nome;
@@ -194,12 +199,24 @@
     document.getElementById("tabela-botmaker").innerHTML = linhas;
   }
 
-  // 4. Sessão
+  // 4. Validação de Sessão e Controle do Botão de Edição
   async function iniciar() {
     const { data: { session }, error } = await db.auth.getSession();
     if (error || !session) {
       window.location.replace("index.html");
       return;
+    }
+
+    // Consulta se o usuário tem papel 'admin' ou 'editor'
+    const { data: perfil } = await db
+      .from("acessos")
+      .select("papel")
+      .eq("user_id", session.user.id)
+      .maybeSingle();
+
+    if (perfil && (perfil.papel === "admin" || perfil.papel === "editor")) {
+      // Exibe o botão de Adicionar / Editar Dados
+      document.getElementById("btn-editar").hidden = false;
     }
   }
 
