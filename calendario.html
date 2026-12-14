@@ -28,7 +28,7 @@ html,body{background:var(--bg)}
 body{margin:0;padding:20px 36px;font-family:var(--font);color:var(--txt)}
 .app{max-width:1680px;margin:0 auto}
 h1{font-size:22px;margin:0 0 4px;color:var(--laranja)}
-.sub{margin:0 0 14px;color:var(--txt2);font-size:13px}
+.sub{margin:0 0 16px;color:var(--txt2);font-size:13px}
 .flabel{font-size:12px;color:var(--muted)}
 
 /* Topo e Abas */
@@ -51,19 +51,6 @@ h1{font-size:22px;margin:0 0 4px;color:var(--laranja)}
 .menu-wrap{position:relative}
 .uf-btn{border:1px solid var(--line2);background:var(--ctl);color:var(--txt);border-radius:6px;padding:5px 10px;font:12px var(--font);cursor:pointer}
 .uf-btn:hover{background:var(--hover)}
-.uf-menu{position:absolute;top:calc(100% + 6px);left:0;background:var(--ctl);border:1px solid var(--line2);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.35);padding:10px 12px;width:280px;max-height:340px;overflow:auto;z-index:20;color:var(--txt)}
-.uf-info{font-size:11px;color:var(--txt2);margin-bottom:6px;padding-bottom:6px;border-bottom:1px solid var(--line)}
-.uf-acoes{display:flex;gap:6px;margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}
-.uf-acoes button{border:0;background:var(--ctl2);color:var(--txt);border-radius:4px;padding:5px 10px;font:12px var(--font);cursor:pointer}
-
-.ev-menu{width:340px}
-.ev-cat{margin:2px 0}
-.ev-cat-head{display:flex;align-items:center;gap:6px;font-size:13px;padding:3px 0;color:var(--txt)}
-.ev-cat-toggle{background:none;border:0;padding:0;font:inherit;color:var(--txt);cursor:pointer;text-align:left}
-.ev-cat-toggle:hover{color:var(--laranja)}
-.ev-filhos{padding:2px 0 4px 26px}
-.ev-item{display:flex;align-items:center;gap:6px;cursor:pointer;font-size:12px;padding:2px 0;color:var(--txt)}
-.ev-sub{color:var(--muted);font-size:11px}
 
 /* Grade e Calendário */
 .layout{display:flex;gap:24px;align-items:flex-start;margin-bottom:16px}
@@ -82,7 +69,7 @@ h1{font-size:22px;margin:0 0 4px;color:var(--laranja)}
 .wd{text-align:center;font-weight:700;font-size:12px;padding:6px 0;color:var(--muted)}
 .wd.dom{color:var(--dom)}
 .day{border:1px solid var(--line);background:var(--day);min-height:96px;border-radius:6px;cursor:pointer;font-family:inherit;color:var(--txt);padding:5px 3px;display:flex;flex-direction:column;align-items:stretch;gap:3px;min-width:0;overflow:hidden}
-.day:hover{background:var(--hover)}
+.day:hover{background:var(--hover);border-color:var(--laranja)}
 .day .num{font-size:14px;align-self:center;color:var(--txt)}
 .day.out{background:var(--day-out);color:var(--day-out-txt)}
 .day.has{background:var(--day-has);border-color:var(--day-has-line)}
@@ -94,6 +81,7 @@ h1{font-size:22px;margin:0 0 4px;color:var(--laranja)}
 
 .evn{display:block;width:100%;font-size:10px;font-weight:700;color:#fff;border-radius:3px;padding:2px 4px;line-height:13px;overflow:hidden;text-align:left}
 .pill{color:#fff;font-size:10px;font-weight:600;padding:1px 6px;border-radius:10px;white-space:nowrap;line-height:16px}
+.pill.cx{text-decoration:line-through;opacity:.7}
 .spill{display:block;width:100%;font-size:10px;font-weight:700;color:#fff;border-radius:3px;padding:2px 4px;line-height:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left}
 
 .legend{margin-top:10px;font-size:12px;color:var(--txt2);display:flex;gap:14px;flex-wrap:wrap;align-items:center}
@@ -202,7 +190,7 @@ tr:nth-child(even) td{background:var(--zebra)}
   </div>
 
   <h1 id="app-titulo">Portal Martech</h1>
-  <p class="sub" id="lida">Conectando ao banco de dados...</p>
+  <p class="sub" id="lida">Painel operacional integrado e acompanhamento de limites.</p>
 
   <!-- ================= ABA 1: CRM MARTECH ================= -->
   <section id="view-crm">
@@ -214,37 +202,27 @@ tr:nth-child(even) td{background:var(--zebra)}
         <option value="FCSD">FCSD</option>
         <option value="FORD PRO">FORD PRO</option>
       </select>
-      <div class="row" id="filtros-disp"></div>
-      <div class="menu-wrap" id="ev-wrap">
-        <button type="button" class="uf-btn" id="ev-btn">Eventos: todos ▾</button>
-        <div class="uf-menu ev-menu" id="ev-menu" hidden>
-          <div id="ev-arvore"></div>
-          <div class="uf-acoes">
-            <button type="button" onclick="marcarTodosEventos(true)">Marcar todos</button>
-            <button type="button" onclick="marcarTodosEventos(false)">Limpar</button>
-          </div>
-        </div>
-      </div>
+      <select id="crm-f-canal" style="border:1px solid var(--line2);border-radius:6px;padding:6px 8px;background:var(--ctl);color:var(--txt);font:13px var(--font)" onchange="renderCRM()">
+        <option value="">Canal: todos</option>
+        <option value="E-mail">E-mail</option>
+        <option value="Push">Push</option>
+        <option value="Inapp">Inapp</option>
+        <option value="WhatsApp">WhatsApp</option>
+      </select>
+      <select id="crm-f-status" style="border:1px solid var(--line2);border-radius:6px;padding:6px 8px;background:var(--ctl);color:var(--txt);font:13px var(--font)" onchange="renderCRM()">
+        <option value="">Status: todos</option>
+        <option value="MANTEVE">MANTEVE</option>
+        <option value="REMARCADO">REMARCADO</option>
+        <option value="CANCELADO">CANCELADO</option>
+        <option value="EM APROVAÇÃO">EM APROVAÇÃO</option>
+      </select>
     </div>
 
     <div class="layout">
       <div>
         <div class="cal">
           <div class="cal-head">
-            <div class="cal-head-esq">
-              <h2 id="crm-mes-rotulo">Mês</h2>
-              <div class="menu-wrap" id="uf-wrap">
-                <button type="button" class="uf-btn" id="uf-btn">Feriados estaduais: SP ▾</button>
-                <div class="uf-menu" id="uf-menu" hidden>
-                  <div class="uf-info">Feriados nacionais: sempre ativos.</div>
-                  <div id="uf-lista"></div>
-                  <div class="uf-acoes">
-                    <button type="button" onclick="marcarTodasUFs(true)">Marcar todos</button>
-                    <button type="button" onclick="marcarTodasUFs(false)">Limpar</button>
-                  </div>
-                </div>
-              </div>
-            </div>
+            <h2 id="crm-mes-rotulo">Mês</h2>
             <div class="nav">
               <button type="button" onclick="irHojeCRM()">Hoje</button>
               <button type="button" onclick="mudarMesCRM(-1)">▲</button>
@@ -259,7 +237,6 @@ tr:nth-child(even) td{background:var(--zebra)}
           <span><i class="sw" style="background:var(--day-has)"></i>Dia com disparos</span>
           <span><i class="sw" style="background:var(--day-canc)"></i>Todos cancelados</span>
         </div>
-        <div class="legend" id="crm-legenda-canais"></div>
       </div>
       <div class="side">
         <div class="card">
@@ -275,15 +252,7 @@ tr:nth-child(even) td{background:var(--zebra)}
 
     <!-- Tabela do Mês de Disparos -->
     <div class="card">
-      <div class="row" style="margin-bottom:8px">
-        <div class="menu-wrap" id="st-mes-wrap">
-          <button type="button" class="uf-btn" id="st-mes-btn">Status: todos ▾</button>
-          <div class="uf-menu" id="st-mes-menu" hidden>
-            <div class="uf-info">Status exibidos na tabela do mês</div>
-            <div id="st-mes-lista"></div>
-          </div>
-        </div>
-      </div>
+      <h3 id="crm-titulo-tabela">Disparos do Mês</h3>
       <div class="scroll" id="crm-tabela-mes"></div>
     </div>
 
@@ -467,9 +436,7 @@ tr:nth-child(even) td{background:var(--zebra)}
   let siteViewDate = new Date();
   let siteDiaSel = new Date();
 
-  let evOff = new Set();
   let anosOff = new Set();
-  let ufsSel = ["SP"];
 
   const MESES = ["Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"];
   const MESES_CURTO = ["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"];
@@ -493,15 +460,15 @@ tr:nth-child(even) td{background:var(--zebra)}
   // ================= CORES DE STATUS DE SITE (EXATAS) =================
   function obterEstiloStatusSite(statusTxt) {
     const s = norm(statusTxt);
-    if (s.includes("analise")) return { bg: "#4a4a4a", fg: "#ffffff" };           // Cinza escuro
-    if (s.includes("ajust")) return { bg: "#d32f2f", fg: "#ffffff" };             // Vermelho
-    if (s.includes("desenvolv")) return { bg: "#1565c0", fg: "#ffffff" };         // Azul
-    if (s.includes("valid")) return { bg: "#fdd835", fg: "#15151a" };          // Amarelo
-    if (s.includes("deploy")) return { bg: "#9ccc65", fg: "#15151a" };         // Verde claro
-    if (s.includes("material")) return { bg: "#d0d0d0", fg: "#15151a" };       // Cinza claro
-    if (s.includes("pubhub")) return { bg: "#7b1fa2", fg: "#ffffff" };            // Roxo
-    if (s.includes("publicad")) return { bg: "#1b5e20", fg: "#ffffff" };          // Verde escuro
-    if (s.includes("assets") || s.includes("adaptac")) return { bg: "#ef6c00", fg: "#ffffff" }; // Laranja
+    if (s.includes("analise")) return { bg: "#4a4a4a", fg: "#ffffff" };
+    if (s.includes("ajust")) return { bg: "#d32f2f", fg: "#ffffff" };
+    if (s.includes("desenvolv")) return { bg: "#1565c0", fg: "#ffffff" };
+    if (s.includes("valid")) return { bg: "#fdd835", fg: "#15151a" };
+    if (s.includes("deploy")) return { bg: "#9ccc65", fg: "#15151a" };
+    if (s.includes("material")) return { bg: "#d0d0d0", fg: "#15151a" };
+    if (s.includes("pubhub")) return { bg: "#7b1fa2", fg: "#ffffff" };
+    if (s.includes("publicad")) return { bg: "#1b5e20", fg: "#ffffff" };
+    if (s.includes("assets") || s.includes("adaptac")) return { bg: "#ef6c00", fg: "#ffffff" };
     return { bg: "#757575", fg: "#ffffff" };
   }
 
@@ -515,7 +482,6 @@ tr:nth-child(even) td{background:var(--zebra)}
   // ================= NAVEGAÇÃO AUTOMÁTICA PARA MÊS COM DADOS =================
   function irParaMesComDados() {
     if (DADOS.disparos.length > 0) {
-      // Pega a data do primeiro disparo para o calendário já abrir nele
       const d = new Date(DADOS.disparos[0].data + "T12:00:00");
       crmViewDate = new Date(d.getFullYear(), d.getMonth(), 1);
       crmDiaSel = d;
@@ -532,27 +498,26 @@ tr:nth-child(even) td{background:var(--zebra)}
 
   // ================= 1. CARREGAMENTO DOS DADOS DO SUPABASE =================
   async function carregarBanco() {
-    document.getElementById("lida").textContent = "Carregando dados do Supabase...";
+    try {
+      const [rDisp, rEvt, rSite, rBot] = await Promise.all([
+        db.from("crm_disparos").select("*").order("data", { ascending: true }),
+        db.from("crm_eventos").select("*").order("data_inicio", { ascending: true }),
+        db.from("site_demandas").select("*").order("data_publicacao", { ascending: false }),
+        db.from("botmaker_metricas").select("*").order("data", { ascending: false })
+      ]);
 
-    const [rDisp, rEvt, rSite, rBot] = await Promise.all([
-      db.from("crm_disparos").select("*").order("data", { ascending: true }),
-      db.from("crm_eventos").select("*").order("data_inicio", { ascending: true }),
-      db.from("site_demandas").select("*").order("data_publicacao", { ascending: false }),
-      db.from("botmaker_metricas").select("*").order("data", { ascending: false })
-    ]);
+      DADOS.disparos = rDisp.data || [];
+      DADOS.eventos = rEvt.data || [];
+      DADOS.site = rSite.data || [];
+      DADOS.botmaker = rBot.data || [];
 
-    DADOS.disparos = rDisp.data || [];
-    DADOS.eventos = rEvt.data || [];
-    DADOS.site = rSite.data || [];
-    DADOS.botmaker = rBot.data || [];
-
-    document.getElementById("lida").textContent = "Última leitura do banco: " + new Date().toLocaleTimeString("pt-BR");
-
-    irParaMesComDados();
-    montarArvoreEventos();
-    renderCRM();
-    renderBotmaker();
-    renderSite();
+      irParaMesComDados();
+      renderCRM();
+      renderBotmaker();
+      renderSite();
+    } catch (err) {
+      console.error("Erro ao carregar dados:", err);
+    }
   }
 
   // ================= 2. ABA CRM =================
@@ -565,42 +530,15 @@ tr:nth-child(even) td{background:var(--zebra)}
     renderPizzaCRM();
   }
 
-  function montarArvoreEventos() {
-    const container = document.getElementById("ev-arvore");
-    if (!DADOS.eventos.length) {
-      container.innerHTML = `<p style="font-size:12px; color:var(--text-muted); padding:4px;">Nenhum evento registrado.</p>`;
-      return;
-    }
-
-    container.innerHTML = DADOS.eventos.map(e => `
-      <label class="ev-item">
-        <input type="checkbox" checked onchange="toggleEvento('${e.id}', this.checked)">
-        <span>${e.evento} (${e.vertical})</span>
-      </label>
-    `).join("");
-  }
-
-  window.toggleEvento = (id, checked) => {
-    if (checked) evOff.delete(String(id));
-    else evOff.add(String(id));
-    renderCRM();
-  };
-
-  window.marcarTodosEventos = (marcar) => {
-    document.querySelectorAll("#ev-arvore input").forEach(cb => cb.checked = marcar);
-    if (marcar) evOff.clear();
-    else DADOS.eventos.forEach(e => evOff.add(String(e.id)));
-    renderCRM();
-  };
-
   function renderCRM() {
     const ano = crmViewDate.getFullYear();
     const mes = crmViewDate.getMonth();
-    document.getElementById("crm-mes-rotulo").textContent = `${MESES[mes]} de ${ano}`;
+    const mesRotulo = document.getElementById("crm-mes-rotulo");
+    if (mesRotulo) mesRotulo.textContent = `${MESES[mes]} de ${ano}`;
 
-    const fVert = document.getElementById("crm-f-vert").value;
+    const fVert = document.getElementById("crm-f-vert") ? document.getElementById("crm-f-vert").value : "";
     const fCanal = document.getElementById("crm-f-canal") ? document.getElementById("crm-f-canal").value : "";
-    const fStatus = document.getElementById("crm-f-status").value;
+    const fStatus = document.getElementById("crm-f-status") ? document.getElementById("crm-f-status").value : "";
 
     const filtrados = DADOS.disparos.filter(d => {
       if (fVert && d.vertical !== fVert) return false;
@@ -615,53 +553,57 @@ tr:nth-child(even) td{background:var(--zebra)}
     });
 
     const ativos = doMes.filter(d => d.status !== "CANCELADO");
-    document.getElementById("crm-total").innerHTML = `Total no mês: <b>${ativos.length} disparos</b>`;
+    const totalEl = document.getElementById("crm-total");
+    if (totalEl) totalEl.innerHTML = `Total no mês: <b>${ativos.length} disparos</b>`;
 
     // Grade do Mês
     const grid = document.getElementById("crm-grid-dias");
-    grid.innerHTML = DIAS_SEMANA.map((d, i) => `<div class="wd ${i===0?'dom':''}">${d}</div>`).join("");
+    if (grid) {
+      grid.innerHTML = DIAS_SEMANA.map((d, i) => `<div class="wd ${i===0?'dom':''}">${d}</div>`).join("");
 
-    const primeiroDiaSem = new Date(ano, mes, 1).getDay();
-    const totalDiasMes = new Date(ano, mes + 1, 0).getDate();
-    const totalDiasAnt = new Date(ano, mes, 0).getDate();
+      const primeiroDiaSem = new Date(ano, mes, 1).getDay();
+      const totalDiasMes = new Date(ano, mes + 1, 0).getDate();
+      const totalDiasAnt = new Date(ano, mes, 0).getDate();
 
-    for (let i = primeiroDiaSem - 1; i >= 0; i--) {
-      grid.innerHTML += `<div class="day out"><span class="num">${totalDiasAnt - i}</span></div>`;
+      for (let i = primeiroDiaSem - 1; i >= 0; i--) {
+        grid.innerHTML += `<div class="day out"><span class="num">${totalDiasAnt - i}</span></div>`;
+      }
+
+      const hojeStr = new Date().toISOString().slice(0, 10);
+      const selStr = crmDiaSel.toISOString().slice(0, 10);
+
+      for (let d = 1; d <= totalDiasMes; d++) {
+        const dataIso = `${ano}-${String(mes + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+        const ehHoje = dataIso === hojeStr ? "today" : "";
+        const ehSel = dataIso === selStr ? "sel" : "";
+
+        const disparosDia = filtrados.filter(x => x.data === dataIso);
+        const eventosDia = DADOS.eventos.filter(e => dataIso >= e.data_inicio && (!e.data_termino || dataIso <= e.data_termino));
+
+        const temDisp = disparosDia.length ? "has" : "";
+        const todosCanc = disparosDia.length && disparosDia.every(x => x.status === "CANCELADO") ? "allcanc" : "";
+
+        let itemsHtml = eventosDia.slice(0, 1).map(e => `
+          <span class="evn" style="background:var(--laranja); color:#0c0c0e;">${e.evento}</span>
+        `).join("");
+
+        itemsHtml += disparosDia.slice(0, 3).map(x => {
+          let cor = x.canal === "WhatsApp" ? "#22c55e" : x.canal === "Push" ? "#eab308" : x.canal === "Inapp" ? "#0b8a93" : "#1257b8";
+          if (x.status === "CANCELADO") cor = "#757575";
+          return `<div class="ev" style="margin-bottom:2px;"><span class="pill ${x.status==='CANCELADO'?'cx':''}" style="background:${cor};">${x.vertical || ''} ${x.canal}</span></div>`;
+        }).join("");
+
+        grid.innerHTML += `
+          <div class="day ${ehHoje} ${ehSel} ${temDisp} ${todosCanc}" onclick="selecionarDiaCRM('${dataIso}')">
+            <span class="num">${d}</span>
+            ${itemsHtml}
+          </div>
+        `;
+      }
+
+      renderDetalhesDiaCRM(selStr);
     }
 
-    const hojeStr = new Date().toISOString().slice(0, 10);
-    const selStr = crmDiaSel.toISOString().slice(0, 10);
-
-    for (let d = 1; d <= totalDiasMes; d++) {
-      const dataIso = `${ano}-${String(mes + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
-      const ehHoje = dataIso === hojeStr ? "today" : "";
-      const ehSel = dataIso === selStr ? "sel" : "";
-
-      const disparosDia = filtrados.filter(x => x.data === dataIso);
-      const eventosDia = DADOS.eventos.filter(e => !evOff.has(String(e.id)) && dataIso >= e.data_inicio && (!e.data_termino || dataIso <= e.data_termino));
-
-      const temDisp = disparosDia.length ? "has" : "";
-      const todosCanc = disparosDia.length && disparosDia.every(x => x.status === "CANCELADO") ? "allcanc" : "";
-
-      let itemsHtml = eventosDia.slice(0, 1).map(e => `
-        <span class="evn" style="background:var(--laranja); color:#0c0c0e;">${e.evento}</span>
-      `).join("");
-
-      itemsHtml += disparosDia.slice(0, 3).map(x => {
-        let cor = x.canal === "WhatsApp" ? "#22c55e" : x.canal === "Push" ? "#eab308" : x.canal === "Inapp" ? "#0b8a93" : "#1257b8";
-        if (x.status === "CANCELADO") cor = "#757575";
-        return `<div class="ev" style="margin-bottom:2px;"><span class="pill ${x.status==='CANCELADO'?'cx':''}" style="background:${cor};">${x.vertical || ''} ${x.canal}</span></div>`;
-      }).join("");
-
-      grid.innerHTML += `
-        <div class="day ${ehHoje} ${ehSel} ${temDisp} ${todosCanc}" onclick="selecionarDiaCRM('${dataIso}')">
-          <span class="num">${d}</span>
-          ${itemsHtml}
-        </div>
-      `;
-    }
-
-    renderDetalhesDiaCRM(selStr);
     renderTabelaCRM(doMes);
     renderPizzaCRM();
     renderLinhasCRM();
@@ -673,32 +615,36 @@ tr:nth-child(even) td{background:var(--zebra)}
   };
 
   function renderDetalhesDiaCRM(dataIso) {
-    document.getElementById("crm-detalhe-titulo").textContent = `Em ${fmtDataBR(dataIso)}: ${DADOS.disparos.filter(d=>d.data===dataIso).length} disparos`;
+    const tituloEl = document.getElementById("crm-detalhe-titulo");
+    if (tituloEl) tituloEl.textContent = `Em ${fmtDataBR(dataIso)}: ${DADOS.disparos.filter(d=>d.data===dataIso).length} disparos`;
+
     const box = document.getElementById("crm-detalhe-lista");
     const disparos = DADOS.disparos.filter(d => d.data === dataIso);
-    const eventos = DADOS.eventos.filter(e => !evOff.has(String(e.id)) && dataIso >= e.data_inicio && (!e.data_termino || dataIso <= e.data_termino));
+    const eventos = DADOS.eventos.filter(e => dataIso >= e.data_inicio && (!e.data_termino || dataIso <= e.data_termino));
 
-    // Card do Evento
     const cardEvt = document.getElementById("crm-evento-conteudo");
-    if (eventos.length) {
-      document.getElementById("crm-evento-titulo").textContent = `${eventos.length} evento(s)`;
-      cardEvt.innerHTML = eventos.map(e => `
-        <div class="item" style="border-left-color: var(--laranja);">
-          <div class="topo">
-            <span class="chip-forte" style="background:var(--laranja); color:#0c0c0e;">${e.evento}</span>
-            <span class="chip">${e.vertical}</span>
+    if (cardEvt) {
+      if (eventos.length) {
+        document.getElementById("crm-evento-titulo").textContent = `${eventos.length} evento(s)`;
+        cardEvt.innerHTML = eventos.map(e => `
+          <div class="item" style="border-left-color: var(--laranja);">
+            <div class="topo">
+              <span class="chip-forte" style="background:var(--laranja); color:#0c0c0e;">${e.evento}</span>
+              <span class="chip">${e.vertical}</span>
+            </div>
+            <div class="campos">
+              <div><span class="k">Categoria</span>${e.categoria}</div>
+              <div><span class="k">Status</span>${e.status_do_evento}</div>
+            </div>
           </div>
-          <div class="campos">
-            <div><span class="k">Categoria</span>${e.categoria}</div>
-            <div><span class="k">Status</span>${e.status_do_evento}</div>
-          </div>
-        </div>
-      `).join("");
-    } else {
-      document.getElementById("crm-evento-titulo").textContent = "Nenhum evento";
-      cardEvt.innerHTML = `<p style="font-size:12px; color:var(--text-muted); padding:4px;">Nenhum evento ativo neste dia.</p>`;
+        `).join("");
+      } else {
+        document.getElementById("crm-evento-titulo").textContent = "Nenhum evento";
+        cardEvt.innerHTML = `<p style="font-size:12px; color:var(--text-muted); padding:4px;">Nenhum evento ativo neste dia.</p>`;
+      }
     }
 
+    if (!box) return;
     if (!disparos.length) {
       box.innerHTML = `<p style="color:var(--text-muted); padding:10px;">Nenhum disparo neste dia.</p>`;
       return;
@@ -722,6 +668,7 @@ tr:nth-child(even) td{background:var(--zebra)}
 
   function renderTabelaCRM(doMes) {
     const box = document.getElementById("crm-tabela-mes");
+    if (!box) return;
     if (!doMes.length) {
       box.innerHTML = `<p style="color:var(--text-muted); padding:10px;">Nenhum disparo neste mês.</p>`;
       return;
@@ -758,6 +705,8 @@ tr:nth-child(even) td{background:var(--zebra)}
   function renderPizzaCRM() {
     const svg = document.getElementById("crm-donut-svg");
     const leg = document.getElementById("crm-grafico-legenda");
+    if (!svg || !leg) return;
+
     const canais = { "E-mail": 0, "WhatsApp": 0, "Push": 0, "Inapp": 0 };
 
     DADOS.disparos.filter(d => d.status !== "CANCELADO").forEach(d => {
@@ -765,7 +714,8 @@ tr:nth-child(even) td{background:var(--zebra)}
     });
 
     const tot = Object.values(canais).reduce((a, b) => a + b, 0);
-    document.getElementById("donut-total").textContent = tot;
+    const totalEl = document.getElementById("donut-total");
+    if (totalEl) totalEl.textContent = tot;
 
     if (!tot) {
       svg.innerHTML = `<circle cx="100" cy="100" r="75" fill="none" stroke="var(--line2)" stroke-width="30"/>`;
@@ -804,6 +754,7 @@ tr:nth-child(even) td{background:var(--zebra)}
   function renderLinhasCRM() {
     const box = document.getElementById("crm-linhas-container");
     const comp = document.getElementById("crm-linhas-comparativo");
+    if (!box || !comp) return;
 
     const anos = {};
     DADOS.eventos.forEach(e => {
@@ -821,9 +772,11 @@ tr:nth-child(even) td{background:var(--zebra)}
     }
 
     const checkContainer = document.getElementById("crm-anos-check");
-    checkContainer.innerHTML = `<b>Anos:</b> ` + listaAnos.map(a => `
-      <label><input type="checkbox" checked onchange="toggleAnoLinha('${a}', this.checked)"> ${a} (${anos[a].reduce((x,y)=>x+y,0)} eventos-mês)</label>
-    `).join("");
+    if (checkContainer) {
+      checkContainer.innerHTML = `<b>Anos:</b> ` + listaAnos.map(a => `
+        <label><input type="checkbox" checked onchange="toggleAnoLinha('${a}', this.checked)"> ${a} (${anos[a].reduce((x,y)=>x+y,0)} eventos-mês)</label>
+      `).join("");
+    }
 
     desenharLinhasSVG(anos, listaAnos);
   }
@@ -844,7 +797,8 @@ tr:nth-child(even) td{background:var(--zebra)}
   function desenharLinhasSVG(anos, listaAnos) {
     const box = document.getElementById("crm-linhas-container");
     const comp = document.getElementById("crm-linhas-comparativo");
-    if (!listaAnos.length) { box.innerHTML = `<p style="color:var(--text-muted); text-align:center;">Nenhum ano selecionado.</p>`; comp.innerHTML = ""; return; }
+    if (!box) return;
+    if (!listaAnos.length) { box.innerHTML = `<p style="color:var(--text-muted); text-align:center;">Nenhum ano selecionado.</p>`; if(comp) comp.innerHTML = ""; return; }
 
     const coresAnos = ["#60a5fa", "#ff8a1f", "#4ade80", "#c084fc"];
     const W = 780, H = 220, pl = 30, pr = 20, pt = 20, pb = 30;
@@ -873,11 +827,13 @@ tr:nth-child(even) td{background:var(--zebra)}
       </svg>
     `;
 
-    comp.innerHTML = listaAnos.map((a, idx) => `
-      <span style="color:${coresAnos[idx % coresAnos.length]}; margin-right:16px;">
-        ● Total de ${a}: <b>${anos[a].reduce((x,y)=>x+y, 0)} eventos-mês</b>
-      </span>
-    `).join("");
+    if (comp) {
+      comp.innerHTML = listaAnos.map((a, idx) => `
+        <span style="color:${coresAnos[idx % coresAnos.length]}; margin-right:16px;">
+          ● Total de ${a}: <b>${anos[a].reduce((x,y)=>x+y, 0)} eventos-mês</b>
+        </span>
+      `).join("");
+    }
   }
 
   // ================= 3. ABA WHATSAPP (BOTMAKER) =================
@@ -888,27 +844,30 @@ tr:nth-child(even) td{background:var(--zebra)}
     const totalMes = DADOS.botmaker.reduce((acc, c) => acc + c.total_sessoes, 0);
     const perc = ((totalMes / r.franquia_mensal) * 100).toFixed(1);
 
-    document.getElementById("kpi-sessoes-total").textContent = r.total_sessoes.toLocaleString("pt-BR");
-    document.getElementById("kpi-sessoes-detalhe").textContent = `Inbound: ${r.sessoes_inbound} | Outbound: ${r.sessoes_outbound}`;
-    document.getElementById("kpi-espaco-livre").textContent = `+${livre.toLocaleString("pt-BR")}`;
-    document.getElementById("kpi-tier-meta").textContent = `Tier diário: ${r.limite_diario_meta.toLocaleString("pt-BR")}`;
-    document.getElementById("kpi-percentual").textContent = `${perc}%`;
-    document.getElementById("progress-fill").style.width = `${Math.min(100, perc)}%`;
-    document.getElementById("kpi-franquia-sub").textContent = `Mês: ${totalMes.toLocaleString("pt-BR")} / ${r.franquia_mensal.toLocaleString("pt-BR")}`;
-    document.getElementById("kpi-templates").textContent = `${r.templates_ativos} ativos`;
-    document.getElementById("kpi-templates-sub").textContent = `${r.templates_pendentes} em revisão na Meta`;
+    const sessoesTotEl = document.getElementById("kpi-sessoes-total");
+    if (sessoesTotEl) {
+      sessoesTotEl.textContent = r.total_sessoes.toLocaleString("pt-BR");
+      document.getElementById("kpi-sessoes-detalhe").textContent = `Inbound: ${r.sessoes_inbound} | Outbound: ${r.sessoes_outbound}`;
+      document.getElementById("kpi-espaco-livre").textContent = `+${livre.toLocaleString("pt-BR")}`;
+      document.getElementById("kpi-tier-meta").textContent = `Tier diário: ${r.limite_diario_meta.toLocaleString("pt-BR")}`;
+      document.getElementById("kpi-percentual").textContent = `${perc}%`;
+      document.getElementById("progress-fill").style.width = `${Math.min(100, perc)}%`;
+      document.getElementById("kpi-franquia-sub").textContent = `Mês: ${totalMes.toLocaleString("pt-BR")} / ${r.franquia_mensal.toLocaleString("pt-BR")}`;
+      document.getElementById("kpi-templates").textContent = `${r.templates_ativos} ativos`;
+      document.getElementById("kpi-templates-sub").textContent = `${r.templates_pendentes} em revisão na Meta`;
 
-    document.getElementById("tabela-botmaker").innerHTML = DADOS.botmaker.map(m => `
-      <tr>
-        <td><b>${fmtDataBR(m.data)}</b></td>
-        <td><b>${m.total_sessoes.toLocaleString("pt-BR")}</b></td>
-        <td>${m.sessoes_inbound.toLocaleString("pt-BR")}</td>
-        <td>${m.sessoes_outbound.toLocaleString("pt-BR")}</td>
-        <td>${m.limite_diario_meta.toLocaleString("pt-BR")}</td>
-        <td style="color:var(--green);">+${Math.max(0, m.limite_diario_meta - m.total_sessoes).toLocaleString("pt-BR")}</td>
-        <td><span class="chip-forte" style="background:#1b5e20; color:#fff;">${m.templates_ativos} aprovados</span></td>
-      </tr>
-    `).join("");
+      document.getElementById("tabela-botmaker").innerHTML = DADOS.botmaker.map(m => `
+        <tr>
+          <td><b>${fmtDataBR(m.data)}</b></td>
+          <td><b>${m.total_sessoes.toLocaleString("pt-BR")}</b></td>
+          <td>${m.sessoes_inbound.toLocaleString("pt-BR")}</td>
+          <td>${m.sessoes_outbound.toLocaleString("pt-BR")}</td>
+          <td>${m.limite_diario_meta.toLocaleString("pt-BR")}</td>
+          <td style="color:var(--green);">+${Math.max(0, m.limite_diario_meta - m.total_sessoes).toLocaleString("pt-BR")}</td>
+          <td><span class="chip-forte" style="background:#1b5e20; color:#fff;">${m.templates_ativos} aprovados</span></td>
+        </tr>
+      `).join("");
+    }
   }
 
   // ================= 4. ABA SITE =================
@@ -918,10 +877,11 @@ tr:nth-child(even) td{background:var(--zebra)}
   function renderSite() {
     const ano = siteViewDate.getFullYear();
     const mes = siteViewDate.getMonth();
-    document.getElementById("site-mes-rotulo").textContent = `${MESES[mes]} de ${ano}`;
+    const siteMesEl = document.getElementById("site-mes-rotulo");
+    if (siteMesEl) siteMesEl.textContent = `${MESES[mes]} de ${ano}`;
 
-    const fSite = document.getElementById("site-f-site").value;
-    const fPrio = document.getElementById("site-f-prio").value;
+    const fSite = document.getElementById("site-f-site") ? document.getElementById("site-f-site").value : "";
+    const fPrio = document.getElementById("site-f-prio") ? document.getElementById("site-f-prio").value : "";
 
     const filtrados = DADOS.site.filter(s => {
       if (fSite && s.site !== fSite) return false;
@@ -929,57 +889,62 @@ tr:nth-child(even) td{background:var(--zebra)}
       return true;
     });
 
-    document.getElementById("site-total").innerHTML = `Total no mês: <b>${filtrados.length} demandas</b>`;
+    const siteTotEl = document.getElementById("site-total");
+    if (siteTotEl) siteTotEl.innerHTML = `Total no mês: <b>${filtrados.length} demandas</b>`;
 
     // Grade do Site com a Trilha Contínua
     const grid = document.getElementById("site-grid-dias");
-    grid.innerHTML = DIAS_SEMANA.map((d, i) => `<div class="wd ${i===0?'dom':''}">${d}</div>`).join("");
+    if (grid) {
+      grid.innerHTML = DIAS_SEMANA.map((d, i) => `<div class="wd ${i===0?'dom':''}">${d}</div>`).join("");
 
-    const primeiroDiaSem = new Date(ano, mes, 1).getDay();
-    const totalDiasMes = new Date(ano, mes + 1, 0).getDate();
-    const totalDiasAnt = new Date(ano, mes, 0).getDate();
+      const primeiroDiaSem = new Date(ano, mes, 1).getDay();
+      const totalDiasMes = new Date(ano, mes + 1, 0).getDate();
+      const totalDiasAnt = new Date(ano, mes, 0).getDate();
 
-    for (let i = primeiroDiaSem - 1; i >= 0; i--) {
-      grid.innerHTML += `<div class="day out"><span class="num">${totalDiasAnt - i}</span></div>`;
+      for (let i = primeiroDiaSem - 1; i >= 0; i--) {
+        grid.innerHTML += `<div class="day out"><span class="num">${totalDiasAnt - i}</span></div>`;
+      }
+
+      const hojeStr = new Date().toISOString().slice(0, 10);
+      const selStr = siteDiaSel.toISOString().slice(0, 10);
+
+      for (let d = 1; d <= totalDiasMes; d++) {
+        const dataIso = `${ano}-${String(mes + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+        const ehHoje = dataIso === hojeStr ? "today" : "";
+        const ehSel = dataIso === selStr ? "sel" : "";
+
+        const demandasDoDia = filtrados.filter(s => {
+          const ini = s.inicio_da_implementacao || s.data_recebimento_demanda;
+          const fim = s.data_publicacao || ini;
+          return dataIso >= ini && dataIso <= fim;
+        });
+
+        let itemsHtml = demandasDoDia.slice(0, 3).map(s => {
+          const ehIni = s.inicio_da_implementacao === dataIso;
+          const ehFim = s.data_publicacao === dataIso;
+          const icone = ehIni ? "▶ " : ehFim ? "■ " : "→ ";
+          const st = obterEstiloStatusSite(s.status);
+          return `<span class="spill" style="background:${st.bg}; color:${st.fg};">${icone}${s.demanda}</span>`;
+        }).join("");
+
+        grid.innerHTML += `
+          <div class="day ${ehHoje} ${ehSel} ${demandasDoDia.length?'has':''}" onclick="selecionarDiaSite('${dataIso}')">
+            <span class="num">${d}</span>
+            ${itemsHtml}
+          </div>
+        `;
+      }
+
+      renderDetalhesDiaSite(selStr);
     }
 
-    const hojeStr = new Date().toISOString().slice(0, 10);
-    const selStr = siteDiaSel.toISOString().slice(0, 10);
-
-    for (let d = 1; d <= totalDiasMes; d++) {
-      const dataIso = `${ano}-${String(mes + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
-      const ehHoje = dataIso === hojeStr ? "today" : "";
-      const ehSel = dataIso === selStr ? "sel" : "";
-
-      const demandasDoDia = filtrados.filter(s => {
-        const ini = s.inicio_da_implementacao || s.data_recebimento_demanda;
-        const fim = s.data_publicacao || ini;
-        return dataIso >= ini && dataIso <= fim;
-      });
-
-      let itemsHtml = demandasDoDia.slice(0, 3).map(s => {
-        const ehIni = s.inicio_da_implementacao === dataIso;
-        const ehFim = s.data_publicacao === dataIso;
-        const icone = ehIni ? "▶ " : ehFim ? "■ " : "→ ";
-        const st = obterEstiloStatusSite(s.status);
-        return `<span class="spill" style="background:${st.bg}; color:${st.fg};">${icone}${s.demanda}</span>`;
-      }).join("");
-
-      grid.innerHTML += `
-        <div class="day ${ehHoje} ${ehSel} ${demandasDoDia.length?'has':''}" onclick="selecionarDiaSite('${dataIso}')">
-          <span class="num">${d}</span>
-          ${itemsHtml}
-        </div>
-      `;
-    }
-
-    renderDetalhesDiaSite(selStr);
     renderTabelaSite(filtrados);
 
-    // Seletor para o Lead Time
     const selDev = document.getElementById("dev-sel");
-    selDev.innerHTML = filtrados.map((s, idx) => `<option value="${idx}">${s.site} · ${s.demanda}</option>`).join("");
-    renderLeadTime();
+    if (selDev) {
+      selDev.innerHTML = filtrados.map((s, idx) => `<option value="${idx}">${s.site} · ${s.demanda}</option>`).join("");
+      renderLeadTime();
+    }
   }
 
   window.selecionarDiaSite = (dataIso) => {
@@ -988,8 +953,11 @@ tr:nth-child(even) td{background:var(--zebra)}
   };
 
   function renderDetalhesDiaSite(dataIso) {
-    document.getElementById("site-detalhe-titulo").textContent = `Em ${fmtDataBR(dataIso)}:`;
+    const tit = document.getElementById("site-detalhe-titulo");
+    if (tit) tit.textContent = `Em ${fmtDataBR(dataIso)}:`;
+
     const box = document.getElementById("site-detalhe-lista");
+    if (!box) return;
 
     const demandas = DADOS.site.filter(s => {
       const ini = s.inicio_da_implementacao || s.data_recebimento_demanda;
@@ -1035,7 +1003,10 @@ tr:nth-child(even) td{background:var(--zebra)}
 
   function renderTabelaSite(lista) {
     const box = document.getElementById("site-tabela-mes");
-    document.getElementById("site-titulo-tabela").textContent = `Demandas Cadastradas (${lista.length})`;
+    if (!box) return;
+
+    const tit = document.getElementById("site-titulo-tabela");
+    if (tit) tit.textContent = `Demandas Cadastradas (${lista.length})`;
 
     if (!lista.length) {
       box.innerHTML = `<p style="color:var(--text-muted); padding:10px;">Nenhuma demanda cadastrada.</p>`;
@@ -1075,7 +1046,8 @@ tr:nth-child(even) td{background:var(--zebra)}
   function renderLeadTime() {
     const sel = document.getElementById("dev-sel");
     const container = document.getElementById("dev-trilha");
-    if (!sel.value && sel.value !== "0") { container.innerHTML = ""; return; }
+    if (!container) return;
+    if (!sel || (!sel.value && sel.value !== "0")) { container.innerHTML = `<div class="dev-base"></div>`; return; }
 
     const s = DADOS.site[Number(sel.value)];
     if (!s) return;
@@ -1142,13 +1114,18 @@ tr:nth-child(even) td{background:var(--zebra)}
 
   const cfgBtn = document.getElementById("config-button");
   const cfgMenu = document.getElementById("config-menu");
-  cfgBtn.addEventListener("click", (e) => { e.stopPropagation(); cfgMenu.hidden = !cfgMenu.hidden; });
-  document.addEventListener("click", () => { cfgMenu.hidden = true; });
+  if (cfgBtn && cfgMenu) {
+    cfgBtn.addEventListener("click", (e) => { e.stopPropagation(); cfgMenu.hidden = !cfgMenu.hidden; });
+    document.addEventListener("click", () => { cfgMenu.hidden = true; });
+  }
 
-  document.getElementById("btn-sair").addEventListener("click", async () => {
-    await db.auth.signOut();
-    window.location.replace("index.html");
-  });
+  const btnSair = document.getElementById("btn-sair");
+  if (btnSair) {
+    btnSair.addEventListener("click", async () => {
+      await db.auth.signOut();
+      window.location.replace("index.html");
+    });
+  }
 
   async function iniciar() {
     const { data: { session }, error } = await db.auth.getSession();
@@ -1159,7 +1136,8 @@ tr:nth-child(even) td{background:var(--zebra)}
 
     const { data: perfil } = await db.from("acessos").select("papel").eq("user_id", session.user.id).maybeSingle();
     if (perfil && (perfil.papel === "admin" || perfil.papel === "editor")) {
-      document.getElementById("btn-editar").hidden = false;
+      const btnEd = document.getElementById("btn-editar");
+      if (btnEd) btnEd.hidden = false;
     }
 
     carregarBanco();
