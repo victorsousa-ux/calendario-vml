@@ -1,10 +1,177 @@
 <html lang="pt-BR" data-theme="dark">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Portal Martech</title>
-  <link rel="stylesheet" href="style.css">
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Portal Martech</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+:root{
+  --bg:#0a0a0c;--panel:#111115;--card:#15151a;--cal:#0c0c0e;--line:#2a2a31;--line2:#3a3a43;
+  --txt:#ffffff;--txt2:#e4e4ea;--muted:#c4c4cc;--laranja:#ff8a1f;--laranja2:#ffb070;
+  --day:#16161a;--day-out:#0e0e11;--day-out-txt:#6b6b75;--day-has:#22180d;--day-has-line:#6b3f12;
+  --day-canc:#1c1c21;--hover:#1f1f26;--th:#1f1f26;--zebra:#121216;--item:#101014;--ctl:#17171b;
+  --ctl2:#26262c;--tab:#1a1a20;--nav:#050506;--chart:#000000;--chart-txt:#c4c4cc;--chart-grid:#2a2a31;
+  --dom:#ff6b6b;--ok:#4ade80;--roxo:#c084fc;--sec:#9a9aa3;--font:"Segoe UI",Arial,sans-serif;
+  --green:#22c55e;--yellow:#eab308;--red:#ef4444;
+}
+html[data-theme="light"]{
+  --bg:#eef0f3;--panel:#ffffff;--card:#ffffff;--cal:#f7f8fa;--line:#d9dce3;--line2:#c7ccd6;
+  --txt:#15151a;--txt2:#2b2b33;--muted:#5a5a66;--laranja:#c2570a;--laranja2:#a64704;
+  --day:#ffffff;--day-out:#f3f4f7;--day-out-txt:#9a9aa6;--day-has:#fff1e4;--day-has-line:#f0c79f;
+  --day-canc:#efeff2;--hover:#f1f3f7;--th:#eceff4;--zebra:#f7f8fa;--item:#f7f8fa;--ctl:#ffffff;
+  --ctl2:#eceff4;--tab:#cdd3dd;--nav:#dfe3ea;--chart:#ffffff;--chart-txt:#000000;--chart-grid:#d9dce3;
+  --dom:#c62828;--ok:#15803d;--roxo:#7e22ce;--sec:#555555;
+}
+html,body{background:var(--bg)}
+body{margin:0;padding:20px 36px;font-family:var(--font);color:var(--txt)}
+.app{max-width:1680px;margin:0 auto}
+h1{font-size:22px;margin:0 0 4px;color:var(--laranja)}
+.sub{margin:0 0 14px;color:var(--txt2);font-size:13px}
+.flabel{font-size:12px;color:var(--muted)}
+
+/* Topo e Abas */
+.navegador{display:flex;align-items:flex-end;gap:4px;background:var(--nav);border:1px solid var(--line);border-bottom:0;border-radius:10px 10px 0 0;padding:8px 8px 0;margin-bottom:12px}
+.tab{min-width:180px;padding:9px 14px;border:0;border-radius:10px 10px 0 0;background:var(--tab);color:var(--txt2);font:13px var(--font);cursor:pointer}
+.tab:hover{filter:brightness(1.06)}
+.tab.on{background:var(--card);color:var(--laranja);font-weight:600}
+
+.nav-acoes{margin-left:auto;display:flex;align-items:center;gap:8px;align-self:center;padding-bottom:6px}
+.tema-btn,.btn-editar{border:1px solid var(--line2);background:var(--ctl);color:var(--txt);border-radius:6px;padding:0 12px;height:32px;font:600 12px var(--font);cursor:pointer;display:inline-flex;align-items:center;text-decoration:none}
+.tema-btn:hover,.btn-editar:hover{background:var(--hover);border-color:var(--laranja)}
+
+.config-wrap{position:relative}
+.config-btn{border:1px solid var(--line2);background:var(--ctl);color:var(--txt);border-radius:6px;width:32px;height:32px;font-size:15px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+.config-menu{position:absolute;top:calc(100% + 8px);right:0;z-index:30;min-width:180px;padding:8px;border:1px solid var(--line2);border-radius:8px;background:var(--ctl);box-shadow:0 8px 24px #0005;display:grid;gap:6px}
+.config-menu a,.config-menu button{width:100%;padding:8px 10px;border:1px solid var(--line2);border-radius:6px;background:var(--card);color:var(--txt);font:13px var(--font);text-align:left;text-decoration:none;cursor:pointer;display:block}
+
+/* Filtros */
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.menu-wrap{position:relative}
+.uf-btn{border:1px solid var(--line2);background:var(--ctl);color:var(--txt);border-radius:6px;padding:5px 10px;font:12px var(--font);cursor:pointer}
+.uf-btn:hover{background:var(--hover)}
+.uf-menu{position:absolute;top:calc(100% + 6px);left:0;background:var(--ctl);border:1px solid var(--line2);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.35);padding:10px 12px;width:280px;max-height:340px;overflow:auto;z-index:20;color:var(--txt)}
+.uf-info{font-size:11px;color:var(--txt2);margin-bottom:6px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+.uf-acoes{display:flex;gap:6px;margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}
+.uf-acoes button{border:0;background:var(--ctl2);color:var(--txt);border-radius:4px;padding:5px 10px;font:12px var(--font);cursor:pointer}
+
+.ev-menu{width:340px}
+.ev-cat{margin:2px 0}
+.ev-cat-head{display:flex;align-items:center;gap:6px;font-size:13px;padding:3px 0;color:var(--txt)}
+.ev-cat-toggle{background:none;border:0;padding:0;font:inherit;color:var(--txt);cursor:pointer;text-align:left}
+.ev-cat-toggle:hover{color:var(--laranja)}
+.ev-filhos{padding:2px 0 4px 26px}
+.ev-item{display:flex;align-items:center;gap:6px;cursor:pointer;font-size:12px;padding:2px 0;color:var(--txt)}
+.ev-sub{color:var(--muted);font-size:11px}
+
+/* Grade e Calendário */
+.layout{display:flex;gap:24px;align-items:flex-start;margin-bottom:16px}
+.layout>div:first-child{flex:1 1 calc(100% - 390px);min-width:0}
+.side{flex:0 0 370px;min-width:330px;max-width:440px}
+.cal{background:var(--cal);border:1px solid var(--line);border-radius:10px;padding:14px;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+.cal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;gap:10px;flex-wrap:wrap}
+.cal-head-esq{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.cal-head h2{font-size:17px;margin:0;font-weight:700;color:var(--laranja)}
+.total{font-size:12px;color:var(--txt2);margin:0 0 8px}
+.total b{color:var(--laranja)}
+.nav button{border:0;background:transparent;cursor:pointer;font-size:14px;color:var(--txt);padding:4px 10px;border-radius:4px;font-family:inherit}
+.nav button:hover{background:var(--hover)}
+
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));grid-auto-rows:minmax(96px,auto);gap:3px}
+.wd{text-align:center;font-weight:700;font-size:12px;padding:6px 0;color:var(--muted)}
+.wd.dom{color:var(--dom)}
+.day{border:1px solid var(--line);background:var(--day);min-height:96px;border-radius:6px;cursor:pointer;font-family:inherit;color:var(--txt);padding:5px 3px;display:flex;flex-direction:column;align-items:stretch;gap:3px;min-width:0;overflow:hidden}
+.day:hover{background:var(--hover)}
+.day .num{font-size:14px;align-self:center;color:var(--txt)}
+.day.out{background:var(--day-out);color:var(--day-out-txt)}
+.day.has{background:var(--day-has);border-color:var(--day-has-line)}
+.day.has .num{color:var(--laranja2);font-weight:700}
+.day.allcanc{background:var(--day-canc)}
+.day.today{background:var(--laranja);border-color:var(--laranja)}
+.day.today .num{color:#0c0c0e;font-weight:700}
+.day.sel{outline:2px solid var(--txt);outline-offset:-2px}
+
+.evn{display:block;width:100%;font-size:10px;font-weight:700;color:#fff;border-radius:3px;padding:2px 4px;line-height:13px;overflow:hidden;text-align:left}
+.pill{color:#fff;font-size:10px;font-weight:600;padding:1px 6px;border-radius:10px;white-space:nowrap;line-height:16px}
+.spill{display:block;width:100%;font-size:10px;font-weight:700;color:#fff;border-radius:3px;padding:2px 4px;line-height:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left}
+
+.legend{margin-top:10px;font-size:12px;color:var(--txt2);display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+.sw{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:middle}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:16px;color:var(--txt);box-shadow:0 4px 16px rgba(0,0,0,.15)}
+.card h2,.card h3{margin:0 0 10px;font-size:14px;color:var(--laranja)}
+.scroll{max-height:480px;overflow:auto;width:100%}
+table{border-collapse:collapse;width:100%;font-size:12px;color:var(--txt)}
+th{background:var(--th);color:var(--laranja);text-align:left;padding:8px 12px;position:sticky;top:0;border-bottom:1px solid var(--line2);z-index:2}
+td{padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr:nth-child(even) td{background:var(--zebra)}
+
+/* Badges e Chips */
+.chip{display:inline-block;padding:1px 8px;border-radius:10px;font-size:11px;font-weight:600;background:var(--ctl2);color:var(--txt);white-space:nowrap}
+.chip-forte{display:inline-block;padding:2px 9px;border-radius:4px;font-size:11px;font-weight:700;white-space:nowrap}
+.st{display:inline-block;padding:1px 8px;border-radius:10px;font-size:11px;font-weight:600;white-space:nowrap}
+.st.prazo{background:#123524;color:#6ee7a0}
+.st.alt{background:#2c1d4a;color:#d8b4fe}
+.st.canc{background:#2a2a31;color:#d6d6de}
+
+/* Cards da Lateral */
+.item{border:1px solid var(--line);border-left:4px solid var(--laranja);border-radius:8px;padding:10px 12px;margin-bottom:10px;background:var(--item)}
+.item.cancelada{border-left-color:#ef4444;opacity:.85}
+.item .topo{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.campos{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;font-size:12px;color:var(--txt);margin-top:6px}
+.campos .k{color:var(--muted);display:block;font-size:11px;text-transform:uppercase;letter-spacing:.3px}
+.campos .full{grid-column:1/-1}
+
+/* Gráfico em Rosquinha (Donut) */
+.graf-corpo{display:flex;gap:28px;align-items:center;justify-content:center;flex-wrap:wrap}
+.donut-wrap{position:relative;width:240px;height:240px;display:flex;align-items:center;justify-content:center}
+.donut-wrap svg{width:100%;height:100%;display:block}
+.donut-centro{position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none}
+.donut-centro b{font-size:32px;font-weight:800;color:var(--txt);line-height:1}
+.donut-centro span{font-size:11px;color:var(--muted);text-transform:uppercase;margin-top:2px}
+
+.pizza-legenda{display:flex;flex-direction:column;gap:8px;font-size:13px;min-width:260px}
+.pl-item{display:flex;align-items:center;gap:8px}
+.pl-item i{width:12px;height:12px;border-radius:3px}
+.pl-item .pl-val{margin-left:auto;font-weight:700}
+.visao-campo{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:14px}
+.abas{display:inline-flex;border:1px solid var(--line2);border-radius:6px;overflow:hidden}
+.abas button{border:0;background:var(--ctl);padding:6px 16px;font:12px var(--font);cursor:pointer;color:var(--txt)}
+.abas button.on{background:var(--laranja);color:#0c0c0e;font-weight:600}
+
+/* Gráfico de Linhas */
+.linhas-wrap{background:var(--chart);border-radius:10px 10px 0 0;padding:16px 8px 8px}
+.linhas-wrap svg{width:100%;max-width:820px;height:auto;display:block;margin:0 auto}
+.comparativo{text-align:center;font-size:14px;font-weight:700;color:var(--laranja);margin:12px 0 0}
+.check-grupo{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
+.check-grupo>b{font-size:12px;color:var(--muted);min-width:70px}
+.check-grupo label{display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer;color:var(--txt)}
+
+/* ESTEIRA DE LEAD TIME COMPLETA COM A LINHA LARANJA */
+.dev-scroll{padding:18px 0 6px;margin-top:14px}
+.dev-trilha{position:relative;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));align-items:stretch}
+.dev-base{position:absolute;top:25px;height:3px;background:var(--laranja);border-radius:2px;left:7%;right:7%;z-index:0}
+.dev-passo{display:flex;flex-direction:column;align-items:center;padding:0 6px;position:relative;height:100%;z-index:1}
+.dev-circulo{width:50px;height:50px;border-radius:50%;background:var(--card);border:3px solid var(--laranja);display:flex;align-items:center;justify-content:center;color:var(--laranja);font-weight:800;font-size:15px;margin-bottom:14px;flex:0 0 auto}
+.dev-circulo.fim{background:var(--laranja);color:#0c0c0e}
+.dev-cartao{width:100%;flex:1 1 auto;display:flex;flex-direction:column;background:var(--item);border:1px solid var(--line);border-radius:12px;padding:14px 10px;text-align:left}
+.dev-cartao.total{border-color:var(--laranja)}
+.dev-etapa{font-size:10px;color:var(--laranja);font-weight:700;letter-spacing:.5px;text-transform:uppercase}
+.dev-titulo{font-size:13px;font-weight:600;color:var(--txt);margin:4px 0 6px;line-height:1.3}
+.dev-sub{font-size:11px;color:var(--muted);margin-top:auto;padding-bottom:6px}
+.dev-hr{height:1px;background:var(--line2);margin:6px 0 8px}
+.dev-valor{font-size:22px;font-weight:800;color:var(--laranja);line-height:1}
+.dev-valor-rot{font-size:10px;color:var(--laranja);font-weight:700;text-transform:uppercase;margin-top:2px}
+
+/* Botmaker KPIs */
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-bottom:20px}
+.kpi-card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px}
+.kpi-title{font-size:12px;color:var(--muted);text-transform:uppercase;margin-bottom:6px}
+.kpi-value{font-size:26px;font-weight:700;color:var(--txt);margin-bottom:4px}
+.progress-bar{width:100%;height:8px;background:rgba(255,255,255,0.08);border-radius:4px;overflow:hidden;margin-top:8px}
+.progress-fill{height:100%;background:var(--laranja);transition:width 0.3s ease}
+</style>
 </head>
 <body>
 
@@ -20,11 +187,7 @@
     <button type="button" class="tab" data-aba="site">Site</button>
 
     <div class="nav-acoes">
-      <!-- Botão com o mesmo visual dos outros -->
-      <a href="editar.html" id="btn-editar" class="btn-editar" hidden>
-        ✏️ Adicionar / Editar Dados
-      </a>
-
+      <a href="editar.html" id="btn-editar" class="btn-editar" hidden>✏️ Adicionar / Editar Dados</a>
       <button type="button" class="tema-btn" id="btn-tema" onclick="alternarTema()">☀️ Claro</button>
 
       <!-- Engrenagem com Menu Suspenso -->
@@ -39,13 +202,121 @@
   </div>
 
   <h1 id="app-titulo">Portal Martech</h1>
-  <p class="sub" id="app-sub">Painel operacional integrado e acompanhamento de limites.</p>
+  <p class="sub" id="lida">Conectando ao banco de dados...</p>
 
-  <!-- ================= ABA 1: CRM MARTECH (INICIAL) ================= -->
+  <!-- ================= ABA 1: CRM MARTECH ================= -->
   <section id="view-crm">
+    <div class="row" style="margin-bottom:10px">
+      <span class="flabel">Filtrar disparos:</span>
+      <select id="crm-f-vert" style="border:1px solid var(--line2);border-radius:6px;padding:6px 8px;background:var(--ctl);color:var(--txt);font:13px var(--font)" onchange="renderCRM()">
+        <option value="">Todas as verticais</option>
+        <option value="CARS">CARS</option>
+        <option value="FCSD">FCSD</option>
+        <option value="FORD PRO">FORD PRO</option>
+      </select>
+      <div class="row" id="filtros-disp"></div>
+      <div class="menu-wrap" id="ev-wrap">
+        <button type="button" class="uf-btn" id="ev-btn">Eventos: todos ▾</button>
+        <div class="uf-menu ev-menu" id="ev-menu" hidden>
+          <div id="ev-arvore"></div>
+          <div class="uf-acoes">
+            <button type="button" onclick="marcarTodosEventos(true)">Marcar todos</button>
+            <button type="button" onclick="marcarTodosEventos(false)">Limpar</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="layout">
+      <div>
+        <div class="cal">
+          <div class="cal-head">
+            <div class="cal-head-esq">
+              <h2 id="crm-mes-rotulo">Mês</h2>
+              <div class="menu-wrap" id="uf-wrap">
+                <button type="button" class="uf-btn" id="uf-btn">Feriados estaduais: SP ▾</button>
+                <div class="uf-menu" id="uf-menu" hidden>
+                  <div class="uf-info">Feriados nacionais: sempre ativos.</div>
+                  <div id="uf-lista"></div>
+                  <div class="uf-acoes">
+                    <button type="button" onclick="marcarTodasUFs(true)">Marcar todos</button>
+                    <button type="button" onclick="marcarTodasUFs(false)">Limpar</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="nav">
+              <button type="button" onclick="irHojeCRM()">Hoje</button>
+              <button type="button" onclick="mudarMesCRM(-1)">▲</button>
+              <button type="button" onclick="mudarMesCRM(1)">▼</button>
+            </div>
+          </div>
+          <p class="total" id="crm-total">Carregando...</p>
+          <div class="grid" id="crm-grid-dias"></div>
+        </div>
+        <div class="legend">
+          <span><i class="sw" style="background:var(--laranja)"></i>Hoje</span>
+          <span><i class="sw" style="background:var(--day-has)"></i>Dia com disparos</span>
+          <span><i class="sw" style="background:var(--day-canc)"></i>Todos cancelados</span>
+        </div>
+        <div class="legend" id="crm-legenda-canais"></div>
+      </div>
+      <div class="side">
+        <div class="card">
+          <h3 id="crm-evento-titulo">Evento</h3>
+          <div id="crm-evento-conteudo"></div>
+        </div>
+        <div class="card">
+          <h3 id="crm-detalhe-titulo">Dia selecionado</h3>
+          <div class="scroll" id="crm-detalhe-lista" style="max-height:420px;"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tabela do Mês de Disparos -->
     <div class="card">
-      <h2>CRM Martech</h2>
-      <p style="color: var(--text-muted); font-size: 13px;">Calendário e controle de disparos de campanhas CRM.</p>
+      <div class="row" style="margin-bottom:8px">
+        <div class="menu-wrap" id="st-mes-wrap">
+          <button type="button" class="uf-btn" id="st-mes-btn">Status: todos ▾</button>
+          <div class="uf-menu" id="st-mes-menu" hidden>
+            <div class="uf-info">Status exibidos na tabela do mês</div>
+            <div id="st-mes-lista"></div>
+          </div>
+        </div>
+      </div>
+      <div class="scroll" id="crm-tabela-mes"></div>
+    </div>
+
+    <!-- Gráfico em Rosquinha (Donut) -->
+    <div class="card">
+      <h3 id="crm-titulo-donut">Disparos por canal</h3>
+      <div class="graf-corpo">
+        <div class="donut-wrap" id="crm-donut-container">
+          <svg viewBox="0 0 200 200" id="crm-donut-svg"></svg>
+          <div class="donut-centro">
+            <b id="donut-total">0</b>
+            <span>Disparos</span>
+          </div>
+        </div>
+        <div class="pizza-legenda" id="crm-grafico-legenda"></div>
+      </div>
+      <div class="visao-campo">
+        <span class="flabel">Visão:</span>
+        <div class="abas" id="crm-abas-visao">
+          <button type="button" class="on" onclick="mudarVisaoCRM('mensal', this)">Mensal</button>
+          <button type="button" onclick="mudarVisaoCRM('bimestral', this)">Bimestral</button>
+          <button type="button" onclick="mudarVisaoCRM('semestral', this)">Semestral</button>
+          <button type="button" onclick="mudarVisaoCRM('anual', this)">Anual</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Gráfico de Linhas de Eventos -->
+    <div class="card">
+      <h3>Eventos por mês e ano</h3>
+      <div class="check-grupo" id="crm-anos-check"></div>
+      <div class="linhas-wrap" id="crm-linhas-container"></div>
+      <div class="comparativo" id="crm-linhas-comparativo"></div>
     </div>
   </section>
 
@@ -55,26 +326,23 @@
       <div class="kpi-card">
         <div class="kpi-title">Sessões (Último Registro)</div>
         <div id="kpi-sessoes-total" class="kpi-value">—</div>
-        <div id="kpi-sessoes-detalhe" class="kpi-sub">Inbound: — | Outbound: —</div>
+        <div id="kpi-sessoes-detalhe" style="font-size:12px;color:var(--muted)">Inbound: — | Outbound: —</div>
       </div>
-
       <div class="kpi-card">
         <div class="kpi-title">Margem Livre Hoje</div>
-        <div id="kpi-espaco-livre" class="kpi-value" style="color: var(--green);">—</div>
-        <div id="kpi-tier-meta" class="kpi-sub">Tier diário Meta: —</div>
+        <div id="kpi-espaco-livre" class="kpi-value" style="color:var(--ok)">—</div>
+        <div id="kpi-tier-meta" style="font-size:12px;color:var(--muted)">Tier diário Meta: —</div>
       </div>
-
       <div class="kpi-card">
         <div class="kpi-title">Consumo do Pacote Mensal</div>
         <div id="kpi-percentual" class="kpi-value">—%</div>
-        <div class="progress-bar"><div id="progress-fill" class="progress-fill" style="width: 0%;"></div></div>
-        <div id="kpi-franquia-sub" class="kpi-sub" style="margin-top: 8px;">Mês: — / —</div>
+        <div class="progress-bar"><div id="progress-fill" class="progress-fill" style="width:0%"></div></div>
+        <div id="kpi-franquia-sub" style="font-size:12px;color:var(--muted);margin-top:6px">Mês: — / —</div>
       </div>
-
       <div class="kpi-card">
         <div class="kpi-title">Catálogo de Templates</div>
         <div id="kpi-templates" class="kpi-value">—</div>
-        <div id="kpi-templates-sub" class="kpi-sub">Aprovados na Meta</div>
+        <div id="kpi-templates-sub" style="font-size:12px;color:var(--muted)">Aprovados na Meta</div>
       </div>
     </div>
 
@@ -84,18 +352,10 @@
         <table>
           <thead>
             <tr>
-              <th>Data</th>
-              <th>Total Sessões</th>
-              <th>Inbound (Atendimento)</th>
-              <th>Outbound (Disparos)</th>
-              <th>Limite Diário</th>
-              <th>Margem Livre</th>
-              <th>Templates</th>
+              <th>Data</th><th>Total Sessões</th><th>Inbound</th><th>Outbound</th><th>Limite Diário</th><th>Margem Livre</th><th>Templates</th>
             </tr>
           </thead>
-          <tbody id="tabela-botmaker">
-            <tr><td colspan="7" style="text-align: center; color: var(--text-muted);">Carregando dados...</td></tr>
-          </tbody>
+          <tbody id="tabela-botmaker"><tr><td colspan="7" style="text-align:center;color:var(--muted)">Carregando...</td></tr></tbody>
         </table>
       </div>
     </div>
@@ -103,9 +363,95 @@
 
   <!-- ================= ABA 3: SITE ================= -->
   <section id="view-site" hidden>
+    <!-- Legenda de Cores -->
+    <div class="card" style="padding:12px; margin-bottom:12px;">
+      <div style="font-size:12px; display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:8px;">
+        <b style="color:var(--muted)">Status:</b>
+        <span class="chip-forte" style="background:#4a4a4a; color:#fff;">Em análise</span>
+        <span class="chip-forte" style="background:#d32f2f; color:#fff;">Ajuste</span>
+        <span class="chip-forte" style="background:#1565c0; color:#fff;">Desenvolvimento</span>
+        <span class="chip-forte" style="background:#fdd835; color:#15151a;">Validação</span>
+        <span class="chip-forte" style="background:#9ccc65; color:#15151a;">Em deploy</span>
+        <span class="chip-forte" style="background:#d0d0d0; color:#15151a;">Aguardando Materiais</span>
+        <span class="chip-forte" style="background:#7b1fa2; color:#fff;">Fila Pubhub</span>
+        <span class="chip-forte" style="background:#1b5e20; color:#fff;">Publicado</span>
+        <span class="chip-forte" style="background:#ef6c00; color:#fff;">Assets em adaptação</span>
+      </div>
+      <div style="font-size:12px; display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+        <b style="color:var(--muted)">Prioridade:</b>
+        <span class="chip-forte" style="background:#d32f2f; color:#fff;">Alta</span>
+        <span class="chip-forte" style="background:#f9a825; color:#15151a;">Média</span>
+        <span class="chip-forte" style="background:#2e7d32; color:#fff;">Baixa</span>
+      </div>
+    </div>
+
+    <!-- Filtros de Site -->
+    <div class="row" style="margin-bottom:10px">
+      <span class="flabel">Filtrar demandas:</span>
+      <select id="site-f-site" style="border:1px solid var(--line2);border-radius:6px;padding:6px 8px;background:var(--ctl);color:var(--txt);font:13px var(--font)" onchange="renderSite()">
+        <option value="">Site: todos</option>
+        <option value="Site Institucional">Site Institucional</option>
+        <option value="Reparador Ford">Reparador Ford</option>
+        <option value="Ofertas Ford">Ofertas Ford</option>
+        <option value="FordGO">FordGO</option>
+        <option value="Caminhões">Caminhões</option>
+      </select>
+      <select id="site-f-prio" style="border:1px solid var(--line2);border-radius:6px;padding:6px 8px;background:var(--ctl);color:var(--txt);font:13px var(--font)" onchange="renderSite()">
+        <option value="">Prioridade: todos</option>
+        <option value="Alta">Alta</option>
+        <option value="Média">Média</option>
+        <option value="Baixa">Baixa</option>
+      </select>
+    </div>
+
+    <div class="layout">
+      <div>
+        <div class="cal">
+          <div class="cal-head">
+            <h2 id="site-mes-rotulo">Mês</h2>
+            <div class="nav">
+              <button type="button" onclick="irHojeSite()">Hoje</button>
+              <button type="button" onclick="mudarMesSite(-1)">▲</button>
+              <button type="button" onclick="mudarMesSite(1)">▼</button>
+            </div>
+          </div>
+          <p class="total" id="site-total">Carregando demandas...</p>
+          <div class="grid" id="site-grid-dias"></div>
+        </div>
+        <div class="legend">
+          <span><i class="sw" style="background:var(--laranja)"></i>Hoje</span>
+          <span>▶ início</span>
+          <span>→ em andamento</span>
+          <span>■ publicação</span>
+        </div>
+      </div>
+      <div class="side">
+        <div class="card">
+          <h3 id="site-detalhe-titulo">Dia selecionado</h3>
+          <div class="scroll" id="site-detalhe-lista" style="max-height:560px;"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tabela do Mês de Demandas -->
     <div class="card">
-      <h2>Site</h2>
-      <p style="color: var(--text-muted); font-size: 13px;">Acompanhamento de publicações e demandas do site.</p>
+      <h3 id="site-titulo-tabela">Demandas do Mês</h3>
+      <div class="scroll" id="site-tabela-mes"></div>
+    </div>
+
+    <!-- ESTEIRA DE LEAD TIME COMPLETA COM A LINHA LARANJA -->
+    <div class="card">
+      <h3>Desenvolvimento do mês (Lead Time)</h3>
+      <div class="row">
+        <span class="flabel">Demanda:</span>
+        <select id="dev-sel" style="border:1px solid var(--line2);border-radius:6px;padding:6px 8px;background:var(--ctl);color:var(--txt);font:13px var(--font);max-width:420px" onchange="renderLeadTime()"></select>
+      </div>
+      <div class="dev-scroll">
+        <div class="dev-trilha" id="dev-trilha">
+          <div class="dev-base"></div>
+        </div>
+      </div>
+      <p style="font-size:11px; color:var(--muted); margin-top:8px;">Mostra as demandas com datas preenchidas. Cada etapa calcula a diferença em dias desde a etapa anterior.</p>
     </div>
   </section>
 
@@ -113,93 +459,697 @@
 
 <script src="config.js"></script>
 <script>
-  // 1. Controle das Abas
-  function ativarAba(nome) {
-    document.querySelectorAll(".tab").forEach(t => {
-      const on = t.dataset.aba === nome;
-      t.classList.toggle("on", on);
+  let DADOS = { disparos: [], eventos: [], site: [], botmaker: [] };
+  let crmViewDate = new Date();
+  let crmDiaSel = new Date();
+  let crmVisao = "mensal";
+
+  let siteViewDate = new Date();
+  let siteDiaSel = new Date();
+
+  let evOff = new Set();
+  let anosOff = new Set();
+  let ufsSel = ["SP"];
+
+  const MESES = ["Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"];
+  const MESES_CURTO = ["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"];
+  const DIAS_SEMANA = ["D","S","T","Q","Q","S","S"];
+
+  function norm(s) {
+    return String(s ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+  }
+
+  function fmtDataBR(val) {
+    if (!val) return "—";
+    const [y, m, d] = String(val).slice(0, 10).split("-");
+    return `${d}/${m}/${y}`;
+  }
+
+  function diasEntre(d1, d2) {
+    if (!d1 || !d2) return null;
+    return Math.round((new Date(d2) - new Date(d1)) / 86400000);
+  }
+
+  // ================= CORES DE STATUS DE SITE (EXATAS) =================
+  function obterEstiloStatusSite(statusTxt) {
+    const s = norm(statusTxt);
+    if (s.includes("analise")) return { bg: "#4a4a4a", fg: "#ffffff" };           // Cinza escuro
+    if (s.includes("ajust")) return { bg: "#d32f2f", fg: "#ffffff" };             // Vermelho
+    if (s.includes("desenvolv")) return { bg: "#1565c0", fg: "#ffffff" };         // Azul
+    if (s.includes("valid")) return { bg: "#fdd835", fg: "#15151a" };          // Amarelo
+    if (s.includes("deploy")) return { bg: "#9ccc65", fg: "#15151a" };         // Verde claro
+    if (s.includes("material")) return { bg: "#d0d0d0", fg: "#15151a" };       // Cinza claro
+    if (s.includes("pubhub")) return { bg: "#7b1fa2", fg: "#ffffff" };            // Roxo
+    if (s.includes("publicad")) return { bg: "#1b5e20", fg: "#ffffff" };          // Verde escuro
+    if (s.includes("assets") || s.includes("adaptac")) return { bg: "#ef6c00", fg: "#ffffff" }; // Laranja
+    return { bg: "#757575", fg: "#ffffff" };
+  }
+
+  function obterEstiloPrioridade(prio) {
+    const p = norm(prio);
+    if (p.includes("alta")) return { bg: "#d32f2f", fg: "#ffffff" };
+    if (p.includes("media")) return { bg: "#f9a825", fg: "#15151a" };
+    return { bg: "#2e7d32", fg: "#ffffff" };
+  }
+
+  // ================= NAVEGAÇÃO AUTOMÁTICA PARA MÊS COM DADOS =================
+  function irParaMesComDados() {
+    if (DADOS.disparos.length > 0) {
+      // Pega a data do primeiro disparo para o calendário já abrir nele
+      const d = new Date(DADOS.disparos[0].data + "T12:00:00");
+      crmViewDate = new Date(d.getFullYear(), d.getMonth(), 1);
+      crmDiaSel = d;
+    }
+    if (DADOS.site.length > 0) {
+      const dtStr = DADOS.site[0].data_publicacao || DADOS.site[0].inicio_da_implementacao;
+      if (dtStr) {
+        const d = new Date(dtStr + "T12:00:00");
+        siteViewDate = new Date(d.getFullYear(), d.getMonth(), 1);
+        siteDiaSel = d;
+      }
+    }
+  }
+
+  // ================= 1. CARREGAMENTO DOS DADOS DO SUPABASE =================
+  async function carregarBanco() {
+    document.getElementById("lida").textContent = "Carregando dados do Supabase...";
+
+    const [rDisp, rEvt, rSite, rBot] = await Promise.all([
+      db.from("crm_disparos").select("*").order("data", { ascending: true }),
+      db.from("crm_eventos").select("*").order("data_inicio", { ascending: true }),
+      db.from("site_demandas").select("*").order("data_publicacao", { ascending: false }),
+      db.from("botmaker_metricas").select("*").order("data", { ascending: false })
+    ]);
+
+    DADOS.disparos = rDisp.data || [];
+    DADOS.eventos = rEvt.data || [];
+    DADOS.site = rSite.data || [];
+    DADOS.botmaker = rBot.data || [];
+
+    document.getElementById("lida").textContent = "Última leitura do banco: " + new Date().toLocaleTimeString("pt-BR");
+
+    irParaMesComDados();
+    montarArvoreEventos();
+    renderCRM();
+    renderBotmaker();
+    renderSite();
+  }
+
+  // ================= 2. ABA CRM =================
+  function mudarMesCRM(delta) { crmViewDate.setMonth(crmViewDate.getMonth() + delta); renderCRM(); }
+  function irHojeCRM() { crmViewDate = new Date(); crmDiaSel = new Date(); renderCRM(); }
+  function mudarVisaoCRM(v, btn) {
+    crmVisao = v;
+    document.querySelectorAll("#crm-abas-visao button").forEach(b => b.classList.remove("on"));
+    btn.classList.add("on");
+    renderPizzaCRM();
+  }
+
+  function montarArvoreEventos() {
+    const container = document.getElementById("ev-arvore");
+    if (!DADOS.eventos.length) {
+      container.innerHTML = `<p style="font-size:12px; color:var(--text-muted); padding:4px;">Nenhum evento registrado.</p>`;
+      return;
+    }
+
+    container.innerHTML = DADOS.eventos.map(e => `
+      <label class="ev-item">
+        <input type="checkbox" checked onchange="toggleEvento('${e.id}', this.checked)">
+        <span>${e.evento} (${e.vertical})</span>
+      </label>
+    `).join("");
+  }
+
+  window.toggleEvento = (id, checked) => {
+    if (checked) evOff.delete(String(id));
+    else evOff.add(String(id));
+    renderCRM();
+  };
+
+  window.marcarTodosEventos = (marcar) => {
+    document.querySelectorAll("#ev-arvore input").forEach(cb => cb.checked = marcar);
+    if (marcar) evOff.clear();
+    else DADOS.eventos.forEach(e => evOff.add(String(e.id)));
+    renderCRM();
+  };
+
+  function renderCRM() {
+    const ano = crmViewDate.getFullYear();
+    const mes = crmViewDate.getMonth();
+    document.getElementById("crm-mes-rotulo").textContent = `${MESES[mes]} de ${ano}`;
+
+    const fVert = document.getElementById("crm-f-vert").value;
+    const fCanal = document.getElementById("crm-f-canal") ? document.getElementById("crm-f-canal").value : "";
+    const fStatus = document.getElementById("crm-f-status").value;
+
+    const filtrados = DADOS.disparos.filter(d => {
+      if (fVert && d.vertical !== fVert) return false;
+      if (fCanal && d.canal !== fCanal) return false;
+      if (fStatus && d.status !== fStatus) return false;
+      return true;
     });
+
+    const doMes = filtrados.filter(d => {
+      const dt = new Date(d.data + "T12:00:00");
+      return dt.getFullYear() === ano && dt.getMonth() === mes;
+    });
+
+    const ativos = doMes.filter(d => d.status !== "CANCELADO");
+    document.getElementById("crm-total").innerHTML = `Total no mês: <b>${ativos.length} disparos</b>`;
+
+    // Grade do Mês
+    const grid = document.getElementById("crm-grid-dias");
+    grid.innerHTML = DIAS_SEMANA.map((d, i) => `<div class="wd ${i===0?'dom':''}">${d}</div>`).join("");
+
+    const primeiroDiaSem = new Date(ano, mes, 1).getDay();
+    const totalDiasMes = new Date(ano, mes + 1, 0).getDate();
+    const totalDiasAnt = new Date(ano, mes, 0).getDate();
+
+    for (let i = primeiroDiaSem - 1; i >= 0; i--) {
+      grid.innerHTML += `<div class="day out"><span class="num">${totalDiasAnt - i}</span></div>`;
+    }
+
+    const hojeStr = new Date().toISOString().slice(0, 10);
+    const selStr = crmDiaSel.toISOString().slice(0, 10);
+
+    for (let d = 1; d <= totalDiasMes; d++) {
+      const dataIso = `${ano}-${String(mes + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+      const ehHoje = dataIso === hojeStr ? "today" : "";
+      const ehSel = dataIso === selStr ? "sel" : "";
+
+      const disparosDia = filtrados.filter(x => x.data === dataIso);
+      const eventosDia = DADOS.eventos.filter(e => !evOff.has(String(e.id)) && dataIso >= e.data_inicio && (!e.data_termino || dataIso <= e.data_termino));
+
+      const temDisp = disparosDia.length ? "has" : "";
+      const todosCanc = disparosDia.length && disparosDia.every(x => x.status === "CANCELADO") ? "allcanc" : "";
+
+      let itemsHtml = eventosDia.slice(0, 1).map(e => `
+        <span class="evn" style="background:var(--laranja); color:#0c0c0e;">${e.evento}</span>
+      `).join("");
+
+      itemsHtml += disparosDia.slice(0, 3).map(x => {
+        let cor = x.canal === "WhatsApp" ? "#22c55e" : x.canal === "Push" ? "#eab308" : x.canal === "Inapp" ? "#0b8a93" : "#1257b8";
+        if (x.status === "CANCELADO") cor = "#757575";
+        return `<div class="ev" style="margin-bottom:2px;"><span class="pill ${x.status==='CANCELADO'?'cx':''}" style="background:${cor};">${x.vertical || ''} ${x.canal}</span></div>`;
+      }).join("");
+
+      grid.innerHTML += `
+        <div class="day ${ehHoje} ${ehSel} ${temDisp} ${todosCanc}" onclick="selecionarDiaCRM('${dataIso}')">
+          <span class="num">${d}</span>
+          ${itemsHtml}
+        </div>
+      `;
+    }
+
+    renderDetalhesDiaCRM(selStr);
+    renderTabelaCRM(doMes);
+    renderPizzaCRM();
+    renderLinhasCRM();
+  }
+
+  window.selecionarDiaCRM = (dataIso) => {
+    crmDiaSel = new Date(dataIso + "T12:00:00");
+    renderCRM();
+  };
+
+  function renderDetalhesDiaCRM(dataIso) {
+    document.getElementById("crm-detalhe-titulo").textContent = `Em ${fmtDataBR(dataIso)}: ${DADOS.disparos.filter(d=>d.data===dataIso).length} disparos`;
+    const box = document.getElementById("crm-detalhe-lista");
+    const disparos = DADOS.disparos.filter(d => d.data === dataIso);
+    const eventos = DADOS.eventos.filter(e => !evOff.has(String(e.id)) && dataIso >= e.data_inicio && (!e.data_termino || dataIso <= e.data_termino));
+
+    // Card do Evento
+    const cardEvt = document.getElementById("crm-evento-conteudo");
+    if (eventos.length) {
+      document.getElementById("crm-evento-titulo").textContent = `${eventos.length} evento(s)`;
+      cardEvt.innerHTML = eventos.map(e => `
+        <div class="item" style="border-left-color: var(--laranja);">
+          <div class="topo">
+            <span class="chip-forte" style="background:var(--laranja); color:#0c0c0e;">${e.evento}</span>
+            <span class="chip">${e.vertical}</span>
+          </div>
+          <div class="campos">
+            <div><span class="k">Categoria</span>${e.categoria}</div>
+            <div><span class="k">Status</span>${e.status_do_evento}</div>
+          </div>
+        </div>
+      `).join("");
+    } else {
+      document.getElementById("crm-evento-titulo").textContent = "Nenhum evento";
+      cardEvt.innerHTML = `<p style="font-size:12px; color:var(--text-muted); padding:4px;">Nenhum evento ativo neste dia.</p>`;
+    }
+
+    if (!disparos.length) {
+      box.innerHTML = `<p style="color:var(--text-muted); padding:10px;">Nenhum disparo neste dia.</p>`;
+      return;
+    }
+
+    box.innerHTML = disparos.map(d => `
+      <div class="item ${d.status==='CANCELADO'?'cancelada':''}">
+        <div class="topo">
+          <span class="chip">${d.canal}</span>
+          <span class="st ${d.status==='CANCELADO'?'canc':d.status==='REMARCADO'?'alt':'prazo'}">${d.status}</span>
+        </div>
+        <div style="font-weight:600; font-size:13px; margin:6px 0;">${d.assunto}</div>
+        <div class="campos">
+          <div><span class="k">Vertical</span>${d.vertical}</div>
+          <div><span class="k">Campanha</span>${d.campanha || '—'}</div>
+          <div class="full"><span class="k">Taxonomia</span>${d.taxonomia_disparo || d.taxonomia_jornada || '—'}</div>
+        </div>
+      </div>
+    `).join("");
+  }
+
+  function renderTabelaCRM(doMes) {
+    const box = document.getElementById("crm-tabela-mes");
+    if (!doMes.length) {
+      box.innerHTML = `<p style="color:var(--text-muted); padding:10px;">Nenhum disparo neste mês.</p>`;
+      return;
+    }
+
+    box.innerHTML = `
+      <table>
+        <thead>
+          <tr>
+            <th>Data do disparo</th><th>Vertical</th><th>Assunto</th><th>Canal</th><th>Jornada</th><th>Taxonomia</th><th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${doMes.map(d => {
+            let corCanal = d.canal === "WhatsApp" ? "#22c55e" : d.canal === "Push" ? "#eab308" : d.canal === "Inapp" ? "#0b8a93" : "#1257b8";
+            return `
+              <tr onclick="selecionarDiaCRM('${d.data}')" style="cursor:pointer;">
+                <td><b>${fmtDataBR(d.data)}</b></td>
+                <td><span class="chip">${d.vertical}</span></td>
+                <td>${d.assunto}</td>
+                <td><span class="chip-forte" style="background:${corCanal}; color:#fff;">${d.canal}</span></td>
+                <td>${d.campanha || '—'}</td>
+                <td>${d.taxonomia_disparo || '—'}</td>
+                <td><span class="st ${d.status==='CANCELADO'?'canc':d.status==='REMARCADO'?'alt':'prazo'}">${d.status}</span></td>
+              </tr>
+            `;
+          }).join("")}
+        </tbody>
+      </table>
+    `;
+  }
+
+  // ================= ROSQUINHA (DONUT CHART) =================
+  function renderPizzaCRM() {
+    const svg = document.getElementById("crm-donut-svg");
+    const leg = document.getElementById("crm-grafico-legenda");
+    const canais = { "E-mail": 0, "WhatsApp": 0, "Push": 0, "Inapp": 0 };
+
+    DADOS.disparos.filter(d => d.status !== "CANCELADO").forEach(d => {
+      if (canais[d.canal] !== undefined) canais[d.canal]++;
+    });
+
+    const tot = Object.values(canais).reduce((a, b) => a + b, 0);
+    document.getElementById("donut-total").textContent = tot;
+
+    if (!tot) {
+      svg.innerHTML = `<circle cx="100" cy="100" r="75" fill="none" stroke="var(--line2)" stroke-width="30"/>`;
+      leg.innerHTML = `<p style="color:var(--text-muted); font-size:12px;">Nenhum disparo ativo.</p>`;
+      return;
+    }
+
+    const cores = { "E-mail": "#1257b8", "WhatsApp": "#22c55e", "Push": "#eab308", "Inapp": "#0b8a93" };
+    let ang = -Math.PI / 2;
+    let paths = "";
+    const R_OUT = 85, R_IN = 55;
+
+    Object.entries(canais).forEach(([c, q]) => {
+      if (!q) return;
+      const a1 = ang + (q / tot) * 2 * Math.PI;
+      const x0 = 100 + R_OUT * Math.cos(ang), y0 = 100 + R_OUT * Math.sin(ang);
+      const x1 = 100 + R_OUT * Math.cos(a1), y1 = 100 + R_OUT * Math.sin(a1);
+      const xi0 = 100 + R_IN * Math.cos(a1), yi0 = 100 + R_IN * Math.sin(a1);
+      const xi1 = 100 + R_IN * Math.cos(ang), yi1 = 100 + R_IN * Math.sin(ang);
+      const gr = (a1 - ang) > Math.PI ? 1 : 0;
+
+      paths += `<path d="M ${x0} ${y0} A ${R_OUT} ${R_OUT} 0 ${gr} 1 ${x1} ${y1} L ${xi0} ${yi0} A ${R_IN} ${R_IN} 0 ${gr} 0 ${xi1} ${yi1} Z" fill="${cores[c]}" stroke="var(--card)" stroke-width="2"/>`;
+      ang = a1;
+    });
+
+    svg.innerHTML = paths;
+    leg.innerHTML = Object.entries(canais).map(([c, q]) => `
+      <div class="pl-item">
+        <i style="background:${cores[c]}"></i>
+        <span>${c}</span>
+        <span class="pl-val">${q} · ${((q/tot)*100).toFixed(1)}%</span>
+      </div>
+    `).join("");
+  }
+
+  function renderLinhasCRM() {
+    const box = document.getElementById("crm-linhas-container");
+    const comp = document.getElementById("crm-linhas-comparativo");
+
+    const anos = {};
+    DADOS.eventos.forEach(e => {
+      const dt = new Date(e.data_inicio + "T12:00:00");
+      const a = dt.getFullYear(), m = dt.getMonth();
+      if (!anos[a]) anos[a] = new Array(12).fill(0);
+      anos[a][m]++;
+    });
+
+    const listaAnos = Object.keys(anos).sort();
+    if (!listaAnos.length) {
+      box.innerHTML = `<p style="color:var(--text-muted); font-size:12px; text-align:center;">Nenhum evento registrado.</p>`;
+      comp.innerHTML = "";
+      return;
+    }
+
+    const checkContainer = document.getElementById("crm-anos-check");
+    checkContainer.innerHTML = `<b>Anos:</b> ` + listaAnos.map(a => `
+      <label><input type="checkbox" checked onchange="toggleAnoLinha('${a}', this.checked)"> ${a} (${anos[a].reduce((x,y)=>x+y,0)} eventos-mês)</label>
+    `).join("");
+
+    desenharLinhasSVG(anos, listaAnos);
+  }
+
+  window.toggleAnoLinha = (ano, checked) => {
+    if (checked) anosOff.delete(String(ano));
+    else anosOff.add(String(ano));
+    const anos = {};
+    DADOS.eventos.forEach(e => {
+      const dt = new Date(e.data_inicio + "T12:00:00");
+      const a = dt.getFullYear(), m = dt.getMonth();
+      if (!anos[a]) anos[a] = new Array(12).fill(0);
+      anos[a][m]++;
+    });
+    desenharLinhasSVG(anos, Object.keys(anos).sort().filter(a => !anosOff.has(String(a))));
+  };
+
+  function desenharLinhasSVG(anos, listaAnos) {
+    const box = document.getElementById("crm-linhas-container");
+    const comp = document.getElementById("crm-linhas-comparativo");
+    if (!listaAnos.length) { box.innerHTML = `<p style="color:var(--text-muted); text-align:center;">Nenhum ano selecionado.</p>`; comp.innerHTML = ""; return; }
+
+    const coresAnos = ["#60a5fa", "#ff8a1f", "#4ade80", "#c084fc"];
+    const W = 780, H = 220, pl = 30, pr = 20, pt = 20, pb = 30;
+    let maxVal = 5;
+    listaAnos.forEach(a => maxVal = Math.max(maxVal, ...anos[a]));
+
+    const xPos = (i) => pl + i * (W - pl - pr) / 11;
+    const yPos = (v) => H - pb - (v / maxVal) * (H - pt - pb);
+
+    let polylines = "";
+    listaAnos.forEach((ano, idx) => {
+      const cor = coresAnos[idx % coresAnos.length];
+      const arr = anos[ano];
+      const pts = arr.map((v, i) => `${xPos(i)},${yPos(v)}`).join(" ");
+      polylines += `<polyline points="${pts}" fill="none" stroke="${cor}" stroke-width="2.5"/>`;
+      polylines += arr.map((v, i) => `<circle cx="${xPos(i)}" cy="${yPos(v)}" r="4" fill="${cor}" stroke="var(--bg)" stroke-width="1.5"/>`).join("");
+    });
+
+    let labelsX = MESES_CURTO.map((m, i) => `<text x="${xPos(i)}" y="${H - 10}" text-anchor="middle" font-size="11" fill="var(--chart-txt)">${m}</text>`).join("");
+
+    box.innerHTML = `
+      <svg viewBox="0 0 ${W} ${H}">
+        <line x1="${pl}" x2="${W-pr}" y1="${H-pb}" y2="${H-pb}" stroke="var(--chart-grid)"/>
+        ${polylines}
+        ${labelsX}
+      </svg>
+    `;
+
+    comp.innerHTML = listaAnos.map((a, idx) => `
+      <span style="color:${coresAnos[idx % coresAnos.length]}; margin-right:16px;">
+        ● Total de ${a}: <b>${anos[a].reduce((x,y)=>x+y, 0)} eventos-mês</b>
+      </span>
+    `).join("");
+  }
+
+  // ================= 3. ABA WHATSAPP (BOTMAKER) =================
+  function renderBotmaker() {
+    if (!DADOS.botmaker.length) return;
+    const r = DADOS.botmaker[0];
+    const livre = Math.max(0, r.limite_diario_meta - r.total_sessoes);
+    const totalMes = DADOS.botmaker.reduce((acc, c) => acc + c.total_sessoes, 0);
+    const perc = ((totalMes / r.franquia_mensal) * 100).toFixed(1);
+
+    document.getElementById("kpi-sessoes-total").textContent = r.total_sessoes.toLocaleString("pt-BR");
+    document.getElementById("kpi-sessoes-detalhe").textContent = `Inbound: ${r.sessoes_inbound} | Outbound: ${r.sessoes_outbound}`;
+    document.getElementById("kpi-espaco-livre").textContent = `+${livre.toLocaleString("pt-BR")}`;
+    document.getElementById("kpi-tier-meta").textContent = `Tier diário: ${r.limite_diario_meta.toLocaleString("pt-BR")}`;
+    document.getElementById("kpi-percentual").textContent = `${perc}%`;
+    document.getElementById("progress-fill").style.width = `${Math.min(100, perc)}%`;
+    document.getElementById("kpi-franquia-sub").textContent = `Mês: ${totalMes.toLocaleString("pt-BR")} / ${r.franquia_mensal.toLocaleString("pt-BR")}`;
+    document.getElementById("kpi-templates").textContent = `${r.templates_ativos} ativos`;
+    document.getElementById("kpi-templates-sub").textContent = `${r.templates_pendentes} em revisão na Meta`;
+
+    document.getElementById("tabela-botmaker").innerHTML = DADOS.botmaker.map(m => `
+      <tr>
+        <td><b>${fmtDataBR(m.data)}</b></td>
+        <td><b>${m.total_sessoes.toLocaleString("pt-BR")}</b></td>
+        <td>${m.sessoes_inbound.toLocaleString("pt-BR")}</td>
+        <td>${m.sessoes_outbound.toLocaleString("pt-BR")}</td>
+        <td>${m.limite_diario_meta.toLocaleString("pt-BR")}</td>
+        <td style="color:var(--green);">+${Math.max(0, m.limite_diario_meta - m.total_sessoes).toLocaleString("pt-BR")}</td>
+        <td><span class="chip-forte" style="background:#1b5e20; color:#fff;">${m.templates_ativos} aprovados</span></td>
+      </tr>
+    `).join("");
+  }
+
+  // ================= 4. ABA SITE =================
+  function mudarMesSite(delta) { siteViewDate.setMonth(siteViewDate.getMonth() + delta); renderSite(); }
+  function irHojeSite() { siteViewDate = new Date(); siteDiaSel = new Date(); renderSite(); }
+
+  function renderSite() {
+    const ano = siteViewDate.getFullYear();
+    const mes = siteViewDate.getMonth();
+    document.getElementById("site-mes-rotulo").textContent = `${MESES[mes]} de ${ano}`;
+
+    const fSite = document.getElementById("site-f-site").value;
+    const fPrio = document.getElementById("site-f-prio").value;
+
+    const filtrados = DADOS.site.filter(s => {
+      if (fSite && s.site !== fSite) return false;
+      if (fPrio && s.prioridade !== fPrio) return false;
+      return true;
+    });
+
+    document.getElementById("site-total").innerHTML = `Total no mês: <b>${filtrados.length} demandas</b>`;
+
+    // Grade do Site com a Trilha Contínua
+    const grid = document.getElementById("site-grid-dias");
+    grid.innerHTML = DIAS_SEMANA.map((d, i) => `<div class="wd ${i===0?'dom':''}">${d}</div>`).join("");
+
+    const primeiroDiaSem = new Date(ano, mes, 1).getDay();
+    const totalDiasMes = new Date(ano, mes + 1, 0).getDate();
+    const totalDiasAnt = new Date(ano, mes, 0).getDate();
+
+    for (let i = primeiroDiaSem - 1; i >= 0; i--) {
+      grid.innerHTML += `<div class="day out"><span class="num">${totalDiasAnt - i}</span></div>`;
+    }
+
+    const hojeStr = new Date().toISOString().slice(0, 10);
+    const selStr = siteDiaSel.toISOString().slice(0, 10);
+
+    for (let d = 1; d <= totalDiasMes; d++) {
+      const dataIso = `${ano}-${String(mes + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+      const ehHoje = dataIso === hojeStr ? "today" : "";
+      const ehSel = dataIso === selStr ? "sel" : "";
+
+      const demandasDoDia = filtrados.filter(s => {
+        const ini = s.inicio_da_implementacao || s.data_recebimento_demanda;
+        const fim = s.data_publicacao || ini;
+        return dataIso >= ini && dataIso <= fim;
+      });
+
+      let itemsHtml = demandasDoDia.slice(0, 3).map(s => {
+        const ehIni = s.inicio_da_implementacao === dataIso;
+        const ehFim = s.data_publicacao === dataIso;
+        const icone = ehIni ? "▶ " : ehFim ? "■ " : "→ ";
+        const st = obterEstiloStatusSite(s.status);
+        return `<span class="spill" style="background:${st.bg}; color:${st.fg};">${icone}${s.demanda}</span>`;
+      }).join("");
+
+      grid.innerHTML += `
+        <div class="day ${ehHoje} ${ehSel} ${demandasDoDia.length?'has':''}" onclick="selecionarDiaSite('${dataIso}')">
+          <span class="num">${d}</span>
+          ${itemsHtml}
+        </div>
+      `;
+    }
+
+    renderDetalhesDiaSite(selStr);
+    renderTabelaSite(filtrados);
+
+    // Seletor para o Lead Time
+    const selDev = document.getElementById("dev-sel");
+    selDev.innerHTML = filtrados.map((s, idx) => `<option value="${idx}">${s.site} · ${s.demanda}</option>`).join("");
+    renderLeadTime();
+  }
+
+  window.selecionarDiaSite = (dataIso) => {
+    siteDiaSel = new Date(dataIso + "T12:00:00");
+    renderSite();
+  };
+
+  function renderDetalhesDiaSite(dataIso) {
+    document.getElementById("site-detalhe-titulo").textContent = `Em ${fmtDataBR(dataIso)}:`;
+    const box = document.getElementById("site-detalhe-lista");
+
+    const demandas = DADOS.site.filter(s => {
+      const ini = s.inicio_da_implementacao || s.data_recebimento_demanda;
+      const fim = s.data_publicacao || ini;
+      return dataIso >= ini && dataIso <= fim;
+    });
+
+    if (!demandas.length) {
+      box.innerHTML = `<p style="color:var(--text-muted); padding:10px;">Nenhuma demanda neste dia.</p>`;
+      return;
+    }
+
+    box.innerHTML = demandas.map(s => {
+      const st = obterEstiloStatusSite(s.status);
+      const pr = obterEstiloPrioridade(s.prioridade);
+      return `
+        <div class="item" style="border-left-color: ${st.bg};">
+          <div class="topo">
+            <span class="chip">${s.site}</span>
+            <span class="chip-forte" style="background:${st.bg}; color:${st.fg};">${s.status || '—'}</span>
+          </div>
+          <div style="font-weight:700; font-size:14px; margin:6px 0;">${s.demanda}</div>
+          <div style="font-size:12px; margin-bottom:6px;">
+            Prioridade: <span class="chip-forte" style="background:${pr.bg}; color:${pr.fg};">${s.prioridade || '—'}</span>
+          </div>
+          <!-- CATEGORIA 100% SEM COR -->
+          <div style="font-size:12px; margin-bottom:8px; color:var(--text);">
+            Categoria: <b>${s.categoria || '—'}</b>
+          </div>
+          <div class="campos">
+            <div><span class="k">Recebimento Demanda</span>${fmtDataBR(s.data_recebimento_demanda)}</div>
+            <div><span class="k">Recebimento Material</span>${fmtDataBR(s.data_recebimento_material)}</div>
+            <div><span class="k">Início Implementação</span>${fmtDataBR(s.inicio_da_implementacao)}</div>
+            <div><span class="k">Data de QA</span>${fmtDataBR(s.data_qa)}</div>
+            <div><span class="k">Publicação</span>${fmtDataBR(s.data_publicacao)}</div>
+            <div><span class="k">Solicitante</span>${s.solicitante || '—'}</div>
+            <div class="full"><span class="k">Descrição</span>${s.descricao || '—'}</div>
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  function renderTabelaSite(lista) {
+    const box = document.getElementById("site-tabela-mes");
+    document.getElementById("site-titulo-tabela").textContent = `Demandas Cadastradas (${lista.length})`;
+
+    if (!lista.length) {
+      box.innerHTML = `<p style="color:var(--text-muted); padding:10px;">Nenhuma demanda cadastrada.</p>`;
+      return;
+    }
+
+    box.innerHTML = `
+      <table>
+        <thead>
+          <tr>
+            <th>Início</th><th>Publicação</th><th>Demanda</th><th>Site</th><th>Prioridade</th><th>Categoria</th><th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${lista.map(s => {
+            const st = obterEstiloStatusSite(s.status);
+            const pr = obterEstiloPrioridade(s.prioridade);
+            return `
+              <tr>
+                <td>${fmtDataBR(s.inicio_da_implementacao)}</td>
+                <td><b>${fmtDataBR(s.data_publicacao)}</b></td>
+                <td><b>${s.demanda}</b></td>
+                <td>${s.site}</td>
+                <td><span class="chip-forte" style="background:${pr.bg}; color:${pr.fg};">${s.prioridade || '—'}</span></td>
+                <!-- CATEGORIA SEM COR -->
+                <td style="color:var(--text); font-weight:500;">${s.categoria || '—'}</td>
+                <td><span class="chip-forte" style="background:${st.bg}; color:${st.fg};">${s.status || '—'}</span></td>
+              </tr>
+            `;
+          }).join("")}
+        </tbody>
+      </table>
+    `;
+  }
+
+  // ================= ESTEIRA DE LEAD TIME COMPLETA (PRINT 1) =================
+  function renderLeadTime() {
+    const sel = document.getElementById("dev-sel");
+    const container = document.getElementById("dev-trilha");
+    if (!sel.value && sel.value !== "0") { container.innerHTML = ""; return; }
+
+    const s = DADOS.site[Number(sel.value)];
+    if (!s) return;
+
+    const passos = [
+      { num: "00", tit: "ETAPA 00 - DATA DE RECEBIMENTO", desc: "Recebimento da demanda, início da contagem", dt: s.data_recebimento_demanda, ant: null },
+      { num: "01", tit: "ETAPA 01 - AGUARDANDO MATERIAIS", desc: "Aguardando o envio dos materiais", dt: s.data_recebimento_material, ant: s.data_recebimento_demanda },
+      { num: "02", tit: "ETAPA 02 - ADAPTAÇÃO DE ASSETS", desc: "Adaptação dos arquivos para o site", dt: s.adaptacao_de_assets, ant: s.data_recebimento_material },
+      { num: "03", tit: "ETAPA 03 - IMPLEMENTAÇÃO", desc: "Desenvolvimento e implementação no site", dt: s.inicio_da_implementacao, ant: s.adaptacao_de_assets },
+      { num: "04", tit: "ETAPA 04 - QA", desc: "Testes e controle de qualidade", dt: s.data_qa, ant: s.inicio_da_implementacao },
+      { num: "05", tit: "ETAPA 05 - PUBLICAÇÃO", desc: "Publicação da demanda no ar", dt: s.data_publicacao, ant: s.data_qa }
+    ];
+
+    const datasValidas = passos.map(p => p.dt).filter(Boolean);
+    const totalGeral = datasValidas.length >= 2 ? diasEntre(datasValidas[0], datasValidas[datasValidas.length - 1]) : null;
+
+    let html = `<div class="dev-base"></div>`;
+
+    html += passos.map((p, idx) => {
+      const dias = p.ant && p.dt ? diasEntre(p.ant, p.dt) : null;
+      return `
+        <div class="dev-passo">
+          <div class="dev-circulo">${p.num}</div>
+          <div class="dev-cartao">
+            <span class="dev-etapa">${p.tit}</span>
+            <div class="dev-titulo">${p.desc}</div>
+            <div class="dev-sub">${fmtDataBR(p.dt)}</div>
+            <div class="dev-hr"></div>
+            <div class="dev-valor">${idx === 0 ? fmtDataBR(p.dt) : (dias !== null ? dias + ' dias' : '—')}</div>
+            <div class="dev-valor-rot">${idx === 0 ? 'Data de Recebimento' : 'Tempo da Etapa'}</div>
+          </div>
+        </div>
+      `;
+    }).join("");
+
+    html += `
+      <div class="dev-passo">
+        <div class="dev-circulo fim">06</div>
+        <div class="dev-cartao total">
+          <span class="dev-etapa">SOMATÓRIA</span>
+          <div class="dev-titulo">Da primeira data preenchida até a última</div>
+          <div class="dev-sub">${datasValidas.length >= 2 ? fmtDataBR(datasValidas[0]) + ' até ' + fmtDataBR(datasValidas[datasValidas.length - 1]) : '—'}</div>
+          <div class="dev-hr"></div>
+          <div class="dev-valor">${totalGeral !== null ? totalGeral + ' dias' : '—'}</div>
+          <div class="dev-valor-rot">Tempo Total</div>
+        </div>
+      </div>
+    `;
+
+    container.innerHTML = html;
+  }
+
+  // ================= 5. NAVEGAÇÃO E SESSÃO =================
+  function ativarAba(nome) {
+    document.querySelectorAll(".tab").forEach(t => t.classList.toggle("on", t.dataset.aba === nome));
     document.getElementById("view-crm").hidden = nome !== "crm";
     document.getElementById("view-whatsapp").hidden = nome !== "whatsapp";
     document.getElementById("view-site").hidden = nome !== "site";
-
-    if (nome === "whatsapp") carregarBotmaker();
   }
 
   document.querySelectorAll(".tab").forEach(t => {
     t.addEventListener("click", () => ativarAba(t.dataset.aba));
   });
 
-  // 2. Menu da Engrenagem ⚙️
-  const configBtn = document.getElementById("config-button");
-  const configMenu = document.getElementById("config-menu");
+  const cfgBtn = document.getElementById("config-button");
+  const cfgMenu = document.getElementById("config-menu");
+  cfgBtn.addEventListener("click", (e) => { e.stopPropagation(); cfgMenu.hidden = !cfgMenu.hidden; });
+  document.addEventListener("click", () => { cfgMenu.hidden = true; });
 
-  configBtn.addEventListener("click", (e) => {
-    e.stopPropagation();
-    configMenu.hidden = !configMenu.hidden;
+  document.getElementById("btn-sair").addEventListener("click", async () => {
+    await db.auth.signOut();
+    window.location.replace("index.html");
   });
 
-  document.addEventListener("click", () => {
-    configMenu.hidden = true;
-  });
-
-  // 3. Carregar Dados da Botmaker
-  async function carregarBotmaker() {
-    const { data: metricas, error } = await db
-      .from("botmaker_metricas")
-      .select("*")
-      .order("data", { ascending: false });
-
-    if (error || !metricas || metricas.length === 0) {
-      document.getElementById("tabela-botmaker").innerHTML = 
-        `<tr><td colspan="7" style="text-align: center; color: var(--text-muted);">Nenhum dado registrado ainda.</td></tr>`;
-      return;
-    }
-
-    const maisRecente = metricas[0];
-    const espacoLivre = Math.max(0, maisRecente.limite_diario_meta - maisRecente.total_sessoes);
-    const totalMes = metricas.reduce((acc, cur) => acc + cur.total_sessoes, 0);
-    const percConsumido = ((totalMes / maisRecente.franquia_mensal) * 100).toFixed(1);
-
-    document.getElementById("kpi-sessoes-total").textContent = maisRecente.total_sessoes.toLocaleString("pt-BR");
-    document.getElementById("kpi-sessoes-detalhe").textContent = 
-      `Inbound: ${maisRecente.sessoes_inbound.toLocaleString("pt-BR")} | Outbound: ${maisRecente.sessoes_outbound.toLocaleString("pt-BR")}`;
-
-    document.getElementById("kpi-espaco-livre").textContent = `+${espacoLivre.toLocaleString("pt-BR")}`;
-    document.getElementById("kpi-tier-meta").textContent = `Tier diário Meta: ${maisRecente.limite_diario_meta.toLocaleString("pt-BR")}`;
-
-    document.getElementById("kpi-percentual").textContent = `${percConsumido}%`;
-    document.getElementById("progress-fill").style.width = `${Math.min(100, percConsumido)}%`;
-    document.getElementById("kpi-franquia-sub").textContent = 
-      `Mês: ${totalMes.toLocaleString("pt-BR")} / ${maisRecente.franquia_mensal.toLocaleString("pt-BR")}`;
-
-    document.getElementById("kpi-templates").textContent = `${maisRecente.templates_ativos} ativos`;
-    document.getElementById("kpi-templates-sub").textContent = 
-      `${maisRecente.templates_pendentes} template(s) em revisão na Meta`;
-
-    const linhas = metricas.map(m => {
-      const margem = Math.max(0, m.limite_diario_meta - m.total_sessoes);
-      const [ano, mes, dia] = m.data.split("-");
-      return `
-        <tr>
-          <td><b>${dia}/${mes}/${ano}</b></td>
-          <td><b>${m.total_sessoes.toLocaleString("pt-BR")}</b></td>
-          <td>${m.sessoes_inbound.toLocaleString("pt-BR")}</td>
-          <td>${m.sessoes_outbound.toLocaleString("pt-BR")}</td>
-          <td>${m.limite_diario_meta.toLocaleString("pt-BR")}</td>
-          <td style="color: var(--green);">+${margem.toLocaleString("pt-BR")}</td>
-          <td>
-            <span class="tag green">${m.templates_ativos} aprovados</span>
-            ${m.templates_pendentes > 0 ? `<span class="tag yellow">${m.templates_pendentes} pendentes</span>` : ""}
-          </td>
-        </tr>
-      `;
-    }).join("");
-
-    document.getElementById("tabela-botmaker").innerHTML = linhas;
-  }
-
-  // 4. Validação de Sessão e Controle do Botão de Edição
   async function iniciar() {
     const { data: { session }, error } = await db.auth.getSession();
     if (error || !session) {
@@ -207,24 +1157,13 @@
       return;
     }
 
-    // Consulta se o usuário tem papel 'admin' ou 'editor'
-    const { data: perfil } = await db
-      .from("acessos")
-      .select("papel")
-      .eq("user_id", session.user.id)
-      .maybeSingle();
-
+    const { data: perfil } = await db.from("acessos").select("papel").eq("user_id", session.user.id).maybeSingle();
     if (perfil && (perfil.papel === "admin" || perfil.papel === "editor")) {
-      // Exibe o botão de Adicionar / Editar Dados
       document.getElementById("btn-editar").hidden = false;
     }
-  }
 
-  // Botão Sair
-  document.getElementById("btn-sair").addEventListener("click", async () => {
-    await db.auth.signOut();
-    window.location.replace("index.html");
-  });
+    carregarBanco();
+  }
 
   iniciar();
 </script>
