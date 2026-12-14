@@ -1,0 +1,371 @@
+<html lang="pt-BR" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gestão de Dados | Portal Martech</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+    .full-width { grid-column: 1 / -1; }
+    textarea {
+      width: 100%; min-height: 80px; padding: 10px;
+      background: var(--input-bg); border: 1px solid var(--line);
+      border-radius: 8px; color: var(--text); font-family: inherit; font-size: 14px;
+      resize: vertical;
+    }
+    textarea:focus, select:focus { outline: 2px solid var(--accent); }
+    select {
+      width: 100%; padding: 11px; background: var(--input-bg);
+      border: 1px solid var(--line); border-radius: 8px;
+      color: var(--text); font-size: 14px; margin-bottom: 14px;
+    }
+    .record-item {
+      background: var(--panel); border: 1px solid var(--line);
+      border-radius: 8px; padding: 14px; margin-bottom: 10px;
+      display: flex; justify-content: space-between; align-items: center; gap: 12px;
+      flex-wrap: wrap;
+    }
+    .record-info { flex: 1; min-width: 260px; }
+    .record-actions { display: flex; gap: 8px; }
+    .btn-sm { padding: 6px 12px; font-size: 12px; border-radius: 6px; }
+    .btn-danger { background: var(--red); color: #fff; border: 0; cursor: pointer; }
+    .btn-danger:hover { opacity: 0.9; }
+  </style>
+</head>
+<body>
+
+<div class="app">
+  <header style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 14px;">
+    <div>
+      <h1>Gestão e Cadastro de Dados</h1>
+      <p class="sub">Adicione, altere ou remova registros operacionais de CRM e Site.</p>
+    </div>
+    <div style="display: flex; gap: 8px; align-items: center;">
+      <a href="calendario.html" class="btn-editar">← Voltar ao Calendário</a>
+      <button type="button" class="tema-btn" id="btn-tema" onclick="alternarTema()">☀️ Claro</button>
+    </div>
+  </header>
+
+  <p id="msg-bloqueio" class="msg err" style="font-size: 14px; text-align: left;" hidden>
+    ⛔ Acesso restrito a Administradores e Editores. Redirecionando...
+  </p>
+
+  <div id="painel-gestao" hidden>
+    <!-- Navegador de Bases -->
+    <div class="navegador" style="margin-bottom: 16px;">
+      <button type="button" class="tab on" id="tab-disparos" data-tabela="crm_disparos">Disparos CRM</button>
+      <button type="button" class="tab" id="tab-eventos" data-tabela="crm_eventos">Eventos CRM</button>
+      <button type="button" class="tab" id="tab-site" data-tabela="site_demandas">Demandas Site</button>
+    </div>
+
+    <!-- FORMULÁRIO -->
+    <div class="card">
+      <h2 id="form-titulo">Novo Disparo CRM</h2>
+      <form id="registro-form">
+        <div id="form-campos" class="form-grid"></div>
+        <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+          <button type="submit" id="btn-salvar" class="btn-primary" style="width: auto; padding: 10px 24px;">Salvar Registro</button>
+          <button type="button" id="btn-cancelar" class="btn-editar" style="height: 38px;" hidden>Cancelar Edição</button>
+          <span id="form-feedback" class="msg" style="margin: 0;"></span>
+        </div>
+      </form>
+    </div>
+
+    <!-- LISTAGEM E PESQUISA -->
+    <div class="card">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; flex-wrap: wrap; gap: 10px;">
+        <h2>Registros Cadastrados</h2>
+        <input type="text" id="filtro-busca" placeholder="🔍 Buscar registros..." style="max-width: 300px; margin-bottom: 0;">
+      </div>
+      <div id="lista-registros" class="scroll"></div>
+    </div>
+  </div>
+</div>
+
+<script src="config.js"></script>
+<script>
+  let tabelaAtual = "crm_disparos";
+  let editandoId = null;
+  let dadosCarregados = [];
+
+  // ================= DEFINIÇÃO DOS SCHEMAS DOS CAMPOS =================
+  const SCHEMAS = {
+    crm_disparos: {
+      titulo: "Disparo CRM",
+      campos: [
+        { id: "campanha", rotulo: "Campanha (Jornada)", tipo: "text", req: true },
+        { id: "apelido", rotulo: "Apelido", tipo: "text", req: true },
+        { id: "vertical", rotulo: "Vertical", tipo: "select", opcoes: ["CARS", "FCSD", "FORD PRO"], req: true },
+        { id: "taxonomia_jornada", rotulo: "Taxonomia da Jornada", tipo: "text" },
+        { id: "canal", rotulo: "Canal", tipo: "select", opcoes: ["E-mail", "Push", "Inapp", "WhatsApp"], req: true },
+        { id: "taxonomia_disparo", rotulo: "Taxonomia do Disparo", tipo: "text" },
+        { id: "assunto", rotulo: "Assunto", tipo: "text", req: true },
+        { id: "data", rotulo: "Data do Disparo", tipo: "date", req: true },
+        { id: "status", rotulo: "Status", tipo: "select", opcoes: ["MANTEVE", "REMARCADO", "CANCELADO", "EM APROVAÇÃO"], req: true },
+        { id: "nova_data", rotulo: "Nova Data (se remarcado)", tipo: "date" },
+        { id: "jornada_ativa", rotulo: "Jornada Ativa?", tipo: "select", opcoes: ["Sim", "Não"], req: true },
+        { id: "segmentacao", rotulo: "Segmentação", tipo: "textarea", full: true }
+      ],
+      tituloLinha: (r) => `${r.apelido || r.campanha || "Sem título"} — ${r.canal || "Canal"} (${formatarData(r.data)})`
+    },
+
+    crm_eventos: {
+      titulo: "Evento CRM",
+      campos: [
+        { id: "evento", rotulo: "Nome do Evento", tipo: "text", req: true },
+        { id: "vertical", rotulo: "Vertical", tipo: "select", opcoes: ["CARS", "FCSD", "FORD PRO"], req: true },
+        { id: "data_inicio", rotulo: "Data Início", tipo: "date", req: true },
+        { id: "data_termino", rotulo: "Data Término", tipo: "date" },
+        { id: "categoria", rotulo: "Categoria", tipo: "select", opcoes: ["Ford Racing", "Agro", "Ford PRO", "Lançamento"], req: true },
+        { id: "status_do_evento", rotulo: "Status do Evento", tipo: "select", opcoes: ["Confirmado", "Cancelado", "Aguardando Liberação"], req: true },
+        { id: "experiencias", rotulo: "Experiências", tipo: "textarea", full: true }
+      ],
+      tituloLinha: (r) => `${r.evento} · ${r.categoria} (${formatarData(r.data_inicio)})`
+    },
+
+    site_demandas: {
+      titulo: "Demanda Site",
+      campos: [
+        { id: "site", rotulo: "Site", tipo: "select", opcoes: ["Site Institucional", "Reparador Ford", "Ofertas Ford", "FordGO", "Caminhões"], req: true },
+        { id: "demanda", rotulo: "Demanda", tipo: "text", req: true },
+        { id: "prioridade", rotulo: "Prioridade", tipo: "select", opcoes: ["Baixa", "Média", "Alta"], req: true },
+        { id: "status", rotulo: "Status", tipo: "select", opcoes: ["Em análise", "Ajuste", "Desenvolvimento", "Validação", "Em deploy", "Aguardando Materiais", "Fila Pubhub", "Publicado", "Assets em adaptação"], req: true },
+        { id: "categoria", rotulo: "Categoria", tipo: "select", opcoes: ["Lançamento", "Migração de stack", "Recall", "New Feature", "Integração", "Alteração de Imagens", "Implementação", "Correção", "Ofertas", "Alteração de textos", "Textos + Imagens", "Ficha Técnica/Ebook", "Upload", "Campanha", "Nova página", "Desativação"], req: true },
+        { id: "solicitante", rotulo: "Solicitante", tipo: "select", opcoes: ["Ford", "Beatriz Altafini", "Patricia Lucato", "Luisa Campos", "Bernardo Hipolito", "Gabriely Ferreira", "Guilherme Kern", "Luana Toledo"], req: true },
+        { id: "data_recebimento_demanda", rotulo: "Data Recebimento Demanda", tipo: "date" },
+        { id: "data_recebimento_material", rotulo: "Data Recebimento Material", tipo: "date" },
+        { id: "adaptacao_de_assets", rotulo: "Adaptação de Assets", tipo: "date" },
+        { id: "inicio_da_implementacao", rotulo: "Início da Implementação", tipo: "date" },
+        { id: "data_qa", rotulo: "Data de QA", tipo: "date" },
+        { id: "data_publicacao", rotulo: "Data de Publicação", tipo: "date" },
+        { id: "descricao", rotulo: "Descrição", tipo: "textarea", full: true },
+        { id: "obs", rotulo: "Observações", tipo: "textarea", full: true }
+      ],
+      tituloLinha: (r) => `${r.site}: ${r.demanda} — [${r.status || "Status"}]`
+    }
+  };
+
+  function formatarData(val) {
+    if (!val) return "—";
+    const [y, m, d] = String(val).slice(0, 10).split("-");
+    return `${d}/${m}/${y}`;
+  }
+
+  // ================= RENDERIZAR FORMULÁRIO =================
+  function montarFormulario() {
+    const schema = SCHEMAS[tabelaAtual];
+    document.getElementById("form-titulo").textContent = editandoId ? `Editar ${schema.titulo}` : `Novo ${schema.titulo}`;
+    document.getElementById("btn-salvar").textContent = editandoId ? "Atualizar Registro" : "Salvar Registro";
+    document.getElementById("btn-cancelar").hidden = !editandoId;
+
+    const container = document.getElementById("form-campos");
+    container.innerHTML = "";
+
+    schema.campos.forEach(c => {
+      const wrap = document.createElement("div");
+      if (c.full) wrap.className = "full-width";
+
+      const label = document.createElement("label");
+      label.textContent = c.rotulo + (c.req ? " *" : "");
+      wrap.appendChild(label);
+
+      let input;
+      if (c.tipo === "select") {
+        input = document.createElement("select");
+        const def = document.createElement("option");
+        def.value = "";
+        def.textContent = "— Selecione —";
+        input.appendChild(def);
+        c.opcoes.forEach(op => {
+          const opt = document.createElement("option");
+          opt.value = op;
+          opt.textContent = op;
+          input.appendChild(opt);
+        });
+      } else if (c.tipo === "textarea") {
+        input = document.createElement("textarea");
+      } else {
+        input = document.createElement("input");
+        input.type = c.tipo;
+      }
+
+      input.id = `campo-${c.id}`;
+      input.name = c.id;
+      if (c.req) input.required = true;
+
+      wrap.appendChild(input);
+      container.appendChild(wrap);
+    });
+  }
+
+  // ================= CARREGAR E LISTAR REGISTROS =================
+  async function carregarRegistros() {
+    const listContainer = document.getElementById("lista-registros");
+    listContainer.innerHTML = `<p style="color: var(--text-muted); font-size: 13px;">Carregando registros...</p>`;
+
+    const { data, error } = await db.from(tabelaAtual).select("*").order("id", { ascending: false });
+
+    if (error) {
+      listContainer.innerHTML = `<p class="msg err">Erro ao carregar dados: ${error.message}</p>`;
+      return;
+    }
+
+    dadosCarregados = data || [];
+    renderizarLista();
+  }
+
+  function renderizarLista() {
+    const listContainer = document.getElementById("lista-registros");
+    const busca = document.getElementById("filtro-busca").value.toLowerCase();
+    const schema = SCHEMAS[tabelaAtual];
+
+    const filtrados = dadosCarregados.filter(item => {
+      return Object.values(item).some(val => String(val).toLowerCase().includes(busca));
+    });
+
+    if (filtrados.length === 0) {
+      listContainer.innerHTML = `<p style="color: var(--text-muted); font-size: 13px;">Nenhum registro encontrado.</p>`;
+      return;
+    }
+
+    listContainer.innerHTML = filtrados.map(r => `
+      <div class="record-item">
+        <div class="record-info">
+          <b style="color: var(--text); font-size: 14px;">${schema.tituloLinha(r)}</b>
+          <div style="color: var(--text-muted); font-size: 12px; margin-top: 4px;">ID #${r.id}</div>
+        </div>
+        <div class="record-actions">
+          <button class="btn-editar btn-sm" onclick="iniciarEdicao(${r.id})">✏️ Editar</button>
+          <button class="btn-danger btn-sm" onclick="excluirRegistro(${r.id})">🗑️ Excluir</button>
+        </div>
+      </div>
+    `).join("");
+  }
+
+  // ================= AÇÕES: SALVAR / EDITAR / EXCLUIR =================
+  document.getElementById("registro-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const feedback = document.getElementById("form-feedback");
+    feedback.textContent = "Salvando...";
+    feedback.className = "msg";
+
+    const payload = {};
+    const schema = SCHEMAS[tabelaAtual];
+
+    schema.campos.forEach(c => {
+      const el = document.getElementById(`campo-${c.id}`);
+      let val = el.value.trim();
+      if (c.id === "jornada_ativa") {
+        payload[c.id] = val === "Sim";
+      } else {
+        payload[c.id] = val === "" ? null : val;
+      }
+    });
+
+    let query;
+    if (editandoId) {
+      query = db.from(tabelaAtual).update(payload).eq("id", editandoId);
+    } else {
+      query = db.from(tabelaAtual).insert(payload);
+    }
+
+    const { error } = await query;
+
+    if (error) {
+      feedback.textContent = "Erro ao salvar: " + error.message;
+      feedback.className = "msg err";
+    } else {
+      feedback.textContent = "Registro salvo com sucesso!";
+      feedback.className = "msg ok";
+      cancelarEdicao();
+      carregarRegistros();
+    }
+  });
+
+  window.iniciarEdicao = (id) => {
+    const registro = dadosCarregados.find(r => r.id === id);
+    if (!registro) return;
+
+    editandoId = id;
+    montarFormulario();
+
+    const schema = SCHEMAS[tabelaAtual];
+    schema.campos.forEach(c => {
+      const el = document.getElementById(`campo-${c.id}`);
+      if (c.id === "jornada_ativa") {
+        el.value = registro[c.id] === false ? "Não" : "Sim";
+      } else {
+        el.value = registro[c.id] ?? "";
+      }
+    });
+
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  window.excluirRegistro = async (id) => {
+    if (!confirm(`Tem certeza que deseja excluir o registro #${id}?`)) return;
+
+    const { error } = await db.from(tabelaAtual).delete().eq("id", id);
+    if (error) {
+      alert("Erro ao excluir: " + error.message);
+    } else {
+      if (editandoId === id) cancelarEdicao();
+      carregarRegistros();
+    }
+  };
+
+  function cancelarEdicao() {
+    editandoId = null;
+    document.getElementById("registro-form").reset();
+    montarFormulario();
+  }
+
+  document.getElementById("btn-cancelar").addEventListener("click", cancelarEdicao);
+  document.getElementById("filtro-busca").addEventListener("input", renderizarLista);
+
+  // Troca de Abas
+  document.querySelectorAll(".tab[data-tabela]").forEach(tab => {
+    tab.addEventListener("click", () => {
+      document.querySelectorAll(".tab[data-tabela]").forEach(t => t.classList.remove("on"));
+      tab.classList.add("on");
+      tabelaAtual = tab.dataset.tabela;
+      cancelarEdicao();
+      carregarRegistros();
+    });
+  });
+
+  // ================= SEGURANÇA E ACESSO =================
+  async function verificarAcesso() {
+    const { data: { session }, error } = await db.auth.getSession();
+    if (error || !session) {
+      window.location.replace("index.html");
+      return;
+    }
+
+    const { data: perfil } = await db
+      .from("acessos")
+      .select("papel")
+      .eq("user_id", session.user.id)
+      .maybeSingle();
+
+    if (!perfil || (perfil.papel !== "admin" && perfil.papel !== "editor")) {
+      document.getElementById("msg-bloqueio").hidden = false;
+      setTimeout(() => window.location.replace("calendario.html"), 2000);
+      return;
+    }
+
+    document.getElementById("painel-gestao").hidden = false;
+    montarFormulario();
+    carregarRegistros();
+  }
+
+  verificarAcesso();
+</script>
+</body>
+</html>
