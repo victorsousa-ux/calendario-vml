@@ -2,7 +2,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Sobre & Manual de Uso | Portal Martech</title>
+  <title>Sobre & Documentação do Projeto | Portal Martech</title>
   <link rel="stylesheet" href="style.css">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <!-- Biblioteca para gerar e baixar o PDF diretamente -->
@@ -13,8 +13,8 @@
       background: var(--card);
       border: 1px solid var(--line);
       border-radius: 12px;
-      padding: 32px;
-      max-width: 960px;
+      padding: 36px;
+      max-width: 1040px;
       margin: 20px auto;
       box-shadow: 0 8px 30px rgba(0,0,0,0.3);
     }
@@ -23,32 +23,39 @@
       justify-content: space-between;
       align-items: flex-start;
       gap: 16px;
-      padding-bottom: 20px;
+      padding-bottom: 22px;
       border-bottom: 1px solid var(--line);
-      margin-bottom: 24px;
+      margin-bottom: 26px;
       flex-wrap: wrap;
     }
     .tag-versao {
       display: inline-block;
-      padding: 3px 10px;
+      padding: 3px 12px;
       border-radius: 20px;
       font-size: 11px;
       font-weight: 800;
       background: rgba(255, 138, 31, 0.15);
       color: var(--laranja);
       border: 1px solid var(--laranja);
-      margin-top: 6px;
+      margin-top: 8px;
     }
     .manual-secao {
-      margin-bottom: 28px;
+      margin-bottom: 32px;
     }
     .manual-secao h2 {
       color: var(--laranja);
-      font-size: 16px;
-      margin-bottom: 12px;
+      font-size: 17px;
+      margin-bottom: 14px;
       display: flex;
       align-items: center;
       gap: 8px;
+      border-bottom: 1px solid var(--line2);
+      padding-bottom: 6px;
+    }
+    .manual-secao h3 {
+      color: var(--txt);
+      font-size: 14px;
+      margin: 16px 0 8px;
     }
     .manual-secao p, .manual-secao li {
       font-size: 13px;
@@ -64,7 +71,7 @@
     }
     .badge-demo {
       display: inline-block;
-      padding: 1px 7px;
+      padding: 2px 8px;
       border-radius: 4px;
       font-size: 11px;
       font-weight: 700;
@@ -74,16 +81,35 @@
     .callout {
       background: var(--panel);
       border-left: 4px solid var(--laranja);
-      padding: 14px 18px;
+      padding: 16px 20px;
       border-radius: 0 8px 8px 0;
+      margin: 16px 0 24px;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+    .grid-changelog {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
       margin: 16px 0;
+    }
+    .card-changelog {
+      background: var(--panel);
+      border: 1px solid var(--line2);
+      border-radius: 8px;
+      padding: 14px;
+    }
+    .card-changelog b {
+      color: var(--laranja);
+      display: block;
+      margin-bottom: 4px;
       font-size: 13px;
     }
   </style>
 </head>
 <body>
 
-  <div class="app" style="max-width: 960px; padding: 20px;">
+  <div class="app" style="max-width: 1040px; padding: 20px;">
     
     <!-- BARRA SUPERIOR DE NAVEGAÇÃO -->
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
@@ -97,11 +123,10 @@
       <div class="manual-header">
         <div>
           <h1 style="font-size: 24px; color: var(--laranja); margin-bottom: 4px;">Portal Martech</h1>
-          <p class="sub" style="margin-bottom: 0;">Manual Operacional, Diretrizes de Uso e Release Notes</p>
-          <span class="tag-versao">Versão do App: v2.1 (Produção)</span>
+          <p class="sub" style="margin-bottom: 0;">Handover de Engenharia, Manual de Operação e Changelog de Versão</p>
+          <span class="tag-versao">Versão do App: v2.1 (Em Produção)</span>
         </div>
 
-        <!-- BOTÃO DE DOWNLOAD DIRETO DO PDF -->
         <button type="button" class="btn-primary" onclick="baixarManualPDF()" style="height: 40px; padding: 0 20px; display: inline-flex; align-items: center; gap: 8px;">
           📥 Baixar Manual em PDF
         </button>
@@ -110,51 +135,112 @@
       <!-- VISÃO GERAL -->
       <div class="manual-secao">
         <div class="callout">
-          <strong>O que é o Portal Martech?</strong><br>
-          É a plataforma corporativa centralizada para acompanhamento em tempo real de campanhas e disparos de CRM, cronograma de eventos institucionais e gestão de esteira contínua de demandas do site.
+          <strong>Visão Executiva do Projeto:</strong><br>
+          O <strong>Portal Martech</strong> é a solução corporativa centralizada para acompanhamento, gestão e governança tática das entregas de CRM e desenvolvimento Web. Ele integra o calendário de disparos de canais, planejamento de eventos de marca e a esteira contínua de demandas do site, garantindo segurança via papéis de acesso (RBAC), rastreabilidade de prazos e controle visual unificado.
         </div>
       </div>
 
-      <!-- 1. CRM MARTECH -->
+      <!-- LINHA DO TEMPO E EVOLUÇÃO -->
       <div class="manual-secao">
-        <h2>1. 📱 CRM Martech (Disparos e Calendário)</h2>
-        <p>Acompanhamento diário da volumetria e status de todas as comunicações disparadas pela operação:</p>
+        <h2>🚀 Histórico de Entregas e Evolução (Changelog)</h2>
+        <div class="grid-changelog">
+          <div class="card-changelog">
+            <b>Versão 1.0 — Base & Modelagem</b>
+            <p>Configuração do banco Supabase PostgreSQL, autenticação GoTrue, RLS em 100% das tabelas e criação inicial das abas operacionais.</p>
+          </div>
+          <div class="card-changelog">
+            <b>Versão 2.0 — Proteções & Filtros</b>
+            <p>Sanitização contra Stored XSS com <code>esc()</code>, padronização de Timezones UTC (<code>T12:00:00</code>), filtros estilo Excel e esteira de Lead Time.</p>
+          </div>
+          <div class="card-changelog">
+            <b>Versão 2.1 — Otimizações Oficiais</b>
+            <p>Desacoplamento total de integrações descontinuadas, agrupamento inteligente <code>2x</code>, personalização em linhas com Preview, paginação 25/50/100 e sincronização dinâmica.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 1. MÓDULO CRM MARTECH -->
+      <div class="manual-secao">
+        <h2>1. 📱 Módulo CRM Martech</h2>
+        <p>Acompanhamento diário da volumetria e status das comunicações com clientes:</p>
         <ul>
-          <li><strong>Pílulas no Calendário:</strong> Cada disparo é identificado visualmente com a sigla da Vertical (<span class="badge-demo">CARS</span>, <span class="badge-demo">FCSD</span>, <span class="badge-demo">FORD PRO</span>) e a cor oficial do Canal (<span class="badge-demo" style="background:#1257b8;">E-mail</span>, <span class="badge-demo" style="background:#157a38;">WhatsApp</span>, <span class="badge-demo" style="background:#e08a1e;">Push</span>, <span class="badge-demo" style="background:#0b8a93;">Inapp</span>, <span class="badge-demo" style="background:#8e44ad;">SMS</span>).</li>
-          <li><strong>Filtros Estilo Excel:</strong> Utilize os seletores superiores para filtrar múltiplos canais, campanhas ou ocultar disparos cancelados.</li>
-          <li><strong>Detalhamento Lateral:</strong> Clique em qualquer dia para ver a lista detalhada com Apelido, Assunto, Taxonomia e Status de cada disparo.</li>
-          <li><strong>Visão Gráfica:</strong> O gráfico em Rosquinha (Donut) consolida a distribuição percentual por canal nas visões Mensal, Bimestral, Semestral e Anual.</li>
+          <li><strong>Carga Inicial Dinâmica:</strong> O calendário inicia sempre no <strong>mês e dia atual (Hoje)</strong>, com navegação fluida mês a mês.</li>
+          <li><strong>Agrupamento de Disparos:</strong> Disparos ocorrendo no mesmo dia com a mesma Vertical e Canal agrupam automaticamente (ex: <span class="badge-demo">2x FCSD E-mail</span>, <span class="badge-demo">2x CARS E-mail</span>).</li>
+          <li><strong>Capacidade por Célula:</strong> Suporte a até 5 disparos visíveis por dia com contador expansivo.</li>
+          <li><strong>Filtros Estilo Excel:</strong> Filtragem multi-seleção por Vertical (<span class="badge-demo">CARS</span>, <span class="badge-demo">FCSD</span>, <span class="badge-demo">FORD PRO</span>), Canal, Status e Campanha.</li>
+          <li><strong>Feriados Integrados:</strong> Marcação automática de feriados nacionais e estaduais interativos por UF.</li>
+          <li><strong>Gráfico Donut Dinâmico:</strong> Filtra dinamicamente de acordo com os filtros de tela e o período selecionado:
+            <ul>
+              <li><strong>Mensal:</strong> Mês atual em visualização.</li>
+              <li><strong>Bimestral:</strong> Bimestre oficial do calendário (Jan/Fev, Mar/Abr, Mai/Jun, Jul/Ago, Set/Out, Nov/Dez).</li>
+              <li><strong>Semestral:</strong> 1º Semestre (Jan a Jun) ou 2º Semestre (Jul a Dez).</li>
+              <li><strong>Anual:</strong> Consolidado dos 12 meses do ano.</li>
+            </ul>
+          </li>
+          <li><strong>Gráfico Comparativo de Eventos:</strong> Histórico em linhas ano a ano com cálculo mensal.</li>
         </ul>
       </div>
 
-      <!-- 2. EVENTOS -->
+      <!-- 2. MÓDULO DE EVENTOS -->
       <div class="manual-secao">
-        <h2>2. 🏁 Eventos Institucionais</h2>
-        <p>Planejamento de eventos e ações de marca:</p>
+        <h2>2. 🏁 Módulo de Eventos</h2>
+        <p>Planejamento estratégico de ações de marca e eventos institucionais:</p>
         <ul>
-          <li><strong>Faixa no Topo do Dia:</strong> Eventos ativos preenchem uma faixa colorida no topo da célula do calendário, com o nome do evento e a faixa de datas (início → término).</li>
-          <li><strong>Cores por Categoria:</strong> As faixas utilizam as cores oficiais da categoria (<span class="badge-demo" style="background:#b00020;">Racing</span>, <span class="badge-demo" style="background:#2e7d32;">Agro</span>, <span class="badge-demo" style="background:#6a1b9a;">Lançamento</span>, <span class="badge-demo" style="background:#0d47a1;">Ford PRO</span>).</li>
-          <li><strong>Card Lateral Dedicado:</strong> Ao selecionar o dia, o card lateral exibe o status de aprovação, descrição de experiências e as datas exatas.</li>
+          <li><strong>Faixa de Destaque no Topo:</strong> Exibição do nome do evento e período (início → término) no topo das células do calendário.</li>
+          <li><strong>Regra de Múltiplos Eventos:</strong> Se houver mais de 2 eventos no mesmo dia, exibe uma faixa condensada na cor vinho com o texto <span class="badge-demo" style="background:#4a0e17;">3X Eventos</span> (ou 4X, 5X). Havendo até 2 eventos, mostra os banners individuais.</li>
+          <li><strong>Card Lateral Dedicado:</strong> Painel lateral com detalhamento de Vertical, Categoria (<span class="badge-demo" style="background:#b00020;">Racing</span>, <span class="badge-demo" style="background:#2e7d32;">Agro</span>, <span class="badge-demo" style="background:#6a1b9a;">Lançamento</span>, <span class="badge-demo" style="background:#0d47a1;">Ford PRO</span>), Status de Liberação, Experiências e datas.</li>
         </ul>
       </div>
 
-      <!-- 3. DEMANDAS DO SITE -->
+      <!-- 3. MÓDULO SITE & LEAD TIME -->
       <div class="manual-secao">
-        <h2>3. 💻 Demandas do Site & Lead Time</h2>
-        <p>Monitoramento contínuo das etapas de desenvolvimento web:</p>
+        <h2>3. 💻 Módulo Demandas do Site & Esteira de Lead Time</h2>
+        <p>Governança das entregas web nos sites institucionais, Portal DAM, Ofertas e Ford GO:</p>
         <ul>
-          <li><strong>Status Oficiais:</strong> Identificação clara por cores de entrega: Em análise, Ajuste, Desenvolvimento, Validação, Em deploy, Aguardando Materiais, Fila Pubhub, Publicado e Assets em adaptação.</li>
-          <li><strong>Esteira de Lead Time:</strong> Selecione qualquer demanda no seletor para ver a linha do tempo contínua (Etapas 00 a 05) com a contagem automática de dias transcorridos entre cada marco e o ciclo total.</li>
+          <li><strong>Cores por Prioridade:</strong> As tiras das demandas no calendário assumem a cor oficial de prioridade (<span class="badge-demo" style="background:#d32f2f;">Alta</span>, <span class="badge-demo" style="background:#f9a825; color:#000;">Média</span>, <span class="badge-demo" style="background:#2e7d32;">Baixa</span>).</li>
+          <li><strong>Tipografia Normal:</strong> Nomes das demandas exibidos em fonte regular (sem negrito), mantendo a leitura limpa e confortável.</li>
+          <li><strong>Esteira de Lead Time Contínua:</strong> Seleção interativa da demanda com cálculo automático de dias corridos entre cada etapa:
+            <ul>
+              <li>Etapa 00: Data de Recebimento da Demanda.</li>
+              <li>Etapa 01: Aguardando Materiais.</li>
+              <li>Etapa 02: Adaptação de Assets.</li>
+              <li>Etapa 03: Implementação / Desenvolvimento.</li>
+              <li>Etapa 04: Quality Assurance (QA).</li>
+              <li>Etapa 05: Publicação no Ar.</li>
+              <li>Etapa 06: Somatória do Ciclo Total (da primeira à última data).</li>
+            </ul>
+          </li>
         </ul>
       </div>
 
-      <!-- 4. PERFIS DE ACESSO -->
+      <!-- 4. GESTÃO E CADASTRO (EDITAR.HTML) -->
       <div class="manual-secao">
-        <h2>4. 🔐 Perfis de Acesso & Configurações</h2>
+        <h2>4. ✏️ Painel de Gestão e Cadastro (editar.html)</h2>
+        <p>Área restrita a Administradores e Editores:</p>
         <ul>
-          <li><strong>Viewer (Cliente):</strong> Visualiza todo o calendário, filtros e métricas sem permissão de alteração de dados.</li>
-          <li><strong>Editor / Admin:</strong> Tem acesso ao botão <span class="badge-demo">✏️ Adicionar / Editar Dados</span> para cadastrar e atualizar registros.</li>
-          <li><strong>Personalização de Cores:</strong> No menu de engrenagem (<span class="badge-demo">⚙️</span>), clique em <em>"Minha Conta & Cores"</em> para personalizar as cores de fontes, fundos e estilo (BOLD) no formato linha a linha com preview em tempo real.</li>
+          <li><strong>Sub-abas Independentes:</strong> Gestão de Disparos CRM, Eventos CRM e Demandas do Site.</li>
+          <li><strong>Totalizador em Tempo Real:</strong> Indicador pequeno abaixo do título exibindo o total de registros (ex: <em>"Total de disparos: 142"</em>).</li>
+          <li><strong>Paginação Otimizada:</strong> Seletor dinâmico com opções de <strong>25, 50 ou 100 registros por página</strong> com navegação de páginas (Anterior / Próxima).</li>
+          <li><strong>Badges Coloridos nas Listas:</strong> Todas as linhas de resumo e os detalhes internos utilizam as cores e estilos definidos na personalização.</li>
+        </ul>
+      </div>
+
+      <!-- 5. CONFIGURAÇÕES & SEGURANÇA (MINHA-CONTA.HTML) -->
+      <div class="manual-secao">
+        <h2>5. ⚙️ Central do Usuário, Segurança & Layout (minha-conta.html)</h2>
+        <p>Ambiente de governança pessoal e customização visual:</p>
+        <ul>
+          <li><strong>Segurança / Alterar Senha:</strong> Formulário centralizado exigindo autenticação da senha atual e nova senha de no mínimo 8 dígitos.</li>
+          <li><strong>Personalização de Cores em Linhas:</strong> Estrutura em tabela com colunas para:
+            <ul>
+              <li>Nome do Item</li>
+              <li>Seletor visual de <strong>Cor da Fonte</strong></li>
+              <li>Seletor de <strong>Estilo (BOLD / NORMAL)</strong></li>
+              <li>Seletor visual de <strong>Cor de Fundo</strong></li>
+              <li><strong>Pré-visualização (Preview)</strong> ao vivo em tempo real</li>
+            </ul>
+          </li>
+          <li><strong>Deep-Merge de Configurações:</strong> As preferências são salvas localmente no navegador (`localStorage`), sem interferir nas configurações do cliente ou de outros editores.</li>
         </ul>
       </div>
 
@@ -163,67 +249,85 @@
 
   <script src="config.js"></script>
   <script>
-    // Função que gera e baixa o PDF oficial
+    // Gerador do PDF completo do Manual
     function baixarManualPDF() {
       const { jsPDF } = window.jspdf;
       const doc = new jsPDF();
 
       // Topo
       doc.setFont("helvetica", "bold");
-      doc.setFontSize(20);
+      doc.setFontSize(18);
       doc.setTextColor(234, 88, 12);
-      doc.text("Portal Martech", 14, 20);
+      doc.text("Portal Martech - Documentação & Manual do Usuário", 14, 20);
 
-      doc.setFontSize(10);
-      doc.setTextColor(110);
+      doc.setFontSize(9);
+      doc.setTextColor(100);
       doc.setFont("helvetica", "normal");
-      doc.text("Manual do Usuário & Release Notes — Versão v2.1", 14, 27);
+      doc.text("Versão Oficial: v2.1 | Engenharia & Operações | Dezembro de 2026", 14, 27);
       doc.line(14, 31, 196, 31);
 
-      // CRM
-      doc.setFontSize(13);
+      // 1. CRM
+      doc.setFontSize(12);
       doc.setTextColor(20);
       doc.setFont("helvetica", "bold");
-      doc.text("1. Módulo CRM Martech", 14, 42);
+      doc.text("1. Módulo CRM Martech", 14, 40);
 
-      doc.setFontSize(10);
+      doc.setFontSize(9);
       doc.setFont("helvetica", "normal");
-      doc.text("- Calendário Operacional com separação de Vertical (CARS, FCSD, FORD PRO) e Canal.", 14, 49);
-      doc.text("- Filtros dinâmicos estilo Excel para status, verticais e campanhas.", 14, 55);
-      doc.text("- Feriados nacionais e estaduais com seleção interativa de UFs.", 14, 61);
-      doc.text("- Gráficos consolidados em Donut e histórico anual de eventos.", 14, 67);
+      doc.text("- Calendário com início no dia atual (Hoje) e suporte a até 5 disparos por dia.", 14, 46);
+      doc.text("- Agrupamento inteligente para disparos do mesmo canal/vertical (ex: 2x FCSD E-mail).", 14, 51);
+      doc.text("- Filtros dinâmicos estilo Excel por Vertical (CARS, FCSD, FORD PRO), Status e Canal.", 14, 56);
+      doc.text("- Donut analítico com visões Mensal, Bimestral oficial, Semestral oficial e Anual.", 14, 61);
 
-      // Eventos
-      doc.setFontSize(13);
+      // 2. Eventos
+      doc.setFontSize(12);
       doc.setFont("helvetica", "bold");
-      doc.text("2. Módulo de Eventos", 14, 80);
+      doc.text("2. Módulo de Eventos", 14, 72);
 
-      doc.setFontSize(10);
+      doc.setFontSize(9);
       doc.setFont("helvetica", "normal");
-      doc.text("- Faixas coloridas no topo dos dias representando períodos de eventos.", 14, 87);
-      doc.text("- Cores por categoria: Racing, Agro, Lançamento e Ford PRO.", 14, 93);
-      doc.text("- Card lateral completo com experiências e datas de início/término.", 14, 99);
+      doc.text("- Faixas coloridas no topo dos dias representando períodos de eventos (início até término).", 14, 78);
+      doc.text("- Regra de múltiplos eventos: mais de 2 eventos no dia condensam em faixa vinho (ex: 3X Eventos).", 14, 83);
+      doc.text("- Categorias oficiais: Racing (#b00020), Agro (#2e7d32), Lançamento (#6a1b9a), Ford PRO (#0d47a1).", 14, 88);
 
-      // Site
-      doc.setFontSize(13);
+      // 3. Site
+      doc.setFontSize(12);
       doc.setFont("helvetica", "bold");
-      doc.text("3. Módulo Demandas do Site", 14, 112);
+      doc.text("3. Módulo Demandas do Site & Lead Time", 14, 99);
 
-      doc.setFontSize(10);
+      doc.setFontSize(9);
       doc.setFont("helvetica", "normal");
-      doc.text("- Controle dos 9 status oficiais de desenvolvimento e publicação.", 14, 119);
-      doc.text("- Esteira contínua de Lead Time calculando os dias de cada etapa (00 a 05).", 14, 125);
+      doc.text("- Banners no calendário exibidos com as cores de prioridade (Alta, Média, Baixa) em fonte normal.", 14, 105);
+      doc.text("- Trilha de Lead Time contínua com cálculo de dias entre marcos (Etapas 00 a 05) e ciclo total.", 14, 110);
 
-      // Perfis
-      doc.setFontSize(13);
+      // 4. Gestão
+      doc.setFontSize(12);
       doc.setFont("helvetica", "bold");
-      doc.text("4. Perfis de Acesso & Configurações", 14, 138);
+      doc.text("4. Gestão e Cadastro (editar.html)", 14, 121);
 
-      doc.setFontSize(10);
+      doc.setFontSize(9);
       doc.setFont("helvetica", "normal");
-      doc.text("- Viewer (Cliente): Consulta e acompanhamento de entregas.", 14, 145);
-      doc.text("- Editor / Admin: Inserção e edição restrita via painel protegido.", 14, 151);
-      doc.text("- Personalização de Cores: Layout em linhas personalizável por usuário.", 14, 157);
+      doc.text("- Painel restrito a Editores e Administradores para inserção, edição e exclusão de registros.", 14, 127);
+      doc.text("- Paginação dinâmica (25 | 50 | 100 por página) e contador total de registros no topo.", 14, 132);
+      doc.text("- Badges e chips coloridos aplicados em todas as listas das 3 abas.", 14, 137);
+
+      // 5. Configurações
+      doc.setFontSize(12);
+      doc.setFont("helvetica", "bold");
+      doc.text("5. Segurança & Personalização de Cores (minha-conta.html)", 14, 148);
+
+      doc.setFontSize(9);
+      doc.setFont("helvetica", "normal");
+      doc.text("- Troca de senha segura com validação de senha atual e exigência mínima de 8 caracteres.", 14, 154);
+      doc.text("- Layout em linhas configurando Cor da Fonte, Estilo (BOLD/NORMAL) e Cor de Fundo com Preview.", 14, 159);
+      doc.text("- Armazenamento local independente por usuário garantindo a integridade dos acessos Viewer.", 14, 164);
+
+      // Rodapé
+      doc.setDrawColor(200);
+      doc.line(14, 180, 196, 180);
+      doc.setFontSize(8);
+      doc.setTextColor(130);
+      doc.text("Documento gerado automaticamente pelo Portal Martech — Todos os direitos reservados.", 14, 186);
 
       // Baixa o arquivo direto
       doc.save("Manual_Portal_Martech_v2.1.pdf");
