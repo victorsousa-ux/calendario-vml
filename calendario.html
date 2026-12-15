@@ -178,23 +178,15 @@
     .dev-hr{height:1px;background:var(--line2);margin:6px 0 8px}
     .dev-valor{font-size:22px;font-weight:800;color:var(--laranja);line-height:1}
     .dev-valor-rot{font-size:10px;color:var(--laranja);font-weight:700;text-transform:uppercase;margin-top:2px}
-
-    .kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-bottom:20px}
-    .kpi-card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px}
-    .kpi-title{font-size:12px;color:var(--muted);text-transform:uppercase;margin-bottom:6px}
-    .kpi-value{font-size:26px;font-weight:700;color:var(--txt);margin-bottom:4px}
-    .progress-bar{width:100%;height:8px;background:rgba(255,255,255,0.08);border-radius:4px;overflow:hidden;margin-top:8px}
-    .progress-fill{height:100%;background:var(--laranja);transition:width 0.3s ease}
   </style>
 </head>
 <body>
 
 <div class="app">
 
-  <!-- ================= NAVEGADOR DE ABAS ================= -->
+  <!-- ================= NAVEGADOR DE ABAS (APENAS CRM E SITE) ================= -->
   <div class="navegador" role="tablist">
     <button type="button" class="tab on" data-aba="crm">CRM Martech</button>
-    <button type="button" class="tab" data-aba="whatsapp">WhatsApp (Botmaker)</button>
     <button type="button" class="tab" data-aba="site">Site</button>
 
     <div class="nav-acoes">
@@ -212,7 +204,7 @@
   </div>
 
   <h1 id="app-titulo">Portal Martech</h1>
-  <p class="sub" id="lida">Painel operacional integrado e acompanhamento de limites.</p>
+  <p class="sub" id="lida">Painel operacional integrado e acompanhamento de entregas.</p>
 
   <!-- ================= ABA 1: CRM MARTECH ================= -->
   <section id="view-crm">
@@ -291,7 +283,7 @@
       <div class="scroll" id="crm-tabela-mes"></div>
     </div>
 
-    <!-- Gráfico em Rosquinha (Donut) -->
+    <!-- Gráfico Donut -->
     <div class="card">
       <h3 id="crm-titulo-donut">Disparos por canal</h3>
       <div class="graf-corpo">
@@ -324,48 +316,7 @@
     </div>
   </section>
 
-  <!-- ================= ABA 2: WHATSAPP (BOTMAKER) ================= -->
-  <section id="view-whatsapp" hidden>
-    <div class="kpi-grid">
-      <div class="kpi-card">
-        <div class="kpi-title">Sessões (Último Registro)</div>
-        <div id="kpi-sessoes-total" class="kpi-value">—</div>
-        <div id="kpi-sessoes-detalhe" style="font-size:12px;color:var(--muted)">Inbound: — | Outbound: —</div>
-      </div>
-      <div class="kpi-card">
-        <div class="kpi-title">Margem Livre Hoje</div>
-        <div id="kpi-espaco-livre" class="kpi-value" style="color:var(--ok)">—</div>
-        <div id="kpi-tier-meta" style="font-size:12px;color:var(--muted)">Tier diário Meta: —</div>
-      </div>
-      <div class="kpi-card">
-        <div class="kpi-title">Consumo do Pacote Mensal</div>
-        <div id="kpi-percentual" class="kpi-value">—%</div>
-        <div class="progress-bar"><div id="progress-fill" class="progress-fill" style="width:0%"></div></div>
-        <div id="kpi-franquia-sub" style="font-size:12px;color:var(--muted);margin-top:6px">Mês: — / —</div>
-      </div>
-      <div class="kpi-card">
-        <div class="kpi-title">Catálogo de Templates</div>
-        <div id="kpi-templates" class="kpi-value">—</div>
-        <div id="kpi-templates-sub" style="font-size:12px;color:var(--muted)">Aprovados na Meta</div>
-      </div>
-    </div>
-
-    <div class="card">
-      <h3>Histórico Diário de Consumo WhatsApp</h3>
-      <div class="scroll">
-        <table>
-          <thead>
-            <tr>
-              <th>Data</th><th>Total Sessões</th><th>Inbound</th><th>Outbound</th><th>Limite Diário</th><th>Margem Livre</th><th>Templates</th>
-            </tr>
-          </thead>
-          <tbody id="tabela-botmaker"><tr><td colspan="7" style="text-align:center;color:var(--muted)">Carregando...</td></tr></tbody>
-        </table>
-      </div>
-    </div>
-  </section>
-
-  <!-- ================= ABA 3: SITE ================= -->
+  <!-- ================= ABA 2: SITE ================= -->
   <section id="view-site" hidden>
     <div class="row" style="margin-bottom:10px">
       <span class="flabel">Filtrar demandas:</span>
@@ -460,7 +411,6 @@
 
 <script src="config.js"></script>
 <script>
-  // ================= SANITIZAÇÃO CONTRA XSS =================
   function esc(str) {
     if (str === null || str === undefined) return "";
     return String(str)
@@ -471,7 +421,7 @@
       .replace(/'/g, "&#39;");
   }
 
-  let DADOS = { disparos: [], eventos: [], site: [], botmaker: [] };
+  let DADOS = { disparos: [], eventos: [], site: [] };
   let crmViewDate = new Date();
   let crmDiaSel = new Date();
   let crmVisao = "mensal";
@@ -508,7 +458,6 @@
     return Math.round((new Date(d2 + "T12:00:00") - new Date(d1 + "T12:00:00")) / 86400000);
   }
 
-  // ================= FERIADOS =================
   const ESTADUAIS = [
     ["AL",16,9,"Emancipação de AL"],["AM",5,9,"Elevação do AM"],["AP",13,9,"Criação do AP"],["BA",2,7,"Independência da BA"],
     ["CE",25,3,"Data Magna do CE"],["DF",30,11,"Dia do Evangélico (DF)"],["ES",23,10,"Dia do Servidor (ES)"],
@@ -537,7 +486,6 @@
         const p = pascoa(ano);
         const dataAtual = new Date(ano, mes, dia, 12);
 
-        // Nacionais BR
         if (mes===0&&dia===1) out.push({ nome: "Confraternização", tipo: "nac" });
         if (mes===3&&dia===21) out.push({ nome: "Tiradentes", tipo: "nac" });
         if (mes===4&&dia===1) out.push({ nome: "Dia do Trabalho", tipo: "nac" });
@@ -548,18 +496,15 @@
         if (mes===10&&dia===20) out.push({ nome: "Consciência Negra", tipo: "nac" });
         if (mes===11&&dia===25) out.push({ nome: "Natal", tipo: "nac" });
 
-        // Móveis BR
         const diffP = Math.round((dataAtual - p) / 86400000);
         if (diffP === -48 || diffP === -47) out.push({ nome: "Carnaval", tipo: "nac" });
         if (diffP === -2) out.push({ nome: "Sexta-feira Santa", tipo: "nac" });
         if (diffP === 60) out.push({ nome: "Corpus Christi", tipo: "nac" });
 
-        // Estaduais
         ESTADUAIS.filter(e => ufs.includes(e[0])).forEach(e => {
           if (mes === e[2]-1 && dia === e[1]) out.push({ nome: e[3], tipo: "est" });
         });
 
-        // México e Argentina
         if (paises && paises.has("MX")) {
           if (mes===0&&dia===1) out.push({ nome: "México: Año Nuevo", tipo: "ext" });
           if (mes===8&&dia===16) out.push({ nome: "México: Independencia", tipo: "ext" });
@@ -613,14 +558,12 @@
     }
   }
 
-  // ================= 1. CARREGAMENTO SUPABASE =================
   async function carregarBanco() {
     try {
-      const [rDisp, rEvt, rSite, rBot] = await Promise.all([
+      const [rDisp, rEvt, rSite] = await Promise.all([
         db.from("crm_disparos").select("*").order("data", { ascending: true }),
         db.from("crm_eventos").select("*").order("data_inicio", { ascending: true }),
-        db.from("site_demandas").select("*").order("data_publicacao", { ascending: false }),
-        db.from("botmaker_metricas").select("*").order("data", { ascending: false })
+        db.from("site_demandas").select("*").order("data_publicacao", { ascending: false })
       ]);
 
       DADOS.disparos = rDisp.data || [];
@@ -629,7 +572,6 @@
         data_termino: e.data_termino || e.data_inicio
       }));
       DADOS.site = rSite.data || [];
-      DADOS.botmaker = rBot.data || [];
 
       irParaMesComDados();
       montarFiltrosExcelCRM();
@@ -638,14 +580,12 @@
       montarFeriadosPaises();
       montarArvoreEventos();
       renderCRM();
-      renderBotmaker();
       renderSite();
     } catch (err) {
       console.error("Erro ao carregar dados:", err);
     }
   }
 
-  // ================= FILTROS ESTILO EXCEL =================
   function criarFiltroDropdown(nome, valores, setRef, callback) {
     const wrap = document.createElement("div");
     wrap.className = "menu-wrap";
@@ -745,7 +685,6 @@
     c.appendChild(criarFiltroDropdown("Prioridade", prioridades, filtrosSite.prioridade, renderSite));
   }
 
-  // ================= FERIADOS INTERATIVOS =================
   function montarFeriadosUF() {
     const list = document.getElementById("uf-lista");
     list.innerHTML = UFS_ORDEM.map(uf => `
@@ -832,7 +771,6 @@
     renderCRM();
   };
 
-  // ================= 2. ABA CRM =================
   function mudarMesCRM(delta) { crmViewDate.setMonth(crmViewDate.getMonth() + delta); renderCRM(); }
   function irHojeCRM() { crmViewDate = new Date(); crmDiaSel = new Date(); renderCRM(); }
   function mudarVisaoCRM(v, btn) {
@@ -1036,7 +974,6 @@
     `;
   }
 
-  // ================= ROSQUINHA (DONUT) =================
   function renderPizzaCRM() {
     const svg = document.getElementById("crm-donut-svg");
     const leg = document.getElementById("crm-grafico-legenda");
@@ -1170,41 +1107,6 @@
     }
   }
 
-  // ================= 3. ABA WHATSAPP =================
-  function renderBotmaker() {
-    if (!DADOS.botmaker.length) return;
-    const r = DADOS.botmaker[0];
-    const livre = Math.max(0, r.limite_diario_meta - r.total_sessoes);
-    const totalMes = DADOS.botmaker.reduce((acc, c) => acc + c.total_sessoes, 0);
-    const perc = ((totalMes / r.franquia_mensal) * 100).toFixed(1);
-
-    const sessoesTotEl = document.getElementById("kpi-sessoes-total");
-    if (sessoesTotEl) {
-      sessoesTotEl.textContent = r.total_sessoes.toLocaleString("pt-BR");
-      document.getElementById("kpi-sessoes-detalhe").textContent = `Inbound: ${r.sessoes_inbound} | Outbound: ${r.sessoes_outbound}`;
-      document.getElementById("kpi-espaco-livre").textContent = `+${livre.toLocaleString("pt-BR")}`;
-      document.getElementById("kpi-tier-meta").textContent = `Tier diário: ${r.limite_diario_meta.toLocaleString("pt-BR")}`;
-      document.getElementById("kpi-percentual").textContent = `${perc}%`;
-      document.getElementById("progress-fill").style.width = `${Math.min(100, perc)}%`;
-      document.getElementById("kpi-franquia-sub").textContent = `Mês: ${totalMes.toLocaleString("pt-BR")} / ${r.franquia_mensal.toLocaleString("pt-BR")}`;
-      document.getElementById("kpi-templates").textContent = `${r.templates_ativos} ativos`;
-      document.getElementById("kpi-templates-sub").textContent = `${r.templates_pendentes} em revisão na Meta`;
-
-      document.getElementById("tabela-botmaker").innerHTML = DADOS.botmaker.map(m => `
-        <tr>
-          <td><b>${fmtDataBR(m.data)}</b></td>
-          <td><b>${m.total_sessoes.toLocaleString("pt-BR")}</b></td>
-          <td>${m.sessoes_inbound.toLocaleString("pt-BR")}</td>
-          <td>${m.sessoes_outbound.toLocaleString("pt-BR")}</td>
-          <td>${m.limite_diario_meta.toLocaleString("pt-BR")}</td>
-          <td style="color:var(--green);">+${Math.max(0, m.limite_diario_meta - m.total_sessoes).toLocaleString("pt-BR")}</td>
-          <td><span class="chip-forte" style="background:#1b5e20;">${m.templates_ativos} aprovados</span></td>
-        </tr>
-      `).join("");
-    }
-  }
-
-  // ================= 4. ABA SITE =================
   function mudarMesSite(delta) { siteViewDate.setMonth(siteViewDate.getMonth() + delta); renderSite(); }
   function irHojeSite() { siteViewDate = new Date(); siteDiaSel = new Date(); renderSite(); }
 
@@ -1396,7 +1298,6 @@
     `;
   }
 
-  // ================= ESTEIRA DE LEAD TIME =================
   function renderLeadTime() {
     const sel = document.getElementById("dev-sel");
     const container = document.getElementById("dev-trilha");
@@ -1454,11 +1355,9 @@
     container.innerHTML = html;
   }
 
-  // ================= 5. NAVEGAÇÃO E SESSÃO =================
   function ativarAba(nome) {
     document.querySelectorAll(".tab").forEach(t => t.classList.toggle("on", t.dataset.aba === nome));
     document.getElementById("view-crm").hidden = nome !== "crm";
-    document.getElementById("view-whatsapp").hidden = nome !== "whatsapp";
     document.getElementById("view-site").hidden = nome !== "site";
   }
 
