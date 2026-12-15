@@ -164,22 +164,24 @@
 
     <!-- SEÇÃO 1: SEGURANÇA E SENHA -->
     <div class="config-card">
-      <h2 style="color:var(--laranja); font-size:16px; margin-bottom:8px;">Segurança: Alterar Senha</h2>
-      <p class="sub">Para sua segurança, informe sua senha atual antes de cadastrar uma nova.</p>
-      
-      <form id="pwd-form" style="max-width:440px;">
-        <label for="current-pwd">Senha Atual</label>
-        <input id="current-pwd" type="password" required placeholder="Digite sua senha atual" autocomplete="current-password">
+      <div style="max-width: 480px; margin: 0 auto;">
+        <h2 style="color: var(--laranja); font-size: 17px; margin-bottom: 6px; text-align: center;">Segurança: Alterar Senha</h2>
+        <p class="sub" style="text-align: center; margin-bottom: 22px;">Para sua segurança, informe sua senha atual antes de cadastrar uma nova.</p>
+        
+        <form id="pwd-form">
+          <label for="current-pwd">Senha Atual</label>
+          <input id="current-pwd" type="password" required placeholder="Digite sua senha atual" autocomplete="current-password">
 
-        <label for="new-pwd">Nova Senha (mínimo 8 dígitos)</label>
-        <input id="new-pwd" type="password" required minlength="8" placeholder="••••••••" autocomplete="new-password">
+          <label for="new-pwd">Nova Senha (mínimo 8 dígitos)</label>
+          <input id="new-pwd" type="password" required minlength="8" placeholder="••••••••" autocomplete="new-password">
 
-        <label for="confirm-pwd">Confirmar Nova Senha</label>
-        <input id="confirm-pwd" type="password" required minlength="8" placeholder="••••••••" autocomplete="new-password">
+          <label for="confirm-pwd">Confirmar Nova Senha</label>
+          <input id="confirm-pwd" type="password" required minlength="8" placeholder="••••••••" autocomplete="new-password">
 
-        <button id="btn-save-pwd" type="submit" class="btn-primary" style="margin-top:10px;">Atualizar Senha</button>
-        <div id="mensagem-pwd" class="msg"></div>
-      </form>
+          <button id="btn-save-pwd" type="submit" class="btn-primary" style="margin-top: 10px; width: 100%;">Atualizar Senha</button>
+          <div id="mensagem-pwd" class="msg"></div>
+        </form>
+      </div>
     </div>
 
     <!-- SEÇÃO 2: PERSONALIZAÇÃO DE CORES EM LINHAS -->
