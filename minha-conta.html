@@ -14,9 +14,15 @@
       <p class="sub">Defina uma nova senha pessoal para o seu usuário.</p>
 
       <form id="pwd-form">
+        <!-- Campo: Senha Atual Obrigatória -->
+        <label for="current-pwd">Senha Atual</label>
+        <input id="current-pwd" type="password" required placeholder="Digite sua senha atual" autocomplete="current-password">
+
+        <!-- Campo: Nova Senha -->
         <label for="new-pwd">Nova Senha (mínimo 8 dígitos)</label>
         <input id="new-pwd" type="password" required minlength="8" placeholder="••••••••" autocomplete="new-password">
 
+        <!-- Campo: Confirmação -->
         <label for="confirm-pwd">Confirmar Nova Senha</label>
         <input id="confirm-pwd" type="password" required minlength="8" placeholder="••••••••" autocomplete="new-password">
 
@@ -34,13 +40,17 @@
 
   <script src="config.js"></script>
   <script>
-    // Validação de Sessão e Papel RBAC
+    let userEmail = "";
+
+    // 1. Verificação de Sessão e Permissão (Apenas Admin e Editor)
     (async () => {
       const { data: { session }, error } = await db.auth.getSession();
       if (error || !session) {
         window.location.replace("index.html");
         return;
       }
+
+      userEmail = session.user.email;
 
       // Consulta se o usuário logado é Admin ou Editor
       const { data: perfil } = await db.from("acessos")
@@ -49,13 +59,11 @@
         .maybeSingle();
 
       if (!perfil || (perfil.papel !== "admin" && perfil.papel !== "editor")) {
-        // Bloqueia e redireciona caso seja Viewer
         document.getElementById("msg-bloqueio").hidden = false;
         setTimeout(() => window.location.replace("calendario.html"), 2000);
         return;
       }
 
-      // Usuário autorizado: exibe o formulário
       document.getElementById("card-conteudo").hidden = false;
     })();
 
@@ -66,24 +74,52 @@
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
       msg.textContent = "";
-      const p1 = document.getElementById("new-pwd").value;
-      const p2 = document.getElementById("confirm-pwd").value;
 
-      if (p1 !== p2) {
+      const currentPwd = document.getElementById("current-pwd").value;
+      const newPwd = document.getElementById("new-pwd").value;
+      const confirmPwd = document.getElementById("confirm-pwd").value;
+
+      // Validação 1: Nova senha igual à confirmação
+      if (newPwd !== confirmPwd) {
         msg.className = "msg err";
-        msg.textContent = "As senhas não coincidem.";
+        msg.textContent = "A nova senha e a confirmação não coincidem.";
+        return;
+      }
+
+      // Validação 2: Não permitir colocar exatamente a mesma senha
+      if (currentPwd === newPwd) {
+        msg.className = "msg err";
+        msg.textContent = "A nova senha deve ser diferente da senha atual.";
         return;
       }
 
       btn.disabled = true;
-      btn.textContent = "Salvando...";
+      btn.textContent = "Verificando...";
 
       try {
-        const { error } = await db.auth.updateUser({ password: p1 });
-        if (error) throw error;
+        // Passo 1: Valida se a senha atual digitada está correta
+        const { error: authError } = await db.auth.signInWithPassword({
+          email: userEmail,
+          password: currentPwd
+        });
+
+        if (authError) {
+          msg.className = "msg err";
+          msg.textContent = "A senha atual digitada está incorreta.";
+          btn.disabled = false;
+          btn.textContent = "Atualizar Senha";
+          return;
+        }
+
+        // Passo 2: Senha atual correta -> atualiza para a nova senha
+        btn.textContent = "Salvando nova senha...";
+        const { error: updateError } = await db.auth.updateUser({ password: newPwd });
+        if (updateError) throw updateError;
+
         msg.className = "msg ok";
         msg.textContent = "Senha alterada com sucesso!";
         form.reset();
+
       } catch (err) {
         msg.className = "msg err";
         msg.textContent = "Erro ao atualizar senha. Tente novamente.";
