@@ -11,7 +11,7 @@
       border: 1px solid var(--line);
       border-radius: 12px;
       padding: 24px;
-      max-width: 900px;
+      max-width: 1040px;
       margin: 20px auto;
       box-shadow: 0 8px 30px rgba(0,0,0,0.3);
     }
@@ -26,43 +26,129 @@
       background: var(--ctl);
       border: 1px solid var(--line2);
       color: var(--txt);
-      padding: 8px 16px;
+      padding: 8px 18px;
       border-radius: 6px;
-      font: 700 12px var(--font);
+      font: 700 13px var(--font);
       cursor: pointer;
+      transition: all 0.15s ease;
     }
+    .sub-tab-btn:hover { background: var(--hover); }
     .sub-tab-btn.on {
       background: var(--laranja);
       color: #0c0c0e;
       border-color: var(--laranja);
     }
-    .color-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-      gap: 12px;
-      margin-bottom: 20px;
+
+    /* Estrutura das Linhas / Tabela de Cores */
+    .secao-titulo {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--laranja);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin: 22px 0 10px;
+      padding-bottom: 4px;
+      border-bottom: 1px solid var(--line);
     }
-    .color-item {
+    .tabela-cores {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 18px;
+    }
+    .tabela-cabecalho {
+      display: grid;
+      grid-template-columns: 2fr 1.2fr 1.2fr 1.2fr 1.8fr;
+      padding: 6px 14px;
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+    .linha-cor {
+      display: grid;
+      grid-template-columns: 2fr 1.2fr 1.2fr 1.2fr 1.8fr;
+      align-items: center;
       background: var(--panel);
       border: 1px solid var(--line2);
       border-radius: 8px;
-      padding: 10px 14px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
+      padding: 8px 14px;
+      gap: 12px;
+      transition: border-color 0.15s ease;
     }
-    .color-item span { font-size: 13px; font-weight: 700; color: var(--txt); }
-    .color-item input[type="color"] {
-      width: 40px;
+    .linha-cor:hover {
+      border-color: var(--laranja);
+    }
+    .linha-nome {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--txt);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Seletores de Cor Visuais */
+    .color-picker-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .input-color-custom {
+      -webkit-appearance: none;
+      -moz-appearance: none;
+      appearance: none;
+      width: 38px;
       height: 32px;
-      border: 0;
+      border: 1px solid var(--line2);
+      border-radius: 6px;
       background: transparent;
       cursor: pointer;
+      padding: 2px;
     }
+    .input-color-custom::-webkit-color-swatch-wrapper { padding: 0; }
+    .input-color-custom::-webkit-color-swatch {
+      border: 0;
+      border-radius: 4px;
+    }
+    .input-color-custom::-moz-color-swatch {
+      border: 0;
+      border-radius: 4px;
+    }
+
+    /* Seletor de Estilo */
+    .select-estilo {
+      height: 32px;
+      padding: 4px 8px;
+      border: 1px solid var(--line2);
+      background: var(--ctl);
+      color: var(--txt);
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Badge Preview */
+    .preview-badge {
+      display: inline-block;
+      padding: 3px 12px;
+      border-radius: 12px;
+      font-size: 11px;
+      white-space: nowrap;
+      text-align: center;
+      width: fit-content;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+    }
+
     .btn-acao-config {
       display: flex;
       gap: 10px;
-      margin-top: 20px;
+      margin-top: 24px;
       padding-top: 16px;
       border-top: 1px solid var(--line);
     }
@@ -70,7 +156,7 @@
 </head>
 <body>
 
-  <div class="app" style="max-width: 900px; padding: 20px;">
+  <div class="app" style="max-width: 1040px; padding: 20px;">
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
       <h1>Configurações da Conta & Layout</h1>
       <a href="calendario.html" class="btn-top">← Voltar ao Calendário</a>
@@ -96,10 +182,10 @@
       </form>
     </div>
 
-    <!-- SEÇÃO 2: PERSONALIZAÇÃO DE CORES (CRM, EVENTO, SITE) -->
+    <!-- SEÇÃO 2: PERSONALIZAÇÃO DE CORES EM LINHAS -->
     <div class="config-card">
-      <h2 style="color:var(--laranja); font-size:16px; margin-bottom:6px;">Personalização de Cores</h2>
-      <p class="sub">Ajuste as cores de cada área. As configurações ficam salvas no seu navegador.</p>
+      <h2 style="color:var(--laranja); font-size:16px; margin-bottom:6px;">Personalização Visual de Cores e Estilos</h2>
+      <p class="sub">Ajuste as cores de fonte, fundo e peso de cada item. As configurações são salvas individualmente no seu navegador.</p>
 
       <div class="sub-tabs">
         <button type="button" class="sub-tab-btn on" onclick="abrirAbaCores('crm', this)">CRM Martech</button>
@@ -107,26 +193,103 @@
         <button type="button" class="sub-tab-btn" onclick="abrirAbaCores('site', this)">Demandas do Site</button>
       </div>
 
-      <!-- ABA CRM -->
+      <!-- ================= ABA CRM ================= -->
       <div id="tab-cores-crm">
-        <h4 style="font-size:12px; color:var(--muted); text-transform:uppercase; margin-bottom:10px;">Canais de Comunicação</h4>
-        <div class="color-grid" id="grid-crm-canais"></div>
+        <div class="secao-titulo">Verticais CRM</div>
+        <div class="tabela-cabecalho">
+          <span>Vertical</span>
+          <span>Cor Fonte</span>
+          <span>Estilo</span>
+          <span>Cor Fundo</span>
+          <span>Pré-visualização</span>
+        </div>
+        <div class="tabela-cores" id="grid-crm-verticais"></div>
+
+        <div class="secao-titulo">Canais de Comunicação</div>
+        <div class="tabela-cabecalho">
+          <span>Canal</span>
+          <span>Cor Fonte</span>
+          <span>Estilo</span>
+          <span>Cor Fundo</span>
+          <span>Pré-visualização</span>
+        </div>
+        <div class="tabela-cores" id="grid-crm-canais"></div>
+
+        <div class="secao-titulo">Status dos Disparos</div>
+        <div class="tabela-cabecalho">
+          <span>Status</span>
+          <span>Cor Fonte</span>
+          <span>Estilo</span>
+          <span>Cor Fundo</span>
+          <span>Pré-visualização</span>
+        </div>
+        <div class="tabela-cores" id="grid-crm-status"></div>
       </div>
 
-      <!-- ABA EVENTO -->
+      <!-- ================= ABA EVENTOS ================= -->
       <div id="tab-cores-evento" hidden>
-        <h4 style="font-size:12px; color:var(--muted); text-transform:uppercase; margin-bottom:10px;">Categorias de Eventos</h4>
-        <div class="color-grid" id="grid-evento-categorias"></div>
-        <h4 style="font-size:12px; color:var(--muted); text-transform:uppercase; margin-bottom:10px; margin-top:16px;">Status dos Eventos</h4>
-        <div class="color-grid" id="grid-evento-status"></div>
+        <div class="secao-titulo">Categorias de Eventos (Faixa e Tag)</div>
+        <div class="tabela-cabecalho">
+          <span>Categoria</span>
+          <span>Cor Fonte</span>
+          <span>Estilo</span>
+          <span>Cor Fundo</span>
+          <span>Pré-visualização</span>
+        </div>
+        <div class="tabela-cores" id="grid-evento-categorias"></div>
+
+        <div class="secao-titulo">Status dos Eventos</div>
+        <div class="tabela-cabecalho">
+          <span>Status</span>
+          <span>Cor Fonte</span>
+          <span>Estilo</span>
+          <span>Cor Fundo</span>
+          <span>Pré-visualização</span>
+        </div>
+        <div class="tabela-cores" id="grid-evento-status"></div>
       </div>
 
-      <!-- ABA SITE -->
+      <!-- ================= ABA SITE ================= -->
       <div id="tab-cores-site" hidden>
-        <h4 style="font-size:12px; color:var(--muted); text-transform:uppercase; margin-bottom:10px;">Status das Demandas</h4>
-        <div class="color-grid" id="grid-site-status"></div>
-        <h4 style="font-size:12px; color:var(--muted); text-transform:uppercase; margin-bottom:10px; margin-top:16px;">Prioridades</h4>
-        <div class="color-grid" id="grid-site-prioridade"></div>
+        <div class="secao-titulo">Status das Demandas</div>
+        <div class="tabela-cabecalho">
+          <span>Status</span>
+          <span>Cor Fonte</span>
+          <span>Estilo</span>
+          <span>Cor Fundo</span>
+          <span>Pré-visualização</span>
+        </div>
+        <div class="tabela-cores" id="grid-site-status"></div>
+
+        <div class="secao-titulo">Prioridades</div>
+        <div class="tabela-cabecalho">
+          <span>Prioridade</span>
+          <span>Cor Fonte</span>
+          <span>Estilo</span>
+          <span>Cor Fundo</span>
+          <span>Pré-visualização</span>
+        </div>
+        <div class="tabela-cores" id="grid-site-prioridade"></div>
+
+        <div class="secao-titulo">Sites / Plataformas</div>
+        <div class="tabela-cabecalho">
+          <span>Site</span>
+          <span>Cor Fonte</span>
+          <span>Estilo</span>
+          <span>Cor Fundo</span>
+          <span>Pré-visualização</span>
+        </div>
+        <div class="tabela-cores" id="grid-site-sites"></div>
+
+        <div class="secao-titulo">Categorias do Site</div>
+        <div class="tabela-cabecalho">
+          <span>Categoria</span>
+          <span>Cor Fonte</span>
+          <span>Estilo</span>
+          <span>Cor Fundo</span>
+          <span>Pré-visualização</span>
+        </div>
+        <div class="tabela-cores" id="grid-site-categorias"></div>
       </div>
 
       <div class="btn-acao-config">
@@ -141,10 +304,9 @@
   <script>
     let userEmail = "";
 
-    // Pega as configurações com fallback automático
     function obterConfig() {
       if (window.obterLayoutConfig) return window.obterLayoutConfig();
-      if (window.DEFAULT_LAYOUT) return window.DEFAULT_LAYOUT;
+      if (window.DEFAULT_LAYOUT) return JSON.parse(JSON.stringify(window.DEFAULT_LAYOUT));
       return null;
     }
 
@@ -158,84 +320,163 @@
       document.getElementById("tab-cores-site").hidden = aba !== "site";
     }
 
+    // Gerador de cada Linha Interativa
+    function criarLinhaConfig(area, secao, chave, dados) {
+      const bg = dados.bg || "#757575";
+      const color = dados.color || "#ffffff";
+      const estilo = dados.estilo || "BOLD";
+      const idUnico = `prev_${area}_${secao}_${chave.replace(/\s+/g, '_')}`;
+
+      return `
+        <div class="linha-cor">
+          <span class="linha-nome">${chave}</span>
+          
+          <!-- Cor da Fonte -->
+          <div class="color-picker-wrap">
+            <input type="color" class="input-color-custom" 
+              data-area="${area}" data-secao="${secao}" data-chave="${chave}" data-prop="color" 
+              value="${color}" oninput="atualizarPreview('${idUnico}', '${area}', '${secao}', '${chave}')">
+          </div>
+
+          <!-- Estilo da Fonte -->
+          <div>
+            <select class="select-estilo" 
+              data-area="${area}" data-secao="${secao}" data-chave="${chave}" data-prop="estilo"
+              onchange="atualizarPreview('${idUnico}', '${area}', '${secao}', '${chave}')">
+              <option value="BOLD" ${estilo === 'BOLD' ? 'selected' : ''}>BOLD</option>
+              <option value="NORMAL" ${estilo === 'NORMAL' ? 'selected' : ''}>NORMAL</option>
+            </select>
+          </div>
+
+          <!-- Cor de Fundo -->
+          <div class="color-picker-wrap">
+            <input type="color" class="input-color-custom" 
+              data-area="${area}" data-secao="${secao}" data-chave="${chave}" data-prop="bg" 
+              value="${bg}" oninput="atualizarPreview('${idUnico}', '${area}', '${secao}', '${chave}')">
+          </div>
+
+          <!-- Preview em tempo real -->
+          <div>
+            <span id="${idUnico}" class="preview-badge" 
+              style="background: ${bg}; color: ${color}; font-weight: ${estilo === 'BOLD' ? '800' : '500'};">
+              ${chave}
+            </span>
+          </div>
+        </div>
+      `;
+    }
+
+    // Atualização em tempo real do badge de demonstração
+    window.atualizarPreview = function(badgeId, area, secao, chave) {
+      const badge = document.getElementById(badgeId);
+      if (!badge) return;
+
+      const inpColor = document.querySelector(`input[data-area="${area}"][data-secao="${secao}"][data-chave="${chave}"][data-prop="color"]`);
+      const inpBg = document.querySelector(`input[data-area="${area}"][data-secao="${secao}"][data-chave="${chave}"][data-prop="bg"]`);
+      const selEstilo = document.querySelector(`select[data-area="${area}"][data-secao="${secao}"][data-chave="${chave}"][data-prop="estilo"]`);
+
+      if (inpColor) badge.style.color = inpColor.value;
+      if (inpBg) badge.style.background = inpBg.value;
+      if (selEstilo) badge.style.fontWeight = selEstilo.value === "BOLD" ? "800" : "500";
+    };
+
     function renderizarCamposCores() {
       configAtual = obterConfig();
       if (!configAtual) return;
 
-      // CRM Canais
-      const crmBox = document.getElementById("grid-crm-canais");
-      if (crmBox && configAtual.crm?.canais) {
-        crmBox.innerHTML = Object.entries(configAtual.crm.canais).map(([nome, item]) => `
-          <div class="color-item">
-            <span>${nome}</span>
-            <input type="color" data-area="crm" data-secao="canais" data-chave="${nome}" value="${item.bg}">
-          </div>
-        `).join("");
+      // 1. CRM Verticais
+      const crmVertBox = document.getElementById("grid-crm-verticais");
+      if (crmVertBox && configAtual.crm?.verticais) {
+        crmVertBox.innerHTML = Object.entries(configAtual.crm.verticais).map(([nome, item]) => 
+          criarLinhaConfig("crm", "verticais", nome, item)
+        ).join("");
       }
 
-      // Evento Categorias
+      // 2. CRM Canais
+      const crmCanalBox = document.getElementById("grid-crm-canais");
+      if (crmCanalBox && configAtual.crm?.canais) {
+        crmCanalBox.innerHTML = Object.entries(configAtual.crm.canais).map(([nome, item]) => 
+          criarLinhaConfig("crm", "canais", nome, item)
+        ).join("");
+      }
+
+      // 3. CRM Status
+      const crmStBox = document.getElementById("grid-crm-status");
+      if (crmStBox && configAtual.crm?.status) {
+        crmStBox.innerHTML = Object.entries(configAtual.crm.status).map(([nome, item]) => 
+          criarLinhaConfig("crm", "status", nome, item)
+        ).join("");
+      }
+
+      // 4. Eventos Categorias
       const evCatBox = document.getElementById("grid-evento-categorias");
       if (evCatBox && configAtual.evento?.categorias) {
-        evCatBox.innerHTML = Object.entries(configAtual.evento.categorias).map(([nome, item]) => `
-          <div class="color-item">
-            <span>${nome}</span>
-            <input type="color" data-area="evento" data-secao="categorias" data-chave="${nome}" value="${item.bg}">
-          </div>
-        `).join("");
+        evCatBox.innerHTML = Object.entries(configAtual.evento.categorias).map(([nome, item]) => 
+          criarLinhaConfig("evento", "categorias", nome, item)
+        ).join("");
       }
 
-      // Evento Status
+      // 5. Eventos Status
       const evStBox = document.getElementById("grid-evento-status");
       if (evStBox && configAtual.evento?.status) {
-        evStBox.innerHTML = Object.entries(configAtual.evento.status).map(([nome, item]) => `
-          <div class="color-item">
-            <span>${nome}</span>
-            <input type="color" data-area="evento" data-secao="status" data-chave="${nome}" value="${item.bg}">
-          </div>
-        `).join("");
+        evStBox.innerHTML = Object.entries(configAtual.evento.status).map(([nome, item]) => 
+          criarLinhaConfig("evento", "status", nome, item)
+        ).join("");
       }
 
-      // Site Status
+      // 6. Site Status
       const siteStBox = document.getElementById("grid-site-status");
       if (siteStBox && configAtual.site?.status) {
-        siteStBox.innerHTML = Object.entries(configAtual.site.status).map(([nome, item]) => `
-          <div class="color-item">
-            <span>${nome}</span>
-            <input type="color" data-area="site" data-secao="status" data-chave="${nome}" value="${item.bg}">
-          </div>
-        `).join("");
+        siteStBox.innerHTML = Object.entries(configAtual.site.status).map(([nome, item]) => 
+          criarLinhaConfig("site", "status", nome, item)
+        ).join("");
       }
 
-      // Site Prioridade
+      // 7. Site Prioridades
       const sitePrBox = document.getElementById("grid-site-prioridade");
       if (sitePrBox && configAtual.site?.prioridade) {
-        sitePrBox.innerHTML = Object.entries(configAtual.site.prioridade).map(([nome, item]) => `
-          <div class="color-item">
-            <span>${nome}</span>
-            <input type="color" data-area="site" data-secao="prioridade" data-chave="${nome}" value="${item.bg}">
-          </div>
-        `).join("");
+        sitePrBox.innerHTML = Object.entries(configAtual.site.prioridade).map(([nome, item]) => 
+          criarLinhaConfig("site", "prioridade", nome, item)
+        ).join("");
+      }
+
+      // 8. Site Sites
+      const siteSitesBox = document.getElementById("grid-site-sites");
+      if (siteSitesBox && configAtual.site?.sites) {
+        siteSitesBox.innerHTML = Object.entries(configAtual.site.sites).map(([nome, item]) => 
+          criarLinhaConfig("site", "sites", nome, item)
+        ).join("");
+      }
+
+      // 9. Site Categorias
+      const siteCatBox = document.getElementById("grid-site-categorias");
+      if (siteCatBox && configAtual.site?.categorias) {
+        siteCatBox.innerHTML = Object.entries(configAtual.site.categorias).map(([nome, item]) => 
+          criarLinhaConfig("site", "categorias", nome, item)
+        ).join("");
       }
     }
 
     function salvarCoresCustomizadas() {
-      document.querySelectorAll("input[type='color']").forEach(inp => {
-        const { area, secao, chave } = inp.dataset;
+      // Coleta todas as alterações de cada linha
+      document.querySelectorAll("[data-area]").forEach(el => {
+        const { area, secao, chave, prop } = el.dataset;
         if (configAtual[area] && configAtual[area][secao] && configAtual[area][secao][chave]) {
-          configAtual[area][secao][chave].bg = inp.value;
+          configAtual[area][secao][chave][prop] = el.value;
         }
       });
+
       localStorage.setItem("martech_user_layout", JSON.stringify(configAtual));
       window.LAYOUT_CONFIG = configAtual;
 
       const msg = document.getElementById("msg-cores");
       msg.className = "msg ok";
-      msg.textContent = "Cores salvas com sucesso!";
+      msg.textContent = "Configurações de cores salvas com sucesso!";
       setTimeout(() => msg.textContent = "", 3000);
     }
 
     function restaurarCoresDefault() {
-      if (!confirm("Deseja restaurar todas as cores para o padrão original da tabela?")) return;
+      if (!confirm("Deseja restaurar todas as cores para o padrão oficial?")) return;
       localStorage.removeItem("martech_user_layout");
       configAtual = JSON.parse(JSON.stringify(window.DEFAULT_LAYOUT));
       window.LAYOUT_CONFIG = configAtual;
@@ -243,11 +484,11 @@
 
       const msg = document.getElementById("msg-cores");
       msg.className = "msg ok";
-      msg.textContent = "Cores restauradas para o padrão!";
+      msg.textContent = "Cores restauradas para o padrão com sucesso!";
       setTimeout(() => msg.textContent = "", 3000);
     }
 
-    // Validação de Acesso
+    // Inicialização e Validação de Acesso
     (async () => {
       const { data: { session } } = await db.auth.getSession();
       if (!session) { window.location.replace("index.html"); return; }
@@ -255,7 +496,7 @@
 
       const { data: perfil } = await db.from("acessos").select("papel").eq("user_id", session.user.id).maybeSingle();
       if (!perfil || (perfil.papel !== "admin" && perfil.papel !== "editor")) {
-        alert("Acesso restrito.");
+        alert("Acesso restrito a administradores e editores.");
         window.location.replace("calendario.html");
         return;
       }
