@@ -1,0 +1,233 @@
+<html lang="pt-BR" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sobre & Manual de Uso | Portal Martech</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <!-- Biblioteca para gerar e baixar o PDF diretamente -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+  <style>
+    .manual-card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 32px;
+      max-width: 960px;
+      margin: 20px auto;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.3);
+    }
+    .manual-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+    }
+    .tag-versao {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 800;
+      background: rgba(255, 138, 31, 0.15);
+      color: var(--laranja);
+      border: 1px solid var(--laranja);
+      margin-top: 6px;
+    }
+    .manual-secao {
+      margin-bottom: 28px;
+    }
+    .manual-secao h2 {
+      color: var(--laranja);
+      font-size: 16px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .manual-secao p, .manual-secao li {
+      font-size: 13px;
+      color: var(--txt2);
+      line-height: 1.6;
+    }
+    .manual-secao ul {
+      padding-left: 20px;
+      margin-top: 8px;
+    }
+    .manual-secao li {
+      margin-bottom: 6px;
+    }
+    .badge-demo {
+      display: inline-block;
+      padding: 1px 7px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 700;
+      background: var(--ctl2);
+      color: #fff;
+    }
+    .callout {
+      background: var(--panel);
+      border-left: 4px solid var(--laranja);
+      padding: 14px 18px;
+      border-radius: 0 8px 8px 0;
+      margin: 16px 0;
+      font-size: 13px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app" style="max-width: 960px; padding: 20px;">
+    
+    <!-- BARRA SUPERIOR DE NAVEGAÇÃO -->
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+      <a href="calendario.html" class="btn-top">← Voltar ao Calendário</a>
+      <button type="button" class="btn-top" id="btn-tema" onclick="alternarTema()">☀️ Claro</button>
+    </div>
+
+    <div class="manual-card">
+      
+      <!-- CABEÇALHO DO MANUAL -->
+      <div class="manual-header">
+        <div>
+          <h1 style="font-size: 24px; color: var(--laranja); margin-bottom: 4px;">Portal Martech</h1>
+          <p class="sub" style="margin-bottom: 0;">Manual Operacional, Diretrizes de Uso e Release Notes</p>
+          <span class="tag-versao">Versão do App: v2.1 (Produção)</span>
+        </div>
+
+        <!-- BOTÃO DE DOWNLOAD DIRETO DO PDF -->
+        <button type="button" class="btn-primary" onclick="baixarManualPDF()" style="height: 40px; padding: 0 20px; display: inline-flex; align-items: center; gap: 8px;">
+          📥 Baixar Manual em PDF
+        </button>
+      </div>
+
+      <!-- VISÃO GERAL -->
+      <div class="manual-secao">
+        <div class="callout">
+          <strong>O que é o Portal Martech?</strong><br>
+          É a plataforma corporativa centralizada para acompanhamento em tempo real de campanhas e disparos de CRM, cronograma de eventos institucionais e gestão de esteira contínua de demandas do site.
+        </div>
+      </div>
+
+      <!-- 1. CRM MARTECH -->
+      <div class="manual-secao">
+        <h2>1. 📱 CRM Martech (Disparos e Calendário)</h2>
+        <p>Acompanhamento diário da volumetria e status de todas as comunicações disparadas pela operação:</p>
+        <ul>
+          <li><strong>Pílulas no Calendário:</strong> Cada disparo é identificado visualmente com a sigla da Vertical (<span class="badge-demo">CARS</span>, <span class="badge-demo">FCSD</span>, <span class="badge-demo">FORD PRO</span>) e a cor oficial do Canal (<span class="badge-demo" style="background:#1257b8;">E-mail</span>, <span class="badge-demo" style="background:#157a38;">WhatsApp</span>, <span class="badge-demo" style="background:#e08a1e;">Push</span>, <span class="badge-demo" style="background:#0b8a93;">Inapp</span>, <span class="badge-demo" style="background:#8e44ad;">SMS</span>).</li>
+          <li><strong>Filtros Estilo Excel:</strong> Utilize os seletores superiores para filtrar múltiplos canais, campanhas ou ocultar disparos cancelados.</li>
+          <li><strong>Detalhamento Lateral:</strong> Clique em qualquer dia para ver a lista detalhada com Apelido, Assunto, Taxonomia e Status de cada disparo.</li>
+          <li><strong>Visão Gráfica:</strong> O gráfico em Rosquinha (Donut) consolida a distribuição percentual por canal nas visões Mensal, Bimestral, Semestral e Anual.</li>
+        </ul>
+      </div>
+
+      <!-- 2. EVENTOS -->
+      <div class="manual-secao">
+        <h2>2. 🏁 Eventos Institucionais</h2>
+        <p>Planejamento de eventos e ações de marca:</p>
+        <ul>
+          <li><strong>Faixa no Topo do Dia:</strong> Eventos ativos preenchem uma faixa colorida no topo da célula do calendário, com o nome do evento e a faixa de datas (início → término).</li>
+          <li><strong>Cores por Categoria:</strong> As faixas utilizam as cores oficiais da categoria (<span class="badge-demo" style="background:#b00020;">Racing</span>, <span class="badge-demo" style="background:#2e7d32;">Agro</span>, <span class="badge-demo" style="background:#6a1b9a;">Lançamento</span>, <span class="badge-demo" style="background:#0d47a1;">Ford PRO</span>).</li>
+          <li><strong>Card Lateral Dedicado:</strong> Ao selecionar o dia, o card lateral exibe o status de aprovação, descrição de experiências e as datas exatas.</li>
+        </ul>
+      </div>
+
+      <!-- 3. DEMANDAS DO SITE -->
+      <div class="manual-secao">
+        <h2>3. 💻 Demandas do Site & Lead Time</h2>
+        <p>Monitoramento contínuo das etapas de desenvolvimento web:</p>
+        <ul>
+          <li><strong>Status Oficiais:</strong> Identificação clara por cores de entrega: Em análise, Ajuste, Desenvolvimento, Validação, Em deploy, Aguardando Materiais, Fila Pubhub, Publicado e Assets em adaptação.</li>
+          <li><strong>Esteira de Lead Time:</strong> Selecione qualquer demanda no seletor para ver a linha do tempo contínua (Etapas 00 a 05) com a contagem automática de dias transcorridos entre cada marco e o ciclo total.</li>
+        </ul>
+      </div>
+
+      <!-- 4. PERFIS DE ACESSO -->
+      <div class="manual-secao">
+        <h2>4. 🔐 Perfis de Acesso & Configurações</h2>
+        <ul>
+          <li><strong>Viewer (Cliente):</strong> Visualiza todo o calendário, filtros e métricas sem permissão de alteração de dados.</li>
+          <li><strong>Editor / Admin:</strong> Tem acesso ao botão <span class="badge-demo">✏️ Adicionar / Editar Dados</span> para cadastrar e atualizar registros.</li>
+          <li><strong>Personalização de Cores:</strong> No menu de engrenagem (<span class="badge-demo">⚙️</span>), clique em <em>"Minha Conta & Cores"</em> para personalizar as cores de fontes, fundos e estilo (BOLD) no formato linha a linha com preview em tempo real.</li>
+        </ul>
+      </div>
+
+    </div>
+  </div>
+
+  <script src="config.js"></script>
+  <script>
+    // Função que gera e baixa o PDF oficial
+    function baixarManualPDF() {
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF();
+
+      // Topo
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(20);
+      doc.setTextColor(234, 88, 12);
+      doc.text("Portal Martech", 14, 20);
+
+      doc.setFontSize(10);
+      doc.setTextColor(110);
+      doc.setFont("helvetica", "normal");
+      doc.text("Manual do Usuário & Release Notes — Versão v2.1", 14, 27);
+      doc.line(14, 31, 196, 31);
+
+      // CRM
+      doc.setFontSize(13);
+      doc.setTextColor(20);
+      doc.setFont("helvetica", "bold");
+      doc.text("1. Módulo CRM Martech", 14, 42);
+
+      doc.setFontSize(10);
+      doc.setFont("helvetica", "normal");
+      doc.text("- Calendário Operacional com separação de Vertical (CARS, FCSD, FORD PRO) e Canal.", 14, 49);
+      doc.text("- Filtros dinâmicos estilo Excel para status, verticais e campanhas.", 14, 55);
+      doc.text("- Feriados nacionais e estaduais com seleção interativa de UFs.", 14, 61);
+      doc.text("- Gráficos consolidados em Donut e histórico anual de eventos.", 14, 67);
+
+      // Eventos
+      doc.setFontSize(13);
+      doc.setFont("helvetica", "bold");
+      doc.text("2. Módulo de Eventos", 14, 80);
+
+      doc.setFontSize(10);
+      doc.setFont("helvetica", "normal");
+      doc.text("- Faixas coloridas no topo dos dias representando períodos de eventos.", 14, 87);
+      doc.text("- Cores por categoria: Racing, Agro, Lançamento e Ford PRO.", 14, 93);
+      doc.text("- Card lateral completo com experiências e datas de início/término.", 14, 99);
+
+      // Site
+      doc.setFontSize(13);
+      doc.setFont("helvetica", "bold");
+      doc.text("3. Módulo Demandas do Site", 14, 112);
+
+      doc.setFontSize(10);
+      doc.setFont("helvetica", "normal");
+      doc.text("- Controle dos 9 status oficiais de desenvolvimento e publicação.", 14, 119);
+      doc.text("- Esteira contínua de Lead Time calculando os dias de cada etapa (00 a 05).", 14, 125);
+
+      // Perfis
+      doc.setFontSize(13);
+      doc.setFont("helvetica", "bold");
+      doc.text("4. Perfis de Acesso & Configurações", 14, 138);
+
+      doc.setFontSize(10);
+      doc.setFont("helvetica", "normal");
+      doc.text("- Viewer (Cliente): Consulta e acompanhamento de entregas.", 14, 145);
+      doc.text("- Editor / Admin: Inserção e edição restrita via painel protegido.", 14, 151);
+      doc.text("- Personalização de Cores: Layout em linhas personalizável por usuário.", 14, 157);
+
+      // Baixa o arquivo direto
+      doc.save("Manual_Portal_Martech_v2.1.pdf");
+    }
+  </script>
+</body>
+</html>
