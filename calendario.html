@@ -91,7 +91,6 @@
     .day.today .num{color:#0c0c0e !important}
     .day.sel{outline:2px solid var(--txt);outline-offset:-2px}
 
-    /* Faixas de Eventos */
     .ev-banner-topo {
       width: 100%;
       border-radius: 4px;
@@ -104,7 +103,6 @@
     .ev-banner-topo .ev-tit { font-size: 10px; display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .ev-banner-topo .ev-sub { font-size: 9px; opacity: 0.95; display: block; margin-top: 1px; }
 
-    /* Disparos Agrupados (Vertical e Canal) */
     .disp-linha-dia {
       display: flex;
       align-items: center;
@@ -129,7 +127,6 @@
     }
     .disp-linha-dia.canc .chip-canal-pill { text-decoration: line-through; opacity: 0.7; }
 
-    /* Card Lateral de Eventos */
     .card-evento-lateral {
       border: 1px solid var(--line);
       border-radius: 10px;
@@ -175,7 +172,7 @@
     }
     .ev-grid-datas .data-val { font-size: 13px; font-weight: 700; color: var(--txt); }
 
-    .spill{display:block;width:100%;font-size:10px;border-radius:3px;padding:2px 4px;line-height:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center;margin-bottom:2px}
+    .spill{display:block;width:100%;font-size:10px;font-weight:500;border-radius:3px;padding:2px 4px;line-height:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center;margin-bottom:2px}
     .fer{font-size:9px;font-weight:700;line-height:11px;text-align:center;overflow:hidden;width:100%;display:block;padding:1px 0}
     .fer.nac{color:var(--ok)}.fer.est{color:var(--roxo)}.fer.ext{color:#facc15}
 
@@ -227,7 +224,7 @@
     .dev-cartao{width:100%;flex:1 1 auto;display:flex;flex-direction:column;background:var(--item);border:1px solid var(--line);border-radius:12px;padding:14px 10px;text-align:left}
     .dev-cartao.total{border-color:var(--laranja)}
     .dev-etapa{font-size:10px;color:var(--laranja);font-weight:700;letter-spacing:.5px;text-transform:uppercase}
-    .dev-titulo{font-size:13px;font-weight:600;color:var(--txt);margin:4px 0 6px;line-height:1.3}
+    .dev-titulo{font-size:13px;font-weight:500;color:var(--txt);margin:4px 0 6px;line-height:1.3}
     .dev-sub{font-size:11px;color:var(--muted);margin-top:auto;padding-bottom:6px}
     .dev-hr{height:1px;background:var(--line2);margin:6px 0 8px}
     .dev-valor{font-size:22px;font-weight:800;color:var(--laranja);line-height:1}
@@ -413,17 +410,21 @@
     return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
   }
 
-  // Lê SEMPRE a versão mais recente das cores do usuário salvas no localStorage
+  // Busca insensível a maiúsculas/acentos
+  function buscarItemConfig(secaoObj, chave) {
+    if (!secaoObj || !chave) return null;
+    if (secaoObj[chave]) return secaoObj[chave];
+    const kNorm = String(chave).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+    for (const [k, v] of Object.entries(secaoObj)) {
+      const vNorm = k.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+      if (vNorm === kNorm || vNorm.includes(kNorm) || kNorm.includes(vNorm)) return v;
+    }
+    return null;
+  }
+
   function getLayoutCfg() {
-    try {
-      const s = localStorage.getItem("martech_user_layout");
-      if (s) {
-        const p = JSON.parse(s);
-        if (p && p.crm && p.evento && p.site) return p;
-      }
-    } catch (_) {}
-    if (window.DEFAULT_LAYOUT) return window.DEFAULT_LAYOUT;
-    return {};
+    if (window.obterLayoutConfig) return window.obterLayoutConfig();
+    return window.DEFAULT_LAYOUT || {};
   }
 
   let DADOS = { disparos: [], eventos: [], site: [] };
@@ -463,10 +464,10 @@
     return Math.round((new Date(d2 + "T12:00:00") - new Date(d1 + "T12:00:00")) / 86400000);
   }
 
-  // Estilos dinâmicos integrados
+  // Estilos dinâmicos sincronizados com o Minha Conta
   function getEstiloVertical(vertNome) {
     const cfg = getLayoutCfg();
-    const v = cfg?.crm?.verticais?.[vertNome];
+    const v = buscarItemConfig(cfg?.crm?.verticais, vertNome);
     return {
       bg: v?.bg || "#D9D9D9",
       color: v?.color || "#333333",
@@ -476,7 +477,7 @@
 
   function getEstiloCanal(canalNome) {
     const cfg = getLayoutCfg();
-    const c = cfg?.crm?.canais?.[canalNome];
+    const c = buscarItemConfig(cfg?.crm?.canais, canalNome);
     return {
       bg: c?.bg || "#1257b8",
       color: c?.color || "#FFFFFF",
@@ -486,7 +487,7 @@
 
   function getEstiloStatusCRM(statusNome) {
     const cfg = getLayoutCfg();
-    const s = cfg?.crm?.status?.[statusNome];
+    const s = buscarItemConfig(cfg?.crm?.status, statusNome);
     return {
       bg: s?.bg || "#26262c",
       color: s?.color || "#FFFFFF",
@@ -496,7 +497,7 @@
 
   function getCorCategoriaEvento(catNome) {
     const cfg = getLayoutCfg();
-    const c = cfg?.evento?.categorias?.[catNome];
+    const c = buscarItemConfig(cfg?.evento?.categorias, catNome);
     return {
       bg: c?.bg || "#6a1b9a",
       color: c?.color || "#FFFFFF",
@@ -506,7 +507,7 @@
 
   function getEstiloStatusEvento(stNome) {
     const cfg = getLayoutCfg();
-    const s = cfg?.evento?.status?.[stNome];
+    const s = buscarItemConfig(cfg?.evento?.status, stNome);
     return {
       bg: s?.bg || "#157a38",
       color: s?.color || "#FFFFFF",
@@ -516,7 +517,7 @@
 
   function getEstiloPrioridade(prioTxt) {
     const cfg = getLayoutCfg();
-    const p = cfg?.site?.prioridade?.[prioTxt];
+    const p = buscarItemConfig(cfg?.site?.prioridade, prioTxt);
     return {
       bg: p?.bg || "#f9a825",
       color: p?.color || "#15151a",
@@ -526,7 +527,7 @@
 
   function getEstiloSite(siteNome) {
     const cfg = getLayoutCfg();
-    const s = cfg?.site?.sites?.[siteNome];
+    const s = buscarItemConfig(cfg?.site?.sites, siteNome);
     return {
       bg: s?.bg || "#1257b8",
       color: s?.color || "#FFFFFF",
@@ -798,7 +799,7 @@
       const eventosDia = DADOS.eventos.filter(e => !evOff.has(String(e.id)) && dataIso >= e.data_inicio && dataIso <= e.data_termino);
       const feriados = getFeriados(ano, mes, d);
 
-      // 1. REQUISITO: REGRA DE EVENTOS (> 2 = FAIXA VINHO COM "3X EVENTOS")
+      // Eventos
       let eventoHtml = "";
       if (eventosDia.length > 2) {
         eventoHtml = `
@@ -822,7 +823,7 @@
         }).join("");
       }
 
-      // 2. REQUISITO: AGRUPAMENTO (Ex: 2x FCSD E-mail, 2x CARS E-mail)
+      // Agrupamento 2x CARS E-mail
       const grupos = {};
       disparosDia.forEach(x => {
         const chave = `${x.vertical || 'CRM'}|||${x.canal}|||${x.status === 'CANCELADO'}`;
@@ -834,7 +835,6 @@
 
       const listaGrupos = Object.values(grupos);
 
-      // Mostra até 5 disparos por célula
       let disparosHtml = listaGrupos.slice(0, 5).map(g => {
         const estVert = getEstiloVertical(g.vertical);
         const estCanal = getEstiloCanal(g.canal);
@@ -867,7 +867,6 @@
 
     renderDetalhesDiaCRM(selStr);
     renderTabelaCRM(doMes);
-    // Aplica os filtros no Gráfico
     renderPizzaCRM(filtrados);
     renderLinhasCRM();
   }
@@ -992,28 +991,51 @@
     `;
   }
 
-  // REQUISITO: GRÁFICO FILTRADO DINAMICAMENTE
+  // REQUISITO: CÁLCULO EXATO DE BIMESTRE E SEMESTRE
   function renderPizzaCRM(baseFiltrada) {
     const svg = document.getElementById("crm-donut-svg");
     const leg = document.getElementById("crm-grafico-legenda");
+    const tituloEl = document.getElementById("crm-titulo-donut");
     if (!svg || !leg) return;
 
     const lista = baseFiltrada || DADOS.disparos.filter(d => d.status !== "CANCELADO");
     const anoAtual = crmViewDate.getFullYear();
     const mesAtual = crmViewDate.getMonth();
 
-    // Filtra pelo período da visão
+    let rotuloPeriodo = `(${MESES[mesAtual]} de ${anoAtual})`;
+
+    // Cálculo das faixas oficiais
     const disparosVisao = lista.filter(d => {
       if (d.status === "CANCELADO") return false;
       const dt = new Date(d.data + "T12:00:00");
       const a = dt.getFullYear();
       const m = dt.getMonth();
 
-      if (crmVisao === "anual") return a === anoAtual;
-      if (crmVisao === "semestral") return a === anoAtual && m >= (mesAtual - 5) && m <= mesAtual;
-      if (crmVisao === "bimestral") return a === anoAtual && m >= (mesAtual - 1) && m <= mesAtual;
+      if (crmVisao === "anual") {
+        rotuloPeriodo = `(Ano de ${anoAtual})`;
+        return a === anoAtual;
+      }
+
+      if (crmVisao === "semestral") {
+        const semNumero = mesAtual < 6 ? 1 : 2;
+        const semInicio = mesAtual < 6 ? 0 : 6;
+        const semFim = semInicio + 5;
+        rotuloPeriodo = `(${semNumero}º Semestre de ${anoAtual}: ${MESES_CURTO[semInicio]} a ${MESES_CURTO[semFim]})`;
+        return a === anoAtual && m >= semInicio && m <= semFim;
+      }
+
+      if (crmVisao === "bimestral") {
+        const bimNumero = Math.floor(mesAtual / 2) + 1;
+        const bimInicio = Math.floor(mesAtual / 2) * 2;
+        const bimFim = bimInicio + 1;
+        rotuloPeriodo = `(${bimNumero}º Bimestre de ${anoAtual}: ${MESES_CURTO[bimInicio]} e ${MESES_CURTO[bimFim]})`;
+        return a === anoAtual && m >= bimInicio && m <= bimFim;
+      }
+
       return a === anoAtual && m === mesAtual;
     });
+
+    if (tituloEl) tituloEl.textContent = `Disparos por canal ${rotuloPeriodo}`;
 
     const canais = {};
     disparosVisao.forEach(d => {
@@ -1025,7 +1047,7 @@
 
     if (!tot) {
       svg.innerHTML = `<circle cx="100" cy="100" r="75" fill="none" stroke="var(--line2)" stroke-width="30"/>`;
-      leg.innerHTML = `<p style="color:var(--muted); font-size:12px;">Nenhum disparo com os filtros atuais.</p>`;
+      leg.innerHTML = `<p style="color:var(--muted); font-size:12px;">Nenhum disparo registrado neste período.</p>`;
       return;
     }
 
@@ -1175,10 +1197,10 @@
         return dataIso >= ini && dataIso <= fim;
       });
 
-      // REQUISITO: COR DO BANNER DO SITE É A DA PRIORIDADE (ATÉ 5 ITENS)
+      // Cor do banner é a da prioridade, texto normal (sem negrito)
       let itemsHtml = demandas.slice(0, 5).map(s => {
         const pr = getEstiloPrioridade(s.prioridade);
-        return `<span class="spill" style="background:${pr.bg}; color:${pr.color}; font-weight:${pr.weight};">${esc(s.demanda)}</span>`;
+        return `<span class="spill" style="background:${pr.bg}; color:${pr.color}; font-weight:500;">${esc(s.demanda)}</span>`;
       }).join("");
 
       if (demandas.length > 5) {
@@ -1228,7 +1250,8 @@
             <span class="chip-vert-pill" style="background:${stSite.bg}; color:${stSite.color}; font-weight:${stSite.weight};">${esc(s.site)}</span>
             <span class="chip-forte" style="background:${pr.bg}; color:${pr.color}; font-weight:${pr.weight};">${esc(s.prioridade || '—')}</span>
           </div>
-          <div style="font-weight:700; font-size:14px; margin:6px 0;">${esc(s.demanda)}</div>
+          <!-- TEXTO NORMAL SEM NEGRITO -->
+          <div style="font-weight:500; font-size:14px; margin:6px 0; color:var(--txt);">${esc(s.demanda)}</div>
           <div class="campos">
             <div><span class="k">Início</span>${fmtDataBR(s.inicio_da_implementacao)}</div>
             <div><span class="k">Publicação</span>${fmtDataBR(s.data_publicacao)}</div>
@@ -1240,6 +1263,7 @@
     }).join("");
   }
 
+  // REQUISITO: TEXTO DA DEMANDA NORMAL SEM NEGRITO NA TABELA
   function renderTabelaSite(lista) {
     const box = document.getElementById("site-tabela-mes");
     if (!box) return;
@@ -1257,7 +1281,8 @@
             <tr>
               <td>${fmtDataBR(s.inicio_da_implementacao)}</td>
               <td><b>${fmtDataBR(s.data_publicacao)}</b></td>
-              <td><b>${esc(s.demanda)}</b></td>
+              <!-- SEM A TAG <b> PARA NÃO FICAR EM NEGRITO -->
+              <td style="font-weight: normal;">${esc(s.demanda)}</td>
               <td><span class="chip-vert-pill" style="background:${getEstiloSite(s.site).bg}; color:${getEstiloSite(s.site).color};">${esc(s.site)}</span></td>
               <td><span class="chip-forte" style="background:${getEstiloPrioridade(s.prioridade).bg}; color:${getEstiloPrioridade(s.prioridade).color}; font-weight:${getEstiloPrioridade(s.prioridade).weight};">${esc(s.prioridade || '—')}</span></td>
               <td>${esc(s.status || '—')}</td>
