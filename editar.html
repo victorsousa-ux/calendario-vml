@@ -196,7 +196,15 @@
     details[open] .summary-left::before { transform: rotate(90deg); }
 
     .summary-title { font-weight: 700; font-size: 14px; color: var(--text); }
-    .summary-sub { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+    .summary-sub { 
+      font-size: 12px; 
+      color: var(--text-muted); 
+      margin-top: 5px; 
+      display: flex; 
+      align-items: center; 
+      gap: 6px; 
+      flex-wrap: wrap; 
+    }
 
     .summary-actions { display: flex; gap: 6px; align-items: center; }
 
@@ -226,11 +234,25 @@
     .detail-item b { display: block; font-size: 11px; text-transform: uppercase; color: var(--text-muted); margin-bottom: 2px; }
     .detail-item span { color: var(--text); word-break: break-word; }
 
+    /* Chips e Badges Coloridos de Status e Categorias */
+    .chip-badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 10px;
+      font-size: 11px;
+      line-height: 14px;
+      white-space: nowrap;
+    }
+    .chip-data {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
     .msg { font-size: 13px; }
     .msg.err { color: var(--red); }
     .msg.ok { color: var(--green); }
 
-    /* Barra de Paginação */
     .paginacao-bar {
       display: flex;
       justify-content: space-between;
@@ -241,11 +263,7 @@
       flex-wrap: wrap;
       gap: 10px;
     }
-    .pag-btn-group {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
+    .pag-btn-group { display: flex; align-items: center; gap: 6px; }
   </style>
 </head>
 <body>
@@ -289,11 +307,9 @@
       <div style="display:flex; justify-content:space-between; align-items:flex-end; margin-bottom:12px; flex-wrap:wrap; gap:8px;">
         <div>
           <h2>Registros Cadastrados</h2>
-          <!-- REQUISITO: TOTAL DE REGISTROS EM FONTE PEQUENA -->
           <p id="sub-total-registros" style="font-size:12px; color:var(--text-muted); font-weight:600;">Carregando total...</p>
         </div>
 
-        <!-- REQUISITO: SELETOR DE PÁGINAS (25 | 50 | 100) -->
         <div style="display:flex; align-items:center; gap:8px; font-size:12px; color:var(--text-muted);">
           <span>Exibir:</span>
           <select id="sel-itens-pag" style="width:auto; height:30px; padding:2px 8px; font-size:12px;" onchange="mudarItensPorPagina(this.value)">
@@ -306,8 +322,6 @@
 
       <div id="filtros-container" class="filter-bar"></div>
       <div id="lista-registros" class="records-list"></div>
-
-      <!-- BARRA DE CONTROLE DE PÁGINAS -->
       <div class="paginacao-bar" id="paginacao-controls"></div>
     </div>
   </div>
@@ -317,27 +331,119 @@
 <script>
   function esc(str) {
     if (str === null || str === undefined) return "";
-    return String(str)
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;")
-      .replace(/'/g, "&#39;");
+    return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  }
+
+  // Busca insensível a maiúsculas/minúsculas no layout
+  function buscarConfig(secaoObj, chave) {
+    if (!secaoObj || !chave) return null;
+    if (secaoObj[chave]) return secaoObj[chave];
+    const kNorm = String(chave).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+    for (const [k, v] of Object.entries(secaoObj)) {
+      const vNorm = k.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+      if (vNorm === kNorm || vNorm.includes(kNorm) || kNorm.includes(vNorm)) return v;
+    }
+    return null;
+  }
+
+  function getCfg() {
+    if (window.obterLayoutConfig) return window.obterLayoutConfig();
+    return window.DEFAULT_LAYOUT || {};
+  }
+
+  // Geradores de Badges Coloridos
+  function badgeVertical(v) {
+    if (!v) return "";
+    const cfg = getCfg();
+    const item = buscarConfig(cfg?.crm?.verticais, v);
+    const bg = item?.bg || "#D9D9D9";
+    const color = item?.color || "#333333";
+    const weight = item?.estilo === "BOLD" ? "800" : "500";
+    return `<span class="chip-badge" style="background:${bg}; color:${color}; font-weight:${weight};">${esc(v)}</span>`;
+  }
+
+  function badgeCanal(c) {
+    if (!c) return "";
+    const cfg = getCfg();
+    const item = buscarConfig(cfg?.crm?.canais, c);
+    const bg = item?.bg || "#1257b8";
+    const color = item?.color || "#ffffff";
+    const weight = item?.estilo === "BOLD" ? "800" : "500";
+    return `<span class="chip-badge" style="background:${bg}; color:${color}; font-weight:${weight};">${esc(c)}</span>`;
+  }
+
+  function badgeStatusCRM(s) {
+    if (!s) return "";
+    const cfg = getCfg();
+    const item = buscarConfig(cfg?.crm?.status, s);
+    const bg = item?.bg || "#26262c";
+    const color = item?.color || "#ffffff";
+    const weight = item?.estilo === "BOLD" ? "800" : "500";
+    return `<span class="chip-badge" style="background:${bg}; color:${color}; font-weight:${weight};">${esc(s)}</span>`;
+  }
+
+  function badgeCategoriaEvento(c) {
+    if (!c) return "";
+    const cfg = getCfg();
+    const item = buscarConfig(cfg?.evento?.categorias, c);
+    const bg = item?.bg || "#6a1b9a";
+    const color = item?.color || "#ffffff";
+    const weight = item?.estilo === "BOLD" ? "800" : "500";
+    return `<span class="chip-badge" style="background:${bg}; color:${color}; font-weight:${weight};">${esc(c)}</span>`;
+  }
+
+  function badgeStatusEvento(s) {
+    if (!s) return "";
+    const cfg = getCfg();
+    const item = buscarConfig(cfg?.evento?.status, s);
+    const bg = item?.bg || "#157a38";
+    const color = item?.color || "#ffffff";
+    const weight = item?.estilo === "BOLD" ? "800" : "500";
+    return `<span class="chip-badge" style="background:${bg}; color:${color}; font-weight:${weight};">${esc(s)}</span>`;
+  }
+
+  function badgeStatusSite(s) {
+    if (!s) return "";
+    const cfg = getCfg();
+    const item = buscarConfig(cfg?.site?.status, s);
+    const bg = item?.bg || "#4a4a4a";
+    const color = item?.color || "#ffffff";
+    const weight = item?.estilo === "BOLD" ? "800" : "500";
+    return `<span class="chip-badge" style="background:${bg}; color:${color}; font-weight:${weight};">${esc(s)}</span>`;
+  }
+
+  function badgePrioridadeSite(p) {
+    if (!p) return "";
+    const cfg = getCfg();
+    const item = buscarConfig(cfg?.site?.prioridade, p);
+    const bg = item?.bg || "#f9a825";
+    const color = item?.color || "#15151a";
+    const weight = item?.estilo === "BOLD" ? "800" : "500";
+    return `<span class="chip-badge" style="background:${bg}; color:${color}; font-weight:${weight};">${esc(p)}</span>`;
+  }
+
+  function badgeSiteNome(s) {
+    if (!s) return "";
+    const cfg = getCfg();
+    const item = buscarConfig(cfg?.site?.sites, s);
+    const bg = item?.bg || "#1257b8";
+    const color = item?.color || "#ffffff";
+    const weight = item?.estilo === "BOLD" ? "800" : "500";
+    return `<span class="chip-badge" style="background:${bg}; color:${color}; font-weight:${weight};">${esc(s)}</span>`;
   }
 
   let tabelaAtual = "crm_disparos";
   let editandoId = null;
   let dadosCarregados = [];
-
-  // Variáveis de Paginação
   let itensPorPagina = 25;
   let paginaAtual = 1;
 
+  // SCHEMAS COM BADGES COLORIDOS
   const SCHEMAS = {
     crm_disparos: {
       titulo: "Disparo CRM",
       campos: [
-        { id: "campanha", rotulo: "Campanha", tipo: "text", req: true },
+        { id: "campanha", rotulo: "Campanha (Jornada)", tipo: "text", req: true },
         { id: "apelido", rotulo: "Apelido", tipo: "text", req: true },
         { id: "vertical", rotulo: "Vertical", tipo: "select", opcoes: ["CARS", "FCSD", "FORD PRO"], req: true },
         { id: "taxonomia_jornada", rotulo: "Taxonomia da Jornada", tipo: "text" },
@@ -358,7 +464,13 @@
         { id: "busca", placeholder: "🔍 Buscar por Apelido ou Assunto..." }
       ],
       tituloLinha: (r) => r.apelido || r.campanha || "Sem Título",
-      subLinha: (r) => `${r.vertical || "—"} | ${r.canal || "—"} | ${formatarData(r.data)} | Status: ${r.status || "—"}`
+      // REQUISITO: CORES EM DISPAROS CRM
+      subLinha: (r) => `
+        ${badgeVertical(r.vertical)}
+        ${badgeCanal(r.canal)}
+        <span class="chip-data">${formatarData(r.data)}</span>
+        ${badgeStatusCRM(r.status)}
+      `
     },
 
     crm_eventos: {
@@ -380,7 +492,13 @@
         { id: "busca", placeholder: "🔍 Buscar Nome do Evento..." }
       ],
       tituloLinha: (r) => r.evento || "Sem Nome",
-      subLinha: (r) => `${r.vertical || "—"} | ${r.categoria || "—"} | ${formatarData(r.data_inicio)}${r.data_termino ? ' até ' + formatarData(r.data_termino) : ''} | ${r.status_do_evento || "—"}`
+      // REQUISITO: CORES EM EVENTOS CRM
+      subLinha: (r) => `
+        ${badgeVertical(r.vertical)}
+        ${badgeCategoriaEvento(r.categoria)}
+        <span class="chip-data">${formatarData(r.data_inicio)}${r.data_termino ? ' até ' + formatarData(r.data_termino) : ''}</span>
+        ${badgeStatusEvento(r.status_do_evento)}
+      `
     },
 
     site_demandas: {
@@ -409,8 +527,15 @@
         { id: "solicitante", rotulo: "Solicitante", opcoes: ["Ford", "Beatriz Altafini", "Patricia Lucato", "Luisa Campos", "Bernardo Hipolito", "Gabriely Ferreira", "Guilherme Kern", "Luana Toledo"] },
         { id: "busca", placeholder: "🔍 Buscar Demanda..." }
       ],
-      tituloLinha: (r) => `${r.site}: ${r.demanda}`,
-      subLinha: (r) => `Status: ${r.status || "—"} | Prioridade: ${r.prioridade || "—"} | Solicitante: ${r.solicitante || "—"} | Pub: ${formatarData(r.data_publicacao)}`
+      tituloLinha: (r) => r.demanda || "Sem Título",
+      // REQUISITO: CORES EM DEMANDAS DO SITE
+      subLinha: (r) => `
+        ${badgeSiteNome(r.site)}
+        ${badgeStatusSite(r.status)}
+        ${badgePrioridadeSite(r.prioridade)}
+        <span class="chip-data">${r.solicitante ? 'Por: ' + esc(r.solicitante) : ''}</span>
+        ${r.data_publicacao ? '<span class="chip-data">Pub: ' + formatarData(r.data_publicacao) + '</span>' : ''}
+      `
     }
   };
 
@@ -553,7 +678,6 @@
       return true;
     });
 
-    // REQUISITO: MOSTRAR TOTAL EM FONTE PEQUENA
     const totalEl = document.getElementById("sub-total-registros");
     if (totalEl) {
       const nomeLabel = tabelaAtual === "crm_disparos" ? "disparos" : tabelaAtual === "crm_eventos" ? "eventos" : "demandas";
@@ -566,7 +690,6 @@
       return;
     }
 
-    // Lógica de Paginação (25 | 50 | 100)
     const totalPaginas = Math.ceil(filtrados.length / itensPorPagina);
     if (paginaAtual > totalPaginas) paginaAtual = totalPaginas;
     if (paginaAtual < 1) paginaAtual = 1;
@@ -577,12 +700,23 @@
     listContainer.innerHTML = itensPagina.map(r => {
       const detalhesCampos = schema.campos.map(c => {
         let val = r[c.id];
-        if (c.tipo === "date") val = formatarData(val);
-        else if (c.id === "jornada_ativa") val = val ? "Sim" : "Não";
+        let valorRender = esc(val || "—");
+
+        if (c.tipo === "date") valorRender = formatarData(val);
+        else if (c.id === "jornada_ativa") valorRender = val ? "Sim" : "Não";
+        else if (c.id === "vertical") valorRender = badgeVertical(val);
+        else if (c.id === "canal") valorRender = badgeCanal(val);
+        else if (c.id === "status" && tabelaAtual === "crm_disparos") valorRender = badgeStatusCRM(val);
+        else if (c.id === "categoria" && tabelaAtual === "crm_eventos") valorRender = badgeCategoriaEvento(val);
+        else if (c.id === "status_do_evento") valorRender = badgeStatusEvento(val);
+        else if (c.id === "status" && tabelaAtual === "site_demandas") valorRender = badgeStatusSite(val);
+        else if (c.id === "prioridade") valorRender = badgePrioridadeSite(val);
+        else if (c.id === "site") valorRender = badgeSiteNome(val);
+
         return `
           <div class="detail-item">
             <b>${esc(c.rotulo)}</b>
-            <span>${esc(val || "—")}</span>
+            <span>${valorRender}</span>
           </div>
         `;
       }).join("");
@@ -593,7 +727,7 @@
             <div class="summary-left">
               <div>
                 <div class="summary-title">${esc(schema.tituloLinha(r))}</div>
-                <div class="summary-sub">${esc(schema.subLinha(r))}</div>
+                <div class="summary-sub">${schema.subLinha(r)}</div>
               </div>
             </div>
             <div class="summary-actions" onclick="event.stopPropagation()">
@@ -608,7 +742,6 @@
       `;
     }).join("");
 
-    // Renderiza Controles de Paginação
     paginacaoBox.innerHTML = `
       <div style="font-size:12px; color:var(--text-muted);">
         Mostrando <b>${inicio + 1}</b> a <b>${Math.min(inicio + itensPorPagina, filtrados.length)}</b> de <b>${filtrados.length}</b>
