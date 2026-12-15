@@ -5,6 +5,38 @@
   <title>Acesso | Portal Martech</title>
   <link rel="stylesheet" href="style.css">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    /* Estilo do checkbox 'Lembrar meu e-mail' */
+    .remember-box {
+      display: flex;
+      align-items: center;
+      margin-top: -6px;
+      margin-bottom: 20px;
+    }
+    .remember-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-muted);
+      cursor: pointer;
+      user-select: none;
+      margin-bottom: 0 !important;
+      text-transform: none;
+      letter-spacing: normal;
+    }
+    .remember-label input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      margin: 0 !important;
+      cursor: pointer;
+      accent-color: var(--accent);
+    }
+    .remember-label:hover {
+      color: var(--text);
+    }
+  </style>
 </head>
 <body>
 
@@ -21,6 +53,14 @@
         <label for="password">Senha</label>
         <input id="password" type="password" placeholder="••••••••" required autocomplete="current-password">
 
+        <!-- Checkbox de Lembrar E-mail -->
+        <div class="remember-box">
+          <label class="remember-label" for="lembrar-email">
+            <input type="checkbox" id="lembrar-email">
+            <span>Lembrar meu e-mail</span>
+          </label>
+        </div>
+
         <button id="btn-submit" type="submit" class="btn-primary">Entrar</button>
         <div id="mensagem" class="msg"></div>
       </form>
@@ -30,8 +70,21 @@
   <script src="config.js"></script>
   <script>
     const form = document.getElementById("login-form");
+    const emailInput = document.getElementById("email");
+    const passwordInput = document.getElementById("password");
+    const lembrarCheckbox = document.getElementById("lembrar-email");
     const btnSubmit = document.getElementById("btn-submit");
     const msg = document.getElementById("mensagem");
+
+    const STORAGE_KEY_EMAIL = "martech_saved_email";
+
+    // 1. Ao carregar a tela: verifica se já tem e-mail salvo
+    const emailSalvo = localStorage.getItem(STORAGE_KEY_EMAIL);
+    if (emailSalvo) {
+      emailInput.value = emailSalvo;
+      lembrarCheckbox.checked = true;
+      passwordInput.focus(); // Coloca o cursor direto na senha
+    }
 
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
@@ -39,12 +92,19 @@
       btnSubmit.disabled = true;
       btnSubmit.textContent = "Verificando...";
 
-      const email = document.getElementById("email").value.trim();
-      const password = document.getElementById("password").value;
+      const email = emailInput.value.trim();
+      const password = passwordInput.value;
 
       try {
         const { error } = await db.auth.signInWithPassword({ email, password });
         if (error) throw error;
+
+        // 2. Se logou com sucesso, processa o 'Lembrar e-mail'
+        if (lembrarCheckbox.checked) {
+          localStorage.setItem(STORAGE_KEY_EMAIL, email);
+        } else {
+          localStorage.removeItem(STORAGE_KEY_EMAIL);
+        }
 
         msg.className = "msg ok";
         msg.textContent = "Acesso autorizado! Carregando...";
