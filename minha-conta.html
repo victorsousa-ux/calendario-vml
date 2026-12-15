@@ -2,107 +2,268 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Alterar Senha | Portal Martech</title>
+  <title>Configurações de Layout & Conta | Portal Martech</title>
   <link rel="stylesheet" href="style.css">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    .config-card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 24px;
+      max-width: 900px;
+      margin: 20px auto;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.3);
+    }
+    .sub-tabs {
+      display: flex;
+      gap: 6px;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 20px;
+      padding-bottom: 8px;
+    }
+    .sub-tab-btn {
+      background: var(--ctl);
+      border: 1px solid var(--line2);
+      color: var(--txt);
+      padding: 8px 16px;
+      border-radius: 6px;
+      font: 700 12px var(--font);
+      cursor: pointer;
+    }
+    .sub-tab-btn.on {
+      background: var(--laranja);
+      color: #0c0c0e;
+      border-color: var(--laranja);
+    }
+    .color-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .color-item {
+      background: var(--panel);
+      border: 1px solid var(--line2);
+      border-radius: 8px;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .color-item span { font-size: 13px; font-weight: 700; color: var(--txt); }
+    .color-item input[type="color"] {
+      width: 36px;
+      height: 32px;
+      border: 0;
+      background: transparent;
+      cursor: pointer;
+    }
+    .btn-acao-config {
+      display: flex;
+      gap: 10px;
+      margin-top: 20px;
+      padding-top: 16px;
+      border-top: 1px solid var(--line);
+    }
+  </style>
 </head>
 <body>
 
-  <div class="center-box">
-    <div class="auth-card" id="card-conteudo" hidden>
-      <h1>Alterar Senha</h1>
-      <p class="sub">Defina uma nova senha pessoal para o seu usuário.</p>
+  <div class="app" style="max-width: 900px; padding: 20px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+      <h1>Configurações da Conta & Layout</h1>
+      <a href="calendario.html" class="btn-top">← Voltar ao Calendário</a>
+    </div>
 
-      <form id="pwd-form">
-        <!-- Campo: Senha Atual Obrigatória -->
+    <!-- SEÇÃO 1: SEGURANÇA E SENHA -->
+    <div class="config-card">
+      <h2 style="color:var(--laranja); font-size:16px; margin-bottom:8px;">Segurança: Alterar Senha</h2>
+      <p class="sub">Para sua segurança, informe sua senha atual antes de cadastrar uma nova.</p>
+      
+      <form id="pwd-form" style="max-width:440px;">
         <label for="current-pwd">Senha Atual</label>
         <input id="current-pwd" type="password" required placeholder="Digite sua senha atual" autocomplete="current-password">
 
-        <!-- Campo: Nova Senha -->
         <label for="new-pwd">Nova Senha (mínimo 8 dígitos)</label>
         <input id="new-pwd" type="password" required minlength="8" placeholder="••••••••" autocomplete="new-password">
 
-        <!-- Campo: Confirmação -->
         <label for="confirm-pwd">Confirmar Nova Senha</label>
         <input id="confirm-pwd" type="password" required minlength="8" placeholder="••••••••" autocomplete="new-password">
 
-        <button id="btn-save" type="submit" class="btn-primary">Atualizar Senha</button>
-        <div id="mensagem" class="msg"></div>
+        <button id="btn-save-pwd" type="submit" class="btn-primary" style="margin-top:10px;">Atualizar Senha</button>
+        <div id="mensagem-pwd" class="msg"></div>
       </form>
-
-      <p style="text-align: center; margin-top: 18px;">
-        <a href="calendario.html" style="color: var(--text-muted); font-size: 13px; text-decoration: none;">← Voltar ao Calendário</a>
-      </p>
     </div>
 
-    <p id="msg-bloqueio" class="msg err" hidden>⛔ Acesso negado. Usuários com perfil Viewer não têm permissão para alterar a senha.</p>
+    <!-- SEÇÃO 2: PERSONALIZAÇÃO DE CORES (CRM, EVENTO, SITE) -->
+    <div class="config-card">
+      <h2 style="color:var(--laranja); font-size:16px; margin-bottom:6px;">Personalização de Cores</h2>
+      <p class="sub">Ajuste as cores de cada área. As configurações ficam salvas no seu navegador.</p>
+
+      <div class="sub-tabs">
+        <button type="button" class="sub-tab-btn on" onclick="abrirAbaCores('crm', this)">CRM Martech</button>
+        <button type="button" class="sub-tab-btn" onclick="abrirAbaCores('evento', this)">Eventos</button>
+        <button type="button" class="sub-tab-btn" onclick="abrirAbaCores('site', this)">Demandas do Site</button>
+      </div>
+
+      <!-- ABA CRM -->
+      <div id="tab-cores-crm">
+        <h4 style="font-size:12px; color:var(--muted); text-transform:uppercase; margin-bottom:10px;">Canais de Comunicação</h4>
+        <div class="color-grid" id="grid-crm-canais"></div>
+      </div>
+
+      <!-- ABA EVENTO -->
+      <div id="tab-cores-evento" hidden>
+        <h4 style="font-size:12px; color:var(--muted); text-transform:uppercase; margin-bottom:10px;">Categorias de Eventos</h4>
+        <div class="color-grid" id="grid-evento-categorias"></div>
+        <h4 style="font-size:12px; color:var(--muted); text-transform:uppercase; margin-bottom:10px; margin-top:16px;">Status dos Eventos</h4>
+        <div class="color-grid" id="grid-evento-status"></div>
+      </div>
+
+      <!-- ABA SITE -->
+      <div id="tab-cores-site" hidden>
+        <h4 style="font-size:12px; color:var(--muted); text-transform:uppercase; margin-bottom:10px;">Status das Demandas</h4>
+        <div class="color-grid" id="grid-site-status"></div>
+        <h4 style="font-size:12px; color:var(--muted); text-transform:uppercase; margin-bottom:10px; margin-top:16px;">Prioridades</h4>
+        <div class="color-grid" id="grid-site-prioridade"></div>
+      </div>
+
+      <div class="btn-acao-config">
+        <button type="button" class="btn-primary" onclick="salvarCoresCustomizadas()">Salvar Cores</button>
+        <button type="button" class="btn-top" onclick="restaurarCoresDefault()">Restaurar Padrão</button>
+        <span id="msg-cores" class="msg" style="align-self:center;"></span>
+      </div>
+    </div>
   </div>
 
   <script src="config.js"></script>
   <script>
     let userEmail = "";
 
-    // 1. Verificação de Sessão e Permissão (Apenas Admin e Editor)
-    (async () => {
-      const { data: { session }, error } = await db.auth.getSession();
-      if (error || !session) {
-        window.location.replace("index.html");
-        return;
-      }
+    function abrirAbaCores(aba, btn) {
+      document.querySelectorAll(".sub-tab-btn").forEach(b => b.classList.remove("on"));
+      btn.classList.add("on");
+      document.getElementById("tab-cores-crm").hidden = aba !== "crm";
+      document.getElementById("tab-cores-evento").hidden = aba !== "evento";
+      document.getElementById("tab-cores-site").hidden = aba !== "site";
+    }
 
+    function renderizarCamposCores() {
+      const cfg = window.LAYOUT_CONFIG;
+
+      // CRM Canais
+      const crmBox = document.getElementById("grid-crm-canais");
+      crmBox.innerHTML = Object.entries(cfg.crm.canais).map(([nome, item]) => `
+        <div class="color-item">
+          <span>${nome}</span>
+          <input type="color" data-area="crm" data-secao="canais" data-chave="${nome}" value="${item.bg}">
+        </div>
+      `).join("");
+
+      // Evento Categorias
+      const evCatBox = document.getElementById("grid-evento-categorias");
+      evCatBox.innerHTML = Object.entries(cfg.evento.categorias).map(([nome, item]) => `
+        <div class="color-item">
+          <span>${nome}</span>
+          <input type="color" data-area="evento" data-secao="categorias" data-chave="${nome}" value="${item.bg}">
+        </div>
+      `).join("");
+
+      // Evento Status
+      const evStBox = document.getElementById("grid-evento-status");
+      evStBox.innerHTML = Object.entries(cfg.evento.status).map(([nome, item]) => `
+        <div class="color-item">
+          <span>${nome}</span>
+          <input type="color" data-area="evento" data-secao="status" data-chave="${nome}" value="${item.bg}">
+        </div>
+      `).join("");
+
+      // Site Status
+      const siteStBox = document.getElementById("grid-site-status");
+      siteStBox.innerHTML = Object.entries(cfg.site.status).map(([nome, item]) => `
+        <div class="color-item">
+          <span>${nome}</span>
+          <input type="color" data-area="site" data-secao="status" data-chave="${nome}" value="${item.bg}">
+        </div>
+      `).join("");
+
+      // Site Prioridade
+      const sitePrBox = document.getElementById("grid-site-prioridade");
+      sitePrBox.innerHTML = Object.entries(cfg.site.prioridade).map(([nome, item]) => `
+        <div class="color-item">
+          <span>${nome}</span>
+          <input type="color" data-area="site" data-secao="prioridade" data-chave="${nome}" value="${item.bg}">
+        </div>
+      `).join("");
+    }
+
+    function salvarCoresCustomizadas() {
+      document.querySelectorAll("input[type='color']").forEach(inp => {
+        const { area, secao, chave } = inp.dataset;
+        if (window.LAYOUT_CONFIG[area] && window.LAYOUT_CONFIG[area][secao] && window.LAYOUT_CONFIG[area][secao][chave]) {
+          window.LAYOUT_CONFIG[area][secao][chave].bg = inp.value;
+        }
+      });
+      localStorage.setItem("martech_user_layout", JSON.stringify(window.LAYOUT_CONFIG));
+      const msg = document.getElementById("msg-cores");
+      msg.className = "msg ok";
+      msg.textContent = "Cores salvas com sucesso!";
+      setTimeout(() => msg.textContent = "", 3000);
+    }
+
+    function restaurarCoresDefault() {
+      if (!confirm("Deseja restaurar todas as cores para o padrão original da tabela?")) return;
+      window.LAYOUT_CONFIG = JSON.parse(JSON.stringify(DEFAULT_LAYOUT));
+      localStorage.removeItem("martech_user_layout");
+      renderizarCamposCores();
+      const msg = document.getElementById("msg-cores");
+      msg.className = "msg ok";
+      msg.textContent = "Cores restauradas para o padrão!";
+      setTimeout(() => msg.textContent = "", 3000);
+    }
+
+    // Validação de Acesso e Troca de Senha
+    (async () => {
+      const { data: { session } } = await db.auth.getSession();
+      if (!session) { window.location.replace("index.html"); return; }
       userEmail = session.user.email;
 
-      // Consulta se o usuário logado é Admin ou Editor
-      const { data: perfil } = await db.from("acessos")
-        .select("papel")
-        .eq("user_id", session.user.id)
-        .maybeSingle();
-
+      const { data: perfil } = await db.from("acessos").select("papel").eq("user_id", session.user.id).maybeSingle();
       if (!perfil || (perfil.papel !== "admin" && perfil.papel !== "editor")) {
-        document.getElementById("msg-bloqueio").hidden = false;
-        setTimeout(() => window.location.replace("calendario.html"), 2000);
+        alert("Acesso restrito.");
+        window.location.replace("calendario.html");
         return;
       }
-
-      document.getElementById("card-conteudo").hidden = false;
+      renderizarCamposCores();
     })();
 
-    const form = document.getElementById("pwd-form");
-    const msg = document.getElementById("mensagem");
-    const btn = document.getElementById("btn-save");
-
-    form.addEventListener("submit", async (e) => {
+    // Submissão da Troca de Senha com Reautenticação
+    document.getElementById("pwd-form").addEventListener("submit", async (e) => {
       e.preventDefault();
+      const msg = document.getElementById("mensagem-pwd");
       msg.textContent = "";
-
       const currentPwd = document.getElementById("current-pwd").value;
       const newPwd = document.getElementById("new-pwd").value;
       const confirmPwd = document.getElementById("confirm-pwd").value;
 
-      // Validação 1: Nova senha igual à confirmação
       if (newPwd !== confirmPwd) {
         msg.className = "msg err";
         msg.textContent = "A nova senha e a confirmação não coincidem.";
         return;
       }
-
-      // Validação 2: Não permitir colocar exatamente a mesma senha
       if (currentPwd === newPwd) {
         msg.className = "msg err";
-        msg.textContent = "A nova senha deve ser diferente da senha atual.";
+        msg.textContent = "A nova senha deve ser diferente da atual.";
         return;
       }
 
+      const btn = document.getElementById("btn-save-pwd");
       btn.disabled = true;
-      btn.textContent = "Verificando...";
+      btn.textContent = "Verificando senha atual...";
 
       try {
-        // Passo 1: Valida se a senha atual digitada está correta
-        const { error: authError } = await db.auth.signInWithPassword({
-          email: userEmail,
-          password: currentPwd
-        });
-
+        const { error: authError } = await db.auth.signInWithPassword({ email: userEmail, password: currentPwd });
         if (authError) {
           msg.className = "msg err";
           msg.textContent = "A senha atual digitada está incorreta.";
@@ -111,18 +272,15 @@
           return;
         }
 
-        // Passo 2: Senha atual correta -> atualiza para a nova senha
-        btn.textContent = "Salvando nova senha...";
         const { error: updateError } = await db.auth.updateUser({ password: newPwd });
         if (updateError) throw updateError;
 
         msg.className = "msg ok";
-        msg.textContent = "Senha alterada com sucesso!";
-        form.reset();
-
+        msg.textContent = "Senha atualizada com sucesso!";
+        document.getElementById("pwd-form").reset();
       } catch (err) {
         msg.className = "msg err";
-        msg.textContent = "Erro ao atualizar senha. Tente novamente.";
+        msg.textContent = "Erro ao atualizar senha.";
       } finally {
         btn.disabled = false;
         btn.textContent = "Atualizar Senha";
