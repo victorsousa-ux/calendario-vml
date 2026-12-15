@@ -3,28 +3,36 @@
 const SUPABASE_URL = "https://dordchzijkxggdfhcmfa.supabase.co"; 
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_ZhSlgfhBPnNFgd7w9Xuzxw_dHPj7cXO";
 
+// 1. Inicialização Global do Supabase
 if (window.supabase) {
   window.db = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
   window.sb = window.db;
 }
 
-// 1. Controle de Tema Global (Claro / Escuro)
+// 2. Controle de Tema Global (Claro / Escuro)
 const THEME_KEY = "martech-tema";
+
 function aplicarTema(tema) {
   document.documentElement.dataset.theme = tema;
   const btn = document.getElementById("btn-tema");
   if (btn) btn.textContent = tema === "light" ? "☀️ Claro" : "🌙 Escuro";
-  try { localStorage.setItem(THEME_KEY, tema); } catch (_) {}
+  try { 
+    localStorage.setItem(THEME_KEY, tema); 
+  } catch (_) {}
 }
+
 function alternarTema() {
   const atual = document.documentElement.dataset.theme === "light" ? "dark" : "light";
   aplicarTema(atual);
 }
+
 let temaSalvo = "dark";
-try { temaSalvo = localStorage.getItem(THEME_KEY) === "light" ? "light" : "dark"; } catch (_) {}
+try { 
+  temaSalvo = localStorage.getItem(THEME_KEY) === "light" ? "light" : "dark"; 
+} catch (_) {}
 aplicarTema(temaSalvo);
 
-// 2. Tabela Oficial de Defaults de Cores e Estilos
+// 3. Tabela Oficial de Cores e Estilos Padrão (DEFAULT_LAYOUT)
 window.DEFAULT_LAYOUT = {
   crm: {
     verticais: {
@@ -105,17 +113,31 @@ window.DEFAULT_LAYOUT = {
   }
 };
 
+// 4. Leitura com Deep-Merge das Configurações Salvas
 window.obterLayoutConfig = function() {
+  const base = JSON.parse(JSON.stringify(window.DEFAULT_LAYOUT));
   try {
     const s = localStorage.getItem("martech_user_layout");
     if (s) {
       const p = JSON.parse(s);
-      if (p && p.crm && p.evento && p.site) {
-        return Object.assign({}, window.DEFAULT_LAYOUT, p);
+      if (p && typeof p === "object") {
+        ["crm", "evento", "site"].forEach(area => {
+          if (p[area]) {
+            Object.keys(p[area]).forEach(secao => {
+              if (base[area] && base[area][secao] && p[area][secao]) {
+                Object.keys(p[area][secao]).forEach(chave => {
+                  base[area][secao][chave] = Object.assign({}, base[area][secao][chave] || {}, p[area][secao][chave]);
+                });
+              } else if (base[area] && p[area][secao]) {
+                base[area][secao] = p[area][secao];
+              }
+            });
+          }
+        });
       }
     }
   } catch (_) {}
-  return JSON.parse(JSON.stringify(window.DEFAULT_LAYOUT));
+  return base;
 };
 
 window.LAYOUT_CONFIG = window.obterLayoutConfig();
