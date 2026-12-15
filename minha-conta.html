@@ -53,7 +53,7 @@
     }
     .color-item span { font-size: 13px; font-weight: 700; color: var(--txt); }
     .color-item input[type="color"] {
-      width: 36px;
+      width: 40px;
       height: 32px;
       border: 0;
       background: transparent;
@@ -141,6 +141,15 @@
   <script>
     let userEmail = "";
 
+    // Pega as configurações com fallback automático
+    function obterConfig() {
+      if (window.obterLayoutConfig) return window.obterLayoutConfig();
+      if (window.DEFAULT_LAYOUT) return window.DEFAULT_LAYOUT;
+      return null;
+    }
+
+    let configAtual = obterConfig();
+
     function abrirAbaCores(aba, btn) {
       document.querySelectorAll(".sub-tab-btn").forEach(b => b.classList.remove("on"));
       btn.classList.add("on");
@@ -150,62 +159,75 @@
     }
 
     function renderizarCamposCores() {
-      const cfg = window.LAYOUT_CONFIG;
+      configAtual = obterConfig();
+      if (!configAtual) return;
 
       // CRM Canais
       const crmBox = document.getElementById("grid-crm-canais");
-      crmBox.innerHTML = Object.entries(cfg.crm.canais).map(([nome, item]) => `
-        <div class="color-item">
-          <span>${nome}</span>
-          <input type="color" data-area="crm" data-secao="canais" data-chave="${nome}" value="${item.bg}">
-        </div>
-      `).join("");
+      if (crmBox && configAtual.crm?.canais) {
+        crmBox.innerHTML = Object.entries(configAtual.crm.canais).map(([nome, item]) => `
+          <div class="color-item">
+            <span>${nome}</span>
+            <input type="color" data-area="crm" data-secao="canais" data-chave="${nome}" value="${item.bg}">
+          </div>
+        `).join("");
+      }
 
       // Evento Categorias
       const evCatBox = document.getElementById("grid-evento-categorias");
-      evCatBox.innerHTML = Object.entries(cfg.evento.categorias).map(([nome, item]) => `
-        <div class="color-item">
-          <span>${nome}</span>
-          <input type="color" data-area="evento" data-secao="categorias" data-chave="${nome}" value="${item.bg}">
-        </div>
-      `).join("");
+      if (evCatBox && configAtual.evento?.categorias) {
+        evCatBox.innerHTML = Object.entries(configAtual.evento.categorias).map(([nome, item]) => `
+          <div class="color-item">
+            <span>${nome}</span>
+            <input type="color" data-area="evento" data-secao="categorias" data-chave="${nome}" value="${item.bg}">
+          </div>
+        `).join("");
+      }
 
       // Evento Status
       const evStBox = document.getElementById("grid-evento-status");
-      evStBox.innerHTML = Object.entries(cfg.evento.status).map(([nome, item]) => `
-        <div class="color-item">
-          <span>${nome}</span>
-          <input type="color" data-area="evento" data-secao="status" data-chave="${nome}" value="${item.bg}">
-        </div>
-      `).join("");
+      if (evStBox && configAtual.evento?.status) {
+        evStBox.innerHTML = Object.entries(configAtual.evento.status).map(([nome, item]) => `
+          <div class="color-item">
+            <span>${nome}</span>
+            <input type="color" data-area="evento" data-secao="status" data-chave="${nome}" value="${item.bg}">
+          </div>
+        `).join("");
+      }
 
       // Site Status
       const siteStBox = document.getElementById("grid-site-status");
-      siteStBox.innerHTML = Object.entries(cfg.site.status).map(([nome, item]) => `
-        <div class="color-item">
-          <span>${nome}</span>
-          <input type="color" data-area="site" data-secao="status" data-chave="${nome}" value="${item.bg}">
-        </div>
-      `).join("");
+      if (siteStBox && configAtual.site?.status) {
+        siteStBox.innerHTML = Object.entries(configAtual.site.status).map(([nome, item]) => `
+          <div class="color-item">
+            <span>${nome}</span>
+            <input type="color" data-area="site" data-secao="status" data-chave="${nome}" value="${item.bg}">
+          </div>
+        `).join("");
+      }
 
       // Site Prioridade
       const sitePrBox = document.getElementById("grid-site-prioridade");
-      sitePrBox.innerHTML = Object.entries(cfg.site.prioridade).map(([nome, item]) => `
-        <div class="color-item">
-          <span>${nome}</span>
-          <input type="color" data-area="site" data-secao="prioridade" data-chave="${nome}" value="${item.bg}">
-        </div>
-      `).join("");
+      if (sitePrBox && configAtual.site?.prioridade) {
+        sitePrBox.innerHTML = Object.entries(configAtual.site.prioridade).map(([nome, item]) => `
+          <div class="color-item">
+            <span>${nome}</span>
+            <input type="color" data-area="site" data-secao="prioridade" data-chave="${nome}" value="${item.bg}">
+          </div>
+        `).join("");
+      }
     }
 
     function salvarCoresCustomizadas() {
       document.querySelectorAll("input[type='color']").forEach(inp => {
         const { area, secao, chave } = inp.dataset;
-        if (window.LAYOUT_CONFIG[area] && window.LAYOUT_CONFIG[area][secao] && window.LAYOUT_CONFIG[area][secao][chave]) {
-          window.LAYOUT_CONFIG[area][secao][chave].bg = inp.value;
+        if (configAtual[area] && configAtual[area][secao] && configAtual[area][secao][chave]) {
+          configAtual[area][secao][chave].bg = inp.value;
         }
       });
-      localStorage.setItem("martech_user_layout", JSON.stringify(window.LAYOUT_CONFIG));
+      localStorage.setItem("martech_user_layout", JSON.stringify(configAtual));
+      window.LAYOUT_CONFIG = configAtual;
+
       const msg = document.getElementById("msg-cores");
       msg.className = "msg ok";
       msg.textContent = "Cores salvas com sucesso!";
@@ -214,16 +236,18 @@
 
     function restaurarCoresDefault() {
       if (!confirm("Deseja restaurar todas as cores para o padrão original da tabela?")) return;
-      window.LAYOUT_CONFIG = JSON.parse(JSON.stringify(DEFAULT_LAYOUT));
       localStorage.removeItem("martech_user_layout");
+      configAtual = JSON.parse(JSON.stringify(window.DEFAULT_LAYOUT));
+      window.LAYOUT_CONFIG = configAtual;
       renderizarCamposCores();
+
       const msg = document.getElementById("msg-cores");
       msg.className = "msg ok";
       msg.textContent = "Cores restauradas para o padrão!";
       setTimeout(() => msg.textContent = "", 3000);
     }
 
-    // Validação de Acesso e Troca de Senha
+    // Validação de Acesso
     (async () => {
       const { data: { session } } = await db.auth.getSession();
       if (!session) { window.location.replace("index.html"); return; }
@@ -238,7 +262,7 @@
       renderizarCamposCores();
     })();
 
-    // Submissão da Troca de Senha com Reautenticação
+    // Troca de Senha
     document.getElementById("pwd-form").addEventListener("submit", async (e) => {
       e.preventDefault();
       const msg = document.getElementById("mensagem-pwd");
