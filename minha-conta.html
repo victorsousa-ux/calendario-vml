@@ -9,7 +9,7 @@
 <body>
 
   <div class="center-box">
-    <div class="auth-card">
+    <div class="auth-card" id="card-conteudo" hidden>
       <h1>Alterar Senha</h1>
       <p class="sub">Defina uma nova senha pessoal para o seu usuário.</p>
 
@@ -28,13 +28,35 @@
         <a href="calendario.html" style="color: var(--text-muted); font-size: 13px; text-decoration: none;">← Voltar ao Calendário</a>
       </p>
     </div>
+
+    <p id="msg-bloqueio" class="msg err" hidden>⛔ Acesso negado. Usuários com perfil Viewer não têm permissão para alterar a senha.</p>
   </div>
 
   <script src="config.js"></script>
   <script>
+    // Validação de Sessão e Papel RBAC
     (async () => {
-      const { data: { session } } = await db.auth.getSession();
-      if (!session) window.location.replace("index.html");
+      const { data: { session }, error } = await db.auth.getSession();
+      if (error || !session) {
+        window.location.replace("index.html");
+        return;
+      }
+
+      // Consulta se o usuário logado é Admin ou Editor
+      const { data: perfil } = await db.from("acessos")
+        .select("papel")
+        .eq("user_id", session.user.id)
+        .maybeSingle();
+
+      if (!perfil || (perfil.papel !== "admin" && perfil.papel !== "editor")) {
+        // Bloqueia e redireciona caso seja Viewer
+        document.getElementById("msg-bloqueio").hidden = false;
+        setTimeout(() => window.location.replace("calendario.html"), 2000);
+        return;
+      }
+
+      // Usuário autorizado: exibe o formulário
+      document.getElementById("card-conteudo").hidden = false;
     })();
 
     const form = document.getElementById("pwd-form");
