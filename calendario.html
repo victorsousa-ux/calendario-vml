@@ -574,29 +574,28 @@
     }
   }
 
-  async function carregarBanco() {
-    try {
-      const [rDisp, rEvt, rSite] = await Promise.all([
-        db.from("crm_disparos").select("*").order("data", { ascending: true }),
-        db.from("crm_eventos").select("*").order("data_inicio", { ascending: true }),
-        db.from("site_demandas").select("*").order("data_publicacao", { ascending: false })
-      ]);
+ async function carregarBanco() { try { const [rDisp, rEvt, rSite] = await Promise.all([ db.from("crm_disparos").select("").order("data", { ascending: true }), db.from("crm_eventos").select("").order("data_inicio", { ascending: true }), db.from("site_demandas").select("*").order("data_publicacao", { ascending: false }) ]);
 
       DADOS.disparos = rDisp.data || [];
-      DADOS.eventos = (rEvt.data || []).map(e => ({
-        ...e,
-        data_termino: e.data_termino || e.data_inicio
-      }));
-      DADOS.site = rSite.data || [];
+DADOS.eventos = (rEvt.data || []).map(e => ({
+  ...e,
+  data_termino: e.data_termino || e.data_inicio
+}));
+DADOS.site = rSite.data || [];
 
-      irParaMesComDados();
-      montarFiltrosCRM();
-      montarFiltrosSite();
-      montarArvoreEventos();
-      montarFeriadosUF();
+// FIX: Garante que a tela sempre inicie no dia e mês atual (Hoje)
+crmViewDate = new Date();
+crmDiaSel = new Date();
+siteViewDate = new Date();
+siteDiaSel = new Date();
 
-      renderCRM();
-      renderSite();
+montarFiltrosCRM();
+montarFiltrosSite();
+montarArvoreEventos();
+montarFeriadosUF();
+
+renderCRM();
+renderSite();
     } catch (err) {
       console.error("Erro ao carregar dados:", err);
     }
