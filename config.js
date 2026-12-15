@@ -24,94 +24,88 @@ let temaSalvo = "dark";
 try { temaSalvo = localStorage.getItem(THEME_KEY) === "light" ? "light" : "dark"; } catch (_) {}
 aplicarTema(temaSalvo);
 
-// 2. CONFIGURAÇÕES DEFAULT DE LAYOUT (TABELA OFICIAL)
-const DEFAULT_LAYOUT = {
+// 2. Tabela Oficial de Defaults de Cores
+window.DEFAULT_LAYOUT = {
   crm: {
     verticais: {
-      "CARS": { bg: "#D9D9D9", color: "#333333", bold: true },
-      "FCSD": { bg: "#D9D9D9", color: "#333333", bold: true },
-      "FORD PRO": { bg: "#D9D9D9", color: "#333333", bold: true }
+      "CARS": { bg: "#D9D9D9", color: "#333333" },
+      "FCSD": { bg: "#D9D9D9", color: "#333333" },
+      "FORD PRO": { bg: "#D9D9D9", color: "#333333" }
     },
     canais: {
-      "E-mail": { bg: "#1257b8", color: "#FFFFFF", bold: true },
-      "WhatsApp": { bg: "#157a38", color: "#FFFFFF", bold: true },
-      "Push": { bg: "#e08a1e", color: "#FFFFFF", bold: true },
-      "Inapp": { bg: "#0b8a93", color: "#FFFFFF", bold: true },
-      "SMS": { bg: "#8e44ad", color: "#FFFFFF", bold: true }
+      "E-mail": { bg: "#1257b8", color: "#FFFFFF" },
+      "WhatsApp": { bg: "#157a38", color: "#FFFFFF" },
+      "Push": { bg: "#e08a1e", color: "#FFFFFF" },
+      "Inapp": { bg: "#0b8a93", color: "#FFFFFF" },
+      "SMS": { bg: "#8e44ad", color: "#FFFFFF" }
     },
     status: {
-      "MANTEVE": { darkBg: "#123524", darkColor: "#6ee7a0", lightBg: "#d9f2e2", lightColor: "#157a38", bold: true },
-      "REMARCADO": { darkBg: "#2c1d4a", darkColor: "#d8b4fe", lightBg: "#ece1fa", lightColor: "#5b2c9f", bold: true },
-      "CANCELADO": { darkBg: "#2a2a31", darkColor: "#d6d6de", lightBg: "#e3e3e3", lightColor: "#444444", bold: true },
-      "EM APROVAÇÃO": { darkBg: "#0d2b45", darkColor: "#a5d8ff", lightBg: "#1257b8", lightColor: "#FFFFFF", bold: true }
+      "MANTEVE": { darkBg: "#123524", darkColor: "#6ee7a0" },
+      "REMARCADO": { darkBg: "#2c1d4a", darkColor: "#d8b4fe" },
+      "CANCELADO": { darkBg: "#2a2a31", darkColor: "#d6d6de" },
+      "EM APROVAÇÃO": { darkBg: "#0d2b45", darkColor: "#a5d8ff" }
     }
   },
   evento: {
     categorias: {
-      "Racing": { bg: "#b00020", color: "#FFFFFF", bold: true },
-      "Agro": { bg: "#2e7d32", color: "#FFFFFF", bold: true },
-      "Lançamento": { bg: "#6a1b9a", color: "#FFFFFF", bold: true },
-      "Ford PRO": { bg: "#0d47a1", color: "#FFFFFF", bold: true }
+      "Racing": { bg: "#b00020", color: "#FFFFFF" },
+      "Agro": { bg: "#2e7d32", color: "#FFFFFF" },
+      "Lançamento": { bg: "#6a1b9a", color: "#FFFFFF" },
+      "Ford PRO": { bg: "#0d47a1", color: "#FFFFFF" }
     },
     status: {
-      "Confirmado": { bg: "#157a38", color: "#FFFFFF", bold: true },
-      "Cancelado": { bg: "#555555", color: "#FFFFFF", bold: true },
-      "Aguardando Liberação": { bg: "#7a5b00", color: "#FFFFFF", bold: true }
+      "Confirmado": { bg: "#157a38", color: "#FFFFFF" },
+      "Cancelado": { bg: "#555555", color: "#FFFFFF" },
+      "Aguardando Liberação": { bg: "#7a5b00", color: "#FFFFFF" }
     }
   },
   site: {
     status: {
-      "Em análise": { bg: "#4a4a4a", color: "#FFFFFF", bold: true },
-      "Ajuste": { bg: "#d32f2f", color: "#FFFFFF", bold: true },
-      "Desenvolvimento": { bg: "#1565c0", color: "#FFFFFF", bold: true },
-      "Validação": { bg: "#fdd835", color: "#15151a", bold: true },
-      "Em deploy": { bg: "#9ccc65", color: "#15151a", bold: true },
-      "Aguardando Materiais": { bg: "#d0d0d0", color: "#15151a", bold: true },
-      "Fila Pubhub": { bg: "#7b1fa2", color: "#FFFFFF", bold: true },
-      "Publicado": { bg: "#1b5e20", color: "#FFFFFF", bold: true },
-      "Assets em adaptação": { bg: "#ef6c00", color: "#FFFFFF", bold: true }
+      "Em análise": { bg: "#4a4a4a", color: "#FFFFFF" },
+      "Ajuste": { bg: "#d32f2f", color: "#FFFFFF" },
+      "Desenvolvimento": { bg: "#1565c0", color: "#FFFFFF" },
+      "Validação": { bg: "#fdd835", color: "#15151a" },
+      "Em deploy": { bg: "#9ccc65", color: "#15151a" },
+      "Aguardando Materiais": { bg: "#d0d0d0", color: "#15151a" },
+      "Fila Pubhub": { bg: "#7b1fa2", color: "#FFFFFF" },
+      "Publicado": { bg: "#1b5e20", color: "#FFFFFF" },
+      "Assets em adaptação": { bg: "#ef6c00", color: "#FFFFFF" }
     },
     prioridade: {
-      "Alta": { bg: "#d32f2f", color: "#FFFFFF", bold: true },
-      "Média": { bg: "#f9a825", color: "#15151a", bold: true },
-      "Baixa": { bg: "#2e7d32", color: "#FFFFFF", bold: true }
-    },
-    sites: {
-      "Site institucional": { bg: "#1257b8", color: "#FFFFFF", bold: true },
-      "Ford GO": { bg: "#c05a00", color: "#FFFFFF", bold: true },
-      "Ofertas Ford": { bg: "#157a38", color: "#FFFFFF", bold: true },
-      "Portal Ford (DAM)": { bg: "#8e44ad", color: "#FFFFFF", bold: true },
-      "Caminhões": { bg: "#0b8a93", color: "#FFFFFF", bold: true },
-      "Displays": { bg: "#b00020", color: "#FFFFFF", bold: true }
+      "Alta": { bg: "#d32f2f", color: "#FFFFFF" },
+      "Média": { bg: "#f9a825", color: "#15151a" },
+      "Baixa": { bg: "#2e7d32", color: "#FFFFFF" }
     },
     categorias: {
-      "Lançamento": { bg: "#757575", darkColor: "#FFFFFF", lightColor: "#15151a", bold: true },
-      "Migração de stack": { bg: "#757575", darkColor: "#FFFFFF", lightColor: "#15151a", bold: true },
-      "Recall": { bg: "#757575", darkColor: "#FFFFFF", lightColor: "#15151a", bold: true },
-      "New Feature": { bg: "#757575", darkColor: "#FFFFFF", lightColor: "#15151a", bold: true },
-      "Integração": { bg: "#757575", darkColor: "#FFFFFF", lightColor: "#15151a", bold: true },
-      "Alteração de Imagens": { bg: "#757575", darkColor: "#FFFFFF", lightColor: "#15151a", bold: true },
-      "Implementação": { bg: "#757575", darkColor: "#FFFFFF", lightColor: "#15151a", bold: true },
-      "Correção": { bg: "#757575", darkColor: "#FFFFFF", lightColor: "#15151a", bold: true },
-      "Ofertas": { bg: "#757575", darkColor: "#FFFFFF", lightColor: "#15151a", bold: true },
-      "Alteração de textos": { bg: "#757575", darkColor: "#FFFFFF", lightColor: "#15151a", bold: true },
-      "Textos + Imagens": { bg: "#757575", darkColor: "#FFFFFF", lightColor: "#15151a", bold: true },
-      "Ficha Técnica/Ebook": { bg: "#757575", darkColor: "#FFFFFF", lightColor: "#15151a", bold: true },
-      "Upload": { bg: "#757575", darkColor: "#FFFFFF", lightColor: "#15151a", bold: true },
-      "Campanha": { bg: "#757575", darkColor: "#FFFFFF", lightColor: "#15151a", bold: true },
-      "Nova página": { bg: "#757575", darkColor: "#FFFFFF", lightColor: "#15151a", bold: true },
-      "Desativação": { bg: "#757575", darkColor: "#FFFFFF", lightColor: "#15151a", bold: true }
+      "Lançamento": { bg: "#757575", color: "#FFFFFF" },
+      "Migração de stack": { bg: "#757575", color: "#FFFFFF" },
+      "Recall": { bg: "#757575", color: "#FFFFFF" },
+      "New Feature": { bg: "#757575", color: "#FFFFFF" },
+      "Integração": { bg: "#757575", color: "#FFFFFF" },
+      "Alteração de Imagens": { bg: "#757575", color: "#FFFFFF" },
+      "Implementação": { bg: "#757575", color: "#FFFFFF" },
+      "Correção": { bg: "#757575", color: "#FFFFFF" },
+      "Ofertas": { bg: "#757575", color: "#FFFFFF" },
+      "Alteração de textos": { bg: "#757575", color: "#FFFFFF" },
+      "Textos + Imagens": { bg: "#757575", color: "#FFFFFF" },
+      "Ficha Técnica/Ebook": { bg: "#757575", color: "#FFFFFF" },
+      "Upload": { bg: "#757575", color: "#FFFFFF" },
+      "Campanha": { bg: "#757575", color: "#FFFFFF" },
+      "Nova página": { bg: "#757575", color: "#FFFFFF" },
+      "Desativação": { bg: "#757575", color: "#FFFFFF" }
     }
   }
 };
 
-// Recupera ou inicializa a personalização de cores
-function carregarLayoutConfig() {
+window.obterLayoutConfig = function() {
   try {
-    const salvo = localStorage.getItem("martech_user_layout");
-    if (salvo) return JSON.parse(salvo);
+    const s = localStorage.getItem("martech_user_layout");
+    if (s) {
+      const p = JSON.parse(s);
+      if (p && p.crm && p.evento && p.site) return p;
+    }
   } catch (_) {}
-  return JSON.parse(JSON.stringify(DEFAULT_LAYOUT));
-}
+  return JSON.parse(JSON.stringify(window.DEFAULT_LAYOUT));
+};
 
-window.LAYOUT_CONFIG = carregarLayoutConfig();
+window.LAYOUT_CONFIG = window.obterLayoutConfig();
